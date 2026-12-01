@@ -29,16 +29,57 @@ function getDomainFromEmail(email) {
   return email.split("@")[1].toLowerCase();
 }
 
+// Read and validate the Resend secret before using it in an HTTP header.
+function getResendApiKey(env) {
+  if (typeof env.RESEND_API_KEY !== "string") {
+    return null;
+  }
+
+  const key = env.RESEND_API_KEY.trim();
+
+  if (!key || /[\u0000-\u0020\u007f]/.test(key)) {
+    return null;
+  }
+
+  return key;
+}
+
 async function resendRequest(env, path, method = "GET", body = null) {
-  const response = await fetch(`${RESEND_API}${path}`, {
-    method,
-    headers: {
-      "Authorization": `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-      "User-Agent": "RivetFlow/1.0",
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
+  const apiKey = getResendApiKey(env);
+
+  if (!apiKey) {
+    return {
+      ok: false,
+      status: 500,
+      data: {
+        message: "The Resend API key is missing or contains invalid whitespace. Update the RESEND_API_KEY secret in Cloudflare.",
+      },
+    };
+  }
+
+  let response;
+
+  try {
+    response = await fetch(`${RESEND_API}${path}`, {
+      method,
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch (error) {
+    console.error("Resend network request failed:", error?.message || "Unknown error");
+
+    return {
+      ok: false,
+      status: 502,
+      data: {
+        message: "Unable to connect to Resend.",
+      },
+    };
+  }
 
   let data = {};
 
@@ -89,7 +130,10 @@ function formatSettings(settings) {
 
   try {
     dnsRecords = JSON.parse(settings.dns_records || "[]");
-    if (!Array.isArray(dnsRecords)) dnsRecords = [];
+
+    if (!Array.isArray(dnsRecords)) {
+      dnsRecords = [];
+    }
   } catch {
     dnsRecords = [];
   }
@@ -171,13 +215,12 @@ async function handleConfigureDomain(body, db, tenantId, env) {
   if (!senderName) {
     return jsonResponse({
       success: false,
-      error: "Enter the name customers should see when receiving emails.",
+      error: "Enter the name customers will see when receiving emails.",
     }, 400);
   }
 
   const domain = getDomainFromEmail(senderEmail);
 
-  // Prevent two RivetFlow businesses from claiming the same domain.
   const existingOwner = await db.prepare(`
     SELECT tenant_id
     FROM tenant_email_settings
@@ -195,8 +238,6 @@ async function handleConfigureDomain(body, db, tenantId, env) {
 
   const current = await getSettings(db, tenantId);
 
-  // If this tenant already configured the same domain, reuse its
-  // existing Resend domain instead of creating a duplicate.
   if (
     current &&
     current.domain?.toLowerCase() === domain &&
@@ -212,7 +253,8 @@ async function handleConfigureDomain(body, db, tenantId, env) {
 
       return jsonResponse({
         success: false,
-        error: "Unable to retrieve the existing sending domain from Resend.",
+        error: domainResult.data.message ||
+          "Unable to retrieve the existing sending domain from Resend.",
       }, 502);
     }
 
@@ -240,7 +282,6 @@ async function handleConfigureDomain(body, db, tenantId, env) {
     });
   }
 
-  // Register the domain with Resend.
   const createResult = await resendRequest(
     env,
     "/domains",
@@ -267,8 +308,8 @@ async function handleConfigureDomain(body, db, tenantId, env) {
       success: false,
       error: providerMessage
         ? `Resend could not register this domain: ${providerMessage}`
-        : "Resend could not register this domain. Check the domain and try again.",
-    }, 502);
+        : "Resend could not register this domain. Check the API key and try again.",
+    }, createResult.status === 500 ? 500 : 502);
   }
 
   const domainId = createResult.data.id;
@@ -315,7 +356,8 @@ async function refreshDomainStatus(db, tenantId, env) {
 
     return jsonResponse({
       success: false,
-      error: "Unable to check the domain verification status with Resend.",
+      error: result.data.message ||
+        "Unable to check the domain verification status with Resend.",
     }, 502);
   }
 
@@ -378,11 +420,11 @@ async function handleVerifyDomain(db, tenantId, env) {
 
     return jsonResponse({
       success: false,
-      error: "Resend could not start domain verification. Check your DNS records and try again.",
+      error: providerMessage ||
+        "Resend could not start domain verification. Check your DNS records and try again.",
     }, 502);
   }
 
-  // Verification is asynchronous. Retrieve the current status separately.
   return await refreshDomainStatus(db, tenantId, env);
 }
 
@@ -396,13 +438,6 @@ export async function onRequestPost({ request, env }) {
       return jsonResponse({
         success: false,
         error: "Database unavailable.",
-      }, 500);
-    }
-
-    if (!env.RESEND_API_KEY) {
-      return jsonResponse({
-        success: false,
-        error: "Email provider is not configured.",
       }, 500);
     }
 
@@ -440,6 +475,16 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
+    if (
+      body.action !== "getSettings" &&
+      !getResendApiKey(env)
+    ) {
+      return jsonResponse({
+        success: false,
+        error: "The Resend API key is missing or contains invalid whitespace. Check the RESEND_API_KEY secret in Cloudflare.",
+      }, 500);
+    }
+
     switch (body.action) {
       case "getSettings":
         return await handleGetSettings(env.DB, access.tenantId);
@@ -474,11 +519,14 @@ export async function onRequestPost({ request, env }) {
     }
 
   } catch (error) {
-    console.error("Business email settings error:", error);
+    console.error(
+      "Business email settings error:",
+      error?.message || "Unknown error"
+    );
 
     return jsonResponse({
       success: false,
-      error: "Unable to process business email settings.",
+      error: "Unable to process business email settings. Check the Cloudflare function logs for details.",
     }, 500);
   }
 }
