@@ -2,8 +2,6 @@
 import { requireTenant } from "../_lib/tenant.js";
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
-const SENDER_EMAIL = "notifications@rivetflowtechnologies.com";
-const SENDER_NAME = "RivetFlow";
 
 function jsonResponse(data, status = 200) {
   return Response.json(data, {
@@ -12,6 +10,19 @@ function jsonResponse(data, status = 200) {
       "Cache-Control": "no-store",
     },
   });
+}
+
+function validEmail(value) {
+  return (
+    typeof value === "string" &&
+    value.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+  );
+}
+
+function cleanText(value, maxLength = 200) {
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, maxLength);
 }
 
 async function hasPaidSubscriptionAccess(db, tenantId) {
@@ -39,6 +50,59 @@ async function hasPaidSubscriptionAccess(db, tenantId) {
   return false;
 }
 
+async function getVerifiedSender(db, tenantId) {
+  const settings = await db.prepare(`
+    SELECT
+      sender_email,
+      sender_name,
+      domain,
+      verification_status
+    FROM tenant_email_settings
+    WHERE tenant_id = ?
+    LIMIT 1
+  `).bind(tenantId).first();
+
+  if (!settings) {
+    return {
+      ok: false,
+      error: "Set up your business sending email before sending emails.",
+    };
+  }
+
+  const senderEmail = cleanText(settings.sender_email, 254).toLowerCase();
+  const senderName = cleanText(settings.sender_name, 120);
+  const domain = cleanText(settings.domain, 253).toLowerCase();
+
+  if (settings.verification_status !== "verified") {
+    return {
+      ok: false,
+      error: "Your business sending domain must be verified before emails can be sent.",
+    };
+  }
+
+  if (!validEmail(senderEmail) || !senderName || !domain) {
+    return {
+      ok: false,
+      error: "Your business sending email settings are incomplete. Update them before sending.",
+    };
+  }
+
+  const emailDomain = senderEmail.split("@")[1].toLowerCase();
+
+  if (emailDomain !== domain) {
+    return {
+      ok: false,
+      error: "The sender email address does not match the configured verified domain.",
+    };
+  }
+
+  return {
+    ok: true,
+    senderEmail,
+    senderName,
+  };
+}
+
 export async function onRequestOptions() {
   return new Response(null, { status: 204 });
 }
@@ -52,7 +116,10 @@ export async function onRequestPost({ request, env }) {
       }, 500);
     }
 
-    if (!env.RESEND_API_KEY) {
+    if (
+      typeof env.RESEND_API_KEY !== "string" ||
+      !env.RESEND_API_KEY.trim()
+    ) {
       return jsonResponse({
         success: false,
         error: "Email sending is not configured.",
@@ -111,6 +178,18 @@ export async function onRequestPost({ request, env }) {
       }, 403);
     }
 
+    const sender = await getVerifiedSender(
+      env.DB,
+      access.tenantId
+    );
+
+    if (!sender.ok) {
+      return jsonResponse({
+        success: false,
+        error: sender.error,
+      }, 403);
+    }
+
     const draft = await env.DB.prepare(`
       SELECT
         id,
@@ -162,10 +241,7 @@ export async function onRequestPost({ request, env }) {
       }, 404);
     }
 
-    if (
-      !draft.recipient_email ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.recipient_email)
-    ) {
+    if (!validEmail(draft.recipient_email)) {
       return jsonResponse({
         success: false,
         error: "The recipient email address is invalid.",
@@ -180,7 +256,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     // Claim the draft before contacting Resend.
-    // This prevents two simultaneous requests from sending it twice.
+    // This prevents simultaneous requests from sending it twice.
     const claim = await env.DB.prepare(`
       UPDATE lead_communications
       SET
@@ -191,7 +267,7 @@ export async function onRequestPost({ request, env }) {
         AND tenant_id = ?
         AND status = 'draft'
     `).bind(
-      SENDER_EMAIL,
+      sender.senderEmail,
       communicationId,
       access.tenantId
     ).run();
@@ -209,18 +285,21 @@ export async function onRequestPost({ request, env }) {
       resendResponse = await fetch(RESEND_ENDPOINT, {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+          Authorization: `Bearer ${env.RESEND_API_KEY.trim()}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: `${SENDER_NAME} <${SENDER_EMAIL}>`,
+          from: `${sender.senderName} <${sender.senderEmail}>`,
           to: [draft.recipient_email],
           subject: draft.subject,
           text: draft.body,
         }),
       });
     } catch (error) {
-      console.error("Resend connection failed:", error);
+      console.error(
+        "Resend connection failed:",
+        error?.message || "Unknown error"
+      );
 
       await env.DB.prepare(`
         UPDATE lead_communications
@@ -272,7 +351,11 @@ export async function onRequestPost({ request, env }) {
         access.tenantId
       ).run();
 
-      console.error("Resend rejected email:", resendResponse.status, providerError);
+      console.error(
+        "Resend rejected email:",
+        resendResponse.status,
+        providerError
+      );
 
       return jsonResponse({
         success: false,
@@ -305,7 +388,7 @@ export async function onRequestPost({ request, env }) {
         id: communicationId,
         leadId: draft.lead_id,
         recipientEmail: draft.recipient_email,
-        senderEmail: SENDER_EMAIL,
+        senderEmail: sender.senderEmail,
         subject: draft.subject,
         status: "sent",
         provider: "resend",
@@ -314,7 +397,10 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
-    console.error("Lead email sending failed:", error);
+    console.error(
+      "Lead email sending failed:",
+      error?.message || "Unknown error"
+    );
 
     return jsonResponse({
       success: false,
