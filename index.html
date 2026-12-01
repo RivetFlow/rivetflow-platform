@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,7 +35,7 @@ button,input,textarea,select{font:inherit}.app{display:flex;min-height:100vh}.si
 <div class="card"><h2 class="section-title">Follow-Up Centre</h2><p class="muted">Your follow-up tasks are organized automatically using each lead's follow-up date. Generate personalized AI recommendations and message drafts, then review them before contacting customers.</p><p class="muted" id="followupStatus">Loading follow-up tasks...</p></div>
 <div class="card followup-section"><h2 class="section-title">Overdue</h2><div id="overdueList"></div></div><div class="card followup-section"><h2 class="section-title">Due Today</h2><div id="dueTodayList"></div></div><div class="card followup-section"><h2 class="section-title">Upcoming</h2><div id="upcomingList"></div></div><div class="card followup-section"><h2 class="section-title">Completed</h2><div id="completedList"></div></div></section>
 <section class="page" id="emails">
-<div class="card"><h2 class="section-title">Email Centre</h2><p class="muted">Create personalized follow-up emails for your leads. AI-generated emails are saved as drafts for your review. Sending is not enabled yet.</p><p class="muted" id="emailCentreStatus">Loading leads with email addresses...</p><div id="emailLeadList"><div class="connection-empty">Loading email-ready leads...</div></div></div>
+<div class="card"><h2 class="section-title">Email Centre</h2><p class="muted">Create personalized follow-up emails for your leads. AI-generated emails are saved as drafts for your review. Sending is available for saved drafts.</p><p class="muted" id="emailCentreStatus">Loading leads with email addresses...</p><div id="emailLeadList"><div class="connection-empty">Loading email-ready leads...</div></div></div>
 </section>
 <section class="page" id="website">
 <div class="card"><div class="connection-header"><h2 class="section-title">Website Connection Centre</h2><button class="secondary" id="refreshWebsitesButton" onclick="loadWebsiteConnections()">Refresh Connections</button></div><p class="muted">Connect your business website. RivetFlow checks ownership through a DNS verification record.</p><div id="websiteSubscriptionLock" class="connection-lock" hidden><h3>Website connections are locked</h3><p>An active paid RivetFlow package is required before you can add, manage or verify websites.</p></div><div id="websiteConnectionContent"><div class="connection-form"><div class="field"><label for="websiteUrlInput">Your business website address</label><input id="websiteUrlInput" type="url" placeholder="https://www.yourbusiness.com"></div><button class="primary" id="addWebsiteButton" onclick="addWebsiteConnection()">Connect Website</button></div></div><p id="websiteConnectionStatus" class="connection-feedback">Checking website connection access...</p><h3 class="section-title">Connected Websites</h3><div id="websiteConnectionsList"><div class="connection-empty">Your website connections will appear here.</div></div><div id="websiteVerificationDetails" class="dns-panel" hidden><h3>DNS Ownership Verification</h3><p class="muted">Add this TXT record in your domain provider's DNS settings.</p><label>Record type</label><div class="dns-value" id="dnsRecordType">TXT</div><label>Host / Name</label><div class="dns-value" id="dnsRecordHost"></div><button class="secondary" onclick="copyDnsField('dnsRecordHost')">Copy Host</button><label>TXT value</label><div class="dns-value" id="dnsRecordValue"></div><button class="secondary" onclick="copyDnsField('dnsRecordValue')">Copy TXT Value</button><label>Expiry</label><div class="dns-value" id="dnsRecordExpiry"></div><div class="dns-instructions" id="dnsInstructions"></div></div><p class="installation-note">DNS verification confirms domain ownership. It does not confirm chatbot installation.</p></div>
@@ -54,9 +55,9 @@ button,input,textarea,select{font:inherit}.app{display:flex;min-height:100vh}.si
 <div class="detail-item detail-message"><div class="detail-label">Customer message and service address</div><div class="detail-value" id="detailMessage"></div></div>
 <div class="detail-grid" style="margin-top:15px"><div class="field"><label for="detailStatus">Lead status</label><select id="detailStatus"><option>New</option><option>Contacted</option><option>Booked</option><option>Closed</option></select></div><div class="field"><label for="detailPrioritySelect">Lead priority</label><select id="detailPrioritySelect"><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option></select></div><div class="field"><label for="detailFollowUp">Follow-up date</label><input id="detailFollowUp" type="date"></div></div>
 <div class="detail-actions"><button class="primary" id="saveLeadStatusButton" onclick="saveLeadStatus()">Save Lead Updates</button><a class="secondary" id="callLeadButton" href="#" style="display:none;text-decoration:none">Call customer</a><a class="secondary" id="emailLeadButton" href="#" style="display:none;text-decoration:none">Email externally</a></div><p class="modal-status" id="leadDetailStatus"></p>
-<div class="email-workspace" id="emailWorkspace" hidden><h3>Email Workspace</h3><p class="muted">Generate or save an email draft for this lead. Drafts are stored in this business workspace. They are not sent.</p>
-<div class="field"><label for="emailRecipient">Recipient email</label><input id="emailRecipient" type="email"></div><div class="field"><label for="emailSender">Sender email (optional)</label><input id="emailSender" type="email" placeholder="Your verified business email, when configured"></div><div class="field"><label for="emailPurpose">Email purpose</label><input id="emailPurpose" value="Follow up on the customer's enquiry"></div><div class="field"><label for="emailSubject">Subject</label><input id="emailSubject" placeholder="Email subject"></div><div class="field"><label for="emailBody">Email message</label><textarea id="emailBody" rows="8" placeholder="Write or generate your email..."></textarea></div>
-<div class="email-actions"><button class="primary" id="generateEmailButton" onclick="generateLeadEmail()">Generate AI Email</button><button class="secondary" id="saveEmailButton" onclick="saveLeadEmailDraft()">Save Draft</button><button class="secondary" onclick="loadLeadEmailHistory()">Refresh History</button></div><div id="emailEditorStatus" class="email-status"></div><h3 style="margin-top:20px">Communication History</h3><div id="emailHistory"><p class="muted">No communication history loaded.</p></div></div>
+<div class="email-workspace" id="emailWorkspace" hidden><h3>Email Workspace</h3><p class="muted">Generate or write an email, save it as a draft, then review and approve it before sending. Sending currently uses the verified RivetFlow email address.</p>
+<div class="field"><label for="emailRecipient">Recipient email</label><input id="emailRecipient" type="email"></div><div class="field"><label for="emailSender">Sending address</label><input id="emailSender" type="email" value="notifications@rivetflowtechnologies.com" readonly></div><div class="field"><label for="emailPurpose">Email purpose</label><input id="emailPurpose" value="Follow up on the customer's enquiry"></div><div class="field"><label for="emailSubject">Subject</label><input id="emailSubject" placeholder="Email subject"></div><div class="field"><label for="emailBody">Email message</label><textarea id="emailBody" rows="8" placeholder="Write or generate your email..."></textarea></div>
+<div class="email-actions"><button class="primary" id="generateEmailButton" onclick="generateLeadEmail()">Generate AI Email</button><button class="secondary" id="saveEmailButton" onclick="saveLeadEmailDraft()">Save Draft</button><button class="secondary" id="refreshEmailHistoryButton" onclick="loadLeadEmailHistory()">Refresh History</button></div><div id="emailEditorStatus" class="email-status"></div><h3 style="margin-top:20px">Communication History</h3><div id="emailHistory"><p class="muted">No communication history loaded.</p></div></div>
 </div></div>
 
 <script>
@@ -125,14 +126,104 @@ async function addLead(){const b=$("addLeadButton"),l={customer_name:$("leadName
 async function copyAIFollowup(l){if(!l?.follow_up_message)return;try{await copyWidgetText(l.follow_up_message);$("aiFollowupStatus").textContent="Message copied. Review it before sending."}catch(e){$("aiFollowupStatus").textContent="Copy failed. Select and copy the message manually."}}
 async function generateAIFollowup(l,b){if(aiFollowupBusy||followupBusy||!l?.id)return;aiFollowupBusy=true;const old=b?.textContent;if(b){b.disabled=true;b.textContent="Generating..."}const modalOpen=!$("leadModal").hidden;try{const d=await readLeadResponse(await fetch("/api/follow-up",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({leadId:l.id})}));if(!d.success||!d.recommendation?.message)throw Error(d.error||"AI did not return a recommendation.");if(isFollowUpCompleted(l)){const rd=await readLeadResponse(await fetch("/api/leads",{method:"PATCH",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:l.id,follow_up_completed:0})}));if(!rd.success)throw Error("Could not reopen completed follow-up.");l.follow_up_completed=0}await loadLeads();const u=cachedLeads.find(x=>x.id===l.id);if(!u)throw Error("Updated lead could not be reloaded.");u._aiFollowupReason=d.recommendation.reason||"";if(modalOpen){openLeadDetails(u);$("aiFollowupStatus").textContent="AI recommendation generated and saved. Review before sending."}else $("followupStatus").textContent="AI follow-up generated for "+(u.customer_name||"this customer")+". Review the saved draft.";renderFollowups(cachedLeads)}catch(e){$(modalOpen?"aiFollowupStatus":"followupStatus").textContent="Generation failed: "+e.message}finally{aiFollowupBusy=false;if(b){b.disabled=false;b.textContent=old}renderFollowups(cachedLeads)}}
 
-/* EMAIL CENTRE — drafts only; no sending endpoint is called. */
+/* EMAIL CENTRE — saved drafts require explicit approval before sending. */
 function renderEmailLeadList(ls){const c=$("emailLeadList");if(!c)return;c.innerHTML="";const eligible=ls.filter(l=>typeof l.email==="string"&&l.email.trim());$("emailCentreStatus").textContent=eligible.length+" lead(s) have an email address and can be followed up.";if(!eligible.length){const e=document.createElement("div");e.className="connection-empty";e.textContent="No leads with email addresses yet. Add an email address when creating a lead, or update an existing lead.";c.append(e);return}eligible.forEach(l=>{const card=document.createElement("div");card.className="email-lead-card";const top=document.createElement("div");top.className="email-card-top";const info=document.createElement("div"),name=document.createElement("div"),meta=document.createElement("div");name.className="email-lead-name";name.textContent=l.customer_name||l.name||"Unnamed customer";meta.className="email-lead-meta";meta.textContent=l.email+" · "+(l.service||"Service not specified")+" · "+(l.status||"New");info.append(name,meta);const p=document.createElement("span");p.className="priority "+formatPriority(l.priority);p.textContent=formatPriority(l.priority);top.append(info,p);card.append(top);const b=document.createElement("button");b.className="primary";b.style.marginTop="12px";b.textContent="Open Email Workspace";b.onclick=()=>openLeadEmailWorkspace(l);card.append(b);c.append(card)})}
 function setEmailStatus(message,type=""){const e=$("emailEditorStatus");e.textContent=message;e.className="email-status"+(type?" "+type:"")}
 async function emailApiRequest(url,options={}){const r=await fetch(url,{...options,credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json",...(options.headers||{})}});if(r.status===401){redirectToLogin();throw Error("Your login session has expired. Please sign in again.")}let d;try{d=await r.json()}catch{throw Error("The server returned an unreadable response.")}if(!r.ok){const e=Error(d.error||d.message||(d.code==="SUBSCRIPTION_REQUIRED"?"An active paid subscription is required to generate AI emails.":"Email request failed."));e.status=r.status;e.code=d.code||"";throw e}return d}
-function openLeadEmailWorkspace(l){openLeadDetails(l);$("emailWorkspace").hidden=false;$("emailRecipient").value=l.email||"";$("emailSender").value="";$("emailPurpose").value="Follow up on the customer's "+(l.service||"")+" enquiry";$("emailSubject").value="";$("emailBody").value="";setEmailStatus("Generate an AI draft or write your own email, then save it.");loadLeadEmailHistory();$("emailWorkspace").scrollIntoView({behavior:"smooth",block:"start"})}
+function openLeadEmailWorkspace(l){openLeadDetails(l);$("emailWorkspace").hidden=false;$("emailRecipient").value=l.email||"";$("emailSender").value="notifications@rivetflowtechnologies.com";$("emailPurpose").value="Follow up on the customer's "+(l.service||"")+" enquiry";$("emailSubject").value="";$("emailBody").value="";setEmailStatus("Generate an AI draft or write your own email, then save and review it before sending.");loadLeadEmailHistory();$("emailWorkspace").scrollIntoView({behavior:"smooth",block:"start"})}
 async function generateLeadEmail(){if(emailBusy||!currentLead?.id)return;const b=$("generateEmailButton");emailBusy=true;b.disabled=true;b.textContent="Generating...";setEmailStatus("Generating a personalized email draft...");try{const d=await emailApiRequest("/api/lead-email-generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({leadId:currentLead.id,purpose:$("emailPurpose").value.trim()||"Follow up on the customer's enquiry"})});const c=d.communication||{};$("emailRecipient").value=c.recipientEmail||currentLead.email||"";$("emailSubject").value=c.subject||"";$("emailBody").value=c.body||"";setEmailStatus(d.message||"AI email generated and saved as a draft.","success");await loadLeadEmailHistory()}catch(e){setEmailStatus(e.code==="SUBSCRIPTION_REQUIRED"?"AI email generation requires an active paid subscription. Your existing drafts remain available.": "Could not generate email: "+e.message,"error")}finally{emailBusy=false;b.disabled=false;b.textContent="Generate AI Email"}}
-async function saveLeadEmailDraft(){if(emailBusy||!currentLead?.id)return;const recipient=$("emailRecipient").value.trim(),subject=$("emailSubject").value.trim(),body=$("emailBody").value.trim();if(!recipient||!subject||!body){setEmailStatus("Enter a recipient email, subject and message before saving.","error");return}const b=$("saveEmailButton");emailBusy=true;b.disabled=true;b.textContent="Saving...";try{const payload={leadId:currentLead.id,recipientEmail:recipient,subject,body};const sender=$("emailSender").value.trim();if(sender)payload.senderEmail=sender;const d=await emailApiRequest("/api/lead-communications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});setEmailStatus(d.message||"Email draft saved successfully.","success");await loadLeadEmailHistory()}catch(e){setEmailStatus("Could not save draft: "+e.message,"error")}finally{emailBusy=false;b.disabled=false;b.textContent="Save Draft"}}
-async function loadLeadEmailHistory(){if(!currentLead?.id)return;const c=$("emailHistory");c.innerHTML='<p class="muted">Loading communication history...</p>';try{const d=await emailApiRequest("/api/lead-communications?leadId="+encodeURIComponent(currentLead.id));const items=Array.isArray(d.communications)?d.communications:[];c.innerHTML="";if(!items.length){const p=document.createElement("p");p.className="muted";p.textContent="No email drafts or communication history for this lead yet.";c.append(p);return}items.forEach(item=>{const card=document.createElement("div");card.className="email-history-item";const head=document.createElement("div");head.className="email-history-head";const subject=document.createElement("strong");subject.textContent=item.subject||"(No subject)";const status=document.createElement("span");status.className="badge";status.textContent=String(item.status||"draft").toUpperCase();head.append(subject,status);const meta=document.createElement("div");meta.className="email-lead-meta";meta.textContent="To: "+(item.recipient_email||"—")+(item.sender_email?" · From: "+item.sender_email:"")+" · "+formatDate(item.created_at);const body=document.createElement("div");body.className="email-history-body";body.textContent=item.body||"";card.append(head,meta,body);c.append(card)})}catch(e){c.innerHTML="";const p=document.createElement("p");p.className="email-status error";p.textContent="Could not load communication history: "+e.message;c.append(p)}}
+async function saveLeadEmailDraft(){if(emailBusy||!currentLead?.id)return;const recipient=$("emailRecipient").value.trim(),subject=$("emailSubject").value.trim(),body=$("emailBody").value.trim();if(!recipient||!subject||!body){setEmailStatus("Enter a recipient email, subject and message before saving.","error");return}const b=$("saveEmailButton");emailBusy=true;b.disabled=true;b.textContent="Saving...";try{const payload={leadId:currentLead.id,recipientEmail:recipient,subject,body};const d=await emailApiRequest("/api/lead-communications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});setEmailStatus(d.message||"Email draft saved successfully.","success");await loadLeadEmailHistory()}catch(e){setEmailStatus("Could not save draft: "+e.message,"error")}finally{emailBusy=false;b.disabled=false;b.textContent="Save Draft"}}
+async function sendLeadEmail(communicationId,b){
+if(emailBusy||!currentLead?.id||!communicationId)return;
+const confirmed=window.confirm("Send this email to the customer now? This will send the saved message from notifications@rivetflowtechnologies.com.");
+if(!confirmed)return;
+emailBusy=true;
+if(b){b.disabled=true;b.textContent="Sending..."}
+setEmailStatus("Submitting your approved email to the email provider...");
+try{
+const d=await emailApiRequest("/api/lead-email-send",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({communicationId})
+});
+setEmailStatus(d.message||"Email accepted by the provider.","success");
+await loadLeadEmailHistory();
+}catch(e){
+setEmailStatus("Email was not confirmed as sent: "+e.message,"error");
+await loadLeadEmailHistory();
+}finally{
+emailBusy=false;
+}
+}
+async function loadLeadEmailHistory(){
+if(!currentLead?.id)return;
+const c=$("emailHistory");
+c.innerHTML='<p class="muted">Loading communication history...</p>';
+try{
+const d=await emailApiRequest("/api/lead-communications?leadId="+encodeURIComponent(currentLead.id));
+const items=Array.isArray(d.communications)?d.communications:[];
+c.innerHTML="";
+if(!items.length){
+const p=document.createElement("p");
+p.className="muted";
+p.textContent="No email drafts or communication history for this lead yet.";
+c.append(p);
+return;
+}
+items.forEach(item=>{
+const card=document.createElement("div");
+card.className="email-history-item";
+const head=document.createElement("div");
+head.className="email-history-head";
+const subject=document.createElement("strong");
+subject.textContent=item.subject||"(No subject)";
+const status=document.createElement("span");
+status.className="badge";
+status.textContent=String(item.status||"draft").toUpperCase();
+head.append(subject,status);
+const meta=document.createElement("div");
+meta.className="email-lead-meta";
+meta.textContent="To: "+(item.recipient_email||"—")+(item.sender_email?" · From: "+item.sender_email:"")+" · "+formatDate(item.sent_at||item.created_at);
+const body=document.createElement("div");
+body.className="email-history-body";
+body.textContent=item.body||"";
+card.append(head,meta,body);
+if(item.status==="draft"&&item.id){
+const actions=document.createElement("div");
+actions.className="email-actions";
+actions.style.marginTop="12px";
+const send=document.createElement("button");
+send.className="primary";
+send.textContent="Send Email";
+send.onclick=()=>sendLeadEmail(item.id,send);
+actions.append(send);
+card.append(actions);
+}else if(item.status==="sending"){
+const pending=document.createElement("p");
+pending.className="email-status";
+pending.textContent="This email is currently being processed. Refresh the history to check its status.";
+card.append(pending);
+}else if(item.status==="sent"){
+const sent=document.createElement("p");
+sent.className="email-status success";
+sent.textContent="✓ Email sent successfully.";
+card.append(sent);
+}else if(item.status==="failed"){
+const failed=document.createElement("p");
+failed.className="email-status error";
+failed.textContent="Email sending failed. The saved message remains in your history.";
+card.append(failed);
+}
+c.append(card);
+});
+}catch(e){
+c.innerHTML="";
+const p=document.createElement("p");
+p.className="email-status error";
+p.textContent="Could not load communication history: "+e.message;
+c.append(p);
+}
+}
 async function initializeDashboard(){const ok=await verifyLogin();if(!ok)return;document.body.classList.remove("auth-checking");displayProfile(DEFAULT_PROFILE);await loadBusinessProfile();await loadLeads();await loadWebsiteConnections()}
 initializeDashboard();
 </script>
