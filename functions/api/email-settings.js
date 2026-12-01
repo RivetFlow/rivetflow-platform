@@ -94,6 +94,35 @@ async function resendRequest(env, path, method = "GET", body = null) {
   };
 }
 
+async function findExistingResendDomain(env, domain) {
+  const result = await resendRequest(env, "/domains");
+
+  if (!result.ok) {
+    console.error("Resend domain list failed:", result.status);
+
+    return {
+      ok: false,
+      error: result.data.message ||
+        "Unable to check existing domains in Resend.",
+    };
+  }
+
+  const domains = Array.isArray(result.data.data)
+    ? result.data.data
+    : [];
+
+  const match = domains.find(
+    item =>
+      typeof item.name === "string" &&
+      item.name.toLowerCase() === domain.toLowerCase()
+  );
+
+  return {
+    ok: true,
+    domain: match || null,
+  };
+}
+
 async function getSettings(db, tenantId) {
   return await db.prepare(`
     SELECT
@@ -233,6 +262,7 @@ async function handleConfigureDomain(body, db, tenantId, env) {
 
   const current = await getSettings(db, tenantId);
 
+  // If this tenant already has the matching Resend domain ID, refresh it.
   if (
     current &&
     current.domain?.toLowerCase() === domain &&
@@ -272,45 +302,75 @@ async function handleConfigureDomain(body, db, tenantId, env) {
 
     return jsonResponse({
       success: true,
-      message: "Business email settings updated.",
+      message: status === "verified"
+        ? "Your existing verified sending domain has been connected."
+        : "Business email settings updated.",
       settings: formatSettings(await getSettings(db, tenantId)),
     });
   }
 
-  const createResult = await resendRequest(
+  // The domain ID may not yet be stored in RivetFlow.
+  // Search the Resend account before attempting registration.
+  const existingDomainResult = await findExistingResendDomain(
     env,
-    "/domains",
-    "POST",
-    {
-      name: domain,
-      region: "us-east-1",
-    }
+    domain
   );
 
-  if (!createResult.ok || !createResult.data.id) {
-    const providerMessage =
-      typeof createResult.data.message === "string"
-        ? createResult.data.message.slice(0, 500)
-        : "";
-
-    console.error(
-      "Resend domain registration failed:",
-      createResult.status,
-      providerMessage
-    );
-
+  if (!existingDomainResult.ok) {
     return jsonResponse({
       success: false,
-      error: providerMessage
-        ? `Resend could not register this domain: ${providerMessage}`
-        : "Resend could not register this domain. Check the API key and try again.",
+      error: existingDomainResult.error,
     }, 502);
   }
 
-  const domainId = createResult.data.id;
-  const status = cleanText(createResult.data.status, 40) || "pending";
-  const records = Array.isArray(createResult.data.records)
-    ? createResult.data.records
+  let domainData = existingDomainResult.domain;
+
+  // Only create a domain if Resend does not already have it.
+  if (!domainData) {
+    const createResult = await resendRequest(
+      env,
+      "/domains",
+      "POST",
+      {
+        name: domain,
+        region: "us-east-1",
+      }
+    );
+
+    if (!createResult.ok || !createResult.data.id) {
+      const providerMessage =
+        typeof createResult.data.message === "string"
+          ? createResult.data.message.slice(0, 500)
+          : "";
+
+      console.error(
+        "Resend domain registration failed:",
+        createResult.status,
+        providerMessage
+      );
+
+      return jsonResponse({
+        success: false,
+        error: providerMessage
+          ? `Resend could not register this domain: ${providerMessage}`
+          : "Resend could not register this domain. Check the API key and try again.",
+      }, 502);
+    }
+
+    domainData = createResult.data;
+  }
+
+  if (!domainData.id) {
+    return jsonResponse({
+      success: false,
+      error: "Resend found the domain but did not return its domain ID.",
+    }, 502);
+  }
+
+  const domainId = domainData.id;
+  const status = cleanText(domainData.status, 40) || "pending";
+  const records = Array.isArray(domainData.records)
+    ? domainData.records
     : [];
 
   await saveSettings(
@@ -326,7 +386,9 @@ async function handleConfigureDomain(body, db, tenantId, env) {
 
   return jsonResponse({
     success: true,
-    message: "Domain registered with Resend. Add the DNS records shown to verify it.",
+    message: status === "verified"
+      ? "Your existing verified Resend domain has been connected successfully."
+      : "Domain connected to Resend. Review the DNS records and verification status.",
     settings: formatSettings(await getSettings(db, tenantId)),
   });
 }
