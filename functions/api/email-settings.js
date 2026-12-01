@@ -6,9 +6,7 @@ const RESEND_API = "https://api.resend.com";
 function jsonResponse(data, status = 200) {
   return Response.json(data, {
     status,
-    headers: {
-      "Cache-Control": "no-store",
-    },
+    headers: { "Cache-Control": "no-store" },
   });
 }
 
@@ -29,13 +27,12 @@ function getDomainFromEmail(email) {
   return email.split("@")[1].toLowerCase();
 }
 
-// Read and validate the Resend secret before using it in an HTTP header.
-function getResendApiKey(env) {
-  if (typeof env.RESEND_API_KEY !== "string") {
+function getResendDomainApiKey(env) {
+  if (typeof env.RESEND_DOMAIN_API_KEY !== "string") {
     return null;
   }
 
-  const key = env.RESEND_API_KEY.trim();
+  const key = env.RESEND_DOMAIN_API_KEY.trim();
 
   if (!key || /[\u0000-\u0020\u007f]/.test(key)) {
     return null;
@@ -45,14 +42,14 @@ function getResendApiKey(env) {
 }
 
 async function resendRequest(env, path, method = "GET", body = null) {
-  const apiKey = getResendApiKey(env);
+  const apiKey = getResendDomainApiKey(env);
 
   if (!apiKey) {
     return {
       ok: false,
       status: 500,
       data: {
-        message: "The Resend API key is missing or contains invalid whitespace. Update the RESEND_API_KEY secret in Cloudflare.",
+        message: "The RESEND_DOMAIN_API_KEY secret is missing or invalid in Cloudflare.",
       },
     };
   }
@@ -63,21 +60,22 @@ async function resendRequest(env, path, method = "GET", body = null) {
     response = await fetch(`${RESEND_API}${path}`, {
       method,
       headers: {
-        "Authorization": `Bearer ${apiKey}`,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "Accept": "application/json",
+        Accept: "application/json",
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
   } catch (error) {
-    console.error("Resend network request failed:", error?.message || "Unknown error");
+    console.error(
+      "Resend network request failed:",
+      error?.message || "Unknown error"
+    );
 
     return {
       ok: false,
       status: 502,
-      data: {
-        message: "Unable to connect to Resend.",
-      },
+      data: { message: "Unable to connect to Resend." },
     };
   }
 
@@ -130,10 +128,7 @@ function formatSettings(settings) {
 
   try {
     dnsRecords = JSON.parse(settings.dns_records || "[]");
-
-    if (!Array.isArray(dnsRecords)) {
-      dnsRecords = [];
-    }
+    if (!Array.isArray(dnsRecords)) dnsRecords = [];
   } catch {
     dnsRecords = [];
   }
@@ -309,7 +304,7 @@ async function handleConfigureDomain(body, db, tenantId, env) {
       error: providerMessage
         ? `Resend could not register this domain: ${providerMessage}`
         : "Resend could not register this domain. Check the API key and try again.",
-    }, createResult.status === 500 ? 500 : 502);
+    }, 502);
   }
 
   const domainId = createResult.data.id;
@@ -477,11 +472,11 @@ export async function onRequestPost({ request, env }) {
 
     if (
       body.action !== "getSettings" &&
-      !getResendApiKey(env)
+      !getResendDomainApiKey(env)
     ) {
       return jsonResponse({
         success: false,
-        error: "The Resend API key is missing or contains invalid whitespace. Check the RESEND_API_KEY secret in Cloudflare.",
+        error: "The RESEND_DOMAIN_API_KEY secret is missing or invalid in Cloudflare.",
       }, 500);
     }
 
