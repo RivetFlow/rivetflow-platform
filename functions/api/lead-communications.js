@@ -308,3 +308,184 @@ export async function onRequestPost({ request, env }) {
     );
   }
 }
+
+export async function onRequestPatch({ request, env }) {
+  try {
+    const access = await getAuthorizedTenant(request, env);
+
+    if (access.error) return access.error;
+
+    let body;
+
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Invalid JSON request.",
+        },
+        400
+      );
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Invalid request body.",
+        },
+        400
+      );
+    }
+
+    const communicationId = cleanText(body.communicationId, 128);
+    const recipientEmail = cleanText(body.recipientEmail, 254);
+    const subject = cleanText(body.subject, 500);
+    const messageBody = cleanText(body.body, 20000);
+
+    if (!communicationId) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "A draft ID is required.",
+        },
+        400
+      );
+    }
+
+    if (!recipientEmail || !isValidEmail(recipientEmail)) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "A valid recipient email is required.",
+        },
+        400
+      );
+    }
+
+    if (!subject) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "An email subject is required.",
+        },
+        400
+      );
+    }
+
+    if (!messageBody) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "An email message is required.",
+        },
+        400
+      );
+    }
+
+    const existing = await env.DB.prepare(
+      `SELECT id, lead_id
+       FROM lead_communications
+       WHERE id = ?
+         AND tenant_id = ?
+         AND channel = 'email'
+         AND direction = 'outbound'
+         AND status = 'draft'
+       LIMIT 1`
+    )
+      .bind(communicationId, access.tenantId)
+      .first();
+
+    if (!existing) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "This draft could not be found or is no longer editable.",
+        },
+        404
+      );
+    }
+
+    const lead = await confirmLeadOwnership(
+      env,
+      access.tenantId,
+      existing.lead_id
+    );
+
+    if (!lead) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Lead not found.",
+        },
+        404
+      );
+    }
+
+    const result = await env.DB.prepare(
+      `UPDATE lead_communications
+       SET
+         recipient_email = ?,
+         subject = ?,
+         body = ?,
+         updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?
+         AND tenant_id = ?
+         AND status = 'draft'`
+    )
+      .bind(
+        recipientEmail,
+        subject,
+        messageBody,
+        communicationId,
+        access.tenantId
+      )
+      .run();
+
+    if (!result.meta?.changes) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "This draft could not be updated. It may have already been sent.",
+        },
+        409
+      );
+    }
+
+    const communication = await env.DB.prepare(
+      `SELECT
+         id,
+         lead_id,
+         recipient_email,
+         sender_email,
+         subject,
+         body,
+         status,
+         created_at,
+         updated_at
+       FROM lead_communications
+       WHERE id = ?
+         AND tenant_id = ?
+       LIMIT 1`
+    )
+      .bind(communicationId, access.tenantId)
+      .first();
+
+    return jsonResponse({
+      success: true,
+      message: "Email draft updated successfully.",
+      communication,
+    });
+  } catch (error) {
+    console.error("Lead communications PATCH failed:", error);
+
+    return jsonResponse(
+      {
+        success: false,
+        error: "Unable to update the email draft.",
+      },
+      500
+    );
+  }
+}
