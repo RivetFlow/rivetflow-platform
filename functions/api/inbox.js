@@ -29,6 +29,7 @@ export async function onRequestGet({ request, env }) {
     const url = new URL(request.url);
     const status = url.searchParams.get("status");
     const limitValue = Number(url.searchParams.get("limit") || 50);
+
     const limit = Math.min(
       Math.max(Number.isFinite(limitValue) ? Math.floor(limitValue) : 50, 1),
       100
@@ -88,9 +89,13 @@ export async function onRequestGet({ request, env }) {
       success: true,
       messages: result.results || [],
     });
+
   } catch (error) {
     console.error("Inbox GET error:", error);
-    return jsonResponse({ error: "Unable to load inbox messages." }, 500);
+
+    return jsonResponse({
+      error: "Unable to load inbox messages.",
+    }, 500);
   }
 }
 
@@ -118,47 +123,108 @@ export async function onRequestPatch({ request, env }) {
       return jsonResponse({ error: "Invalid JSON request." }, 400);
     }
 
-    const messageId =
-      typeof body.messageId === "string" ? body.messageId.trim() : "";
-
-    if (!messageId) {
-      return jsonResponse({ error: "Message ID is required." }, 400);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return jsonResponse({ error: "Invalid request body." }, 400);
     }
 
-    const hasStatus = Object.prototype.hasOwnProperty.call(body, "status");
-    const hasLeadId = Object.prototype.hasOwnProperty.call(body, "leadId");
+    const hasField = (key) =>
+      Object.prototype.hasOwnProperty.call(body, key);
+
+    // Support both existing API clients and dashboard field names.
+
+    if (
+      hasField("messageId") &&
+      hasField("id") &&
+      body.messageId !== body.id
+    ) {
+      return jsonResponse({
+        error: "Conflicting message IDs.",
+      }, 400);
+    }
+
+    const rawMessageId = hasField("messageId")
+      ? body.messageId
+      : body.id;
+
+    const messageId =
+      typeof rawMessageId === "string"
+        ? rawMessageId.trim()
+        : "";
+
+    if (!messageId) {
+      return jsonResponse({
+        error: "Message ID is required.",
+      }, 400);
+    }
+
+    const hasStatus = hasField("status");
+
+    const hasLeadId =
+      hasField("leadId") || hasField("lead_id");
+
+    if (
+      hasField("leadId") &&
+      hasField("lead_id") &&
+      body.leadId !== body.lead_id
+    ) {
+      return jsonResponse({
+        error: "Conflicting lead IDs.",
+      }, 400);
+    }
+
+    const rawLeadId = hasField("leadId")
+      ? body.leadId
+      : body.lead_id;
 
     if (!hasStatus && !hasLeadId) {
-      return jsonResponse({ error: "No changes supplied." }, 400);
+      return jsonResponse({
+        error: "No changes supplied.",
+      }, 400);
     }
 
     const updates = [];
     const bindings = [];
 
+    // Update read, unread or archived status.
+
     if (hasStatus) {
-      const allowedStatuses = ["unread", "read", "archived"];
+      const allowedStatuses = [
+        "unread",
+        "read",
+        "archived",
+      ];
 
       if (!allowedStatuses.includes(body.status)) {
-        return jsonResponse({ error: "Invalid inbox status." }, 400);
+        return jsonResponse({
+          error: "Invalid inbox status.",
+        }, 400);
       }
 
       updates.push("status = ?");
       bindings.push(body.status);
     }
 
+    // Link or unlink an existing CRM lead.
+
     if (hasLeadId) {
       let leadId = null;
 
-      if (body.leadId !== null && body.leadId !== "") {
-        if (typeof body.leadId !== "string") {
-          return jsonResponse({ error: "Invalid lead ID." }, 400);
+      if (rawLeadId !== null && rawLeadId !== "") {
+        if (typeof rawLeadId !== "string") {
+          return jsonResponse({
+            error: "Invalid lead ID.",
+          }, 400);
         }
 
-        leadId = body.leadId.trim();
+        leadId = rawLeadId.trim();
 
         if (!leadId) {
-          return jsonResponse({ error: "Invalid lead ID." }, 400);
+          return jsonResponse({
+            error: "Invalid lead ID.",
+          }, 400);
         }
+
+        // Prevent linking leads from another business.
 
         const lead = await env.DB.prepare(`
           SELECT id
@@ -184,6 +250,8 @@ export async function onRequestPatch({ request, env }) {
 
     bindings.push(messageId, access.tenantId);
 
+    // Only update messages belonging to the authenticated tenant.
+
     const result = await env.DB.prepare(`
       UPDATE inbox_messages
       SET ${updates.join(", ")}
@@ -193,15 +261,21 @@ export async function onRequestPatch({ request, env }) {
       .run();
 
     if (!result.meta || result.meta.changes === 0) {
-      return jsonResponse({ error: "Inbox message not found." }, 404);
+      return jsonResponse({
+        error: "Inbox message not found.",
+      }, 404);
     }
 
     return jsonResponse({
       success: true,
       message: "Inbox message updated.",
     });
+
   } catch (error) {
     console.error("Inbox PATCH error:", error);
-    return jsonResponse({ error: "Unable to update inbox message." }, 500);
+
+    return jsonResponse({
+      error: "Unable to update inbox message.",
+    }, 500);
   }
 }
