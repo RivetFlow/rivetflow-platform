@@ -3,12 +3,6 @@ const DAY = 86400000;
 const SLOT_INTERVAL = 15;
 const MAX_SLOTS = 100;
 
-function cleanText(value, maxLength = 200) {
-  return typeof value === "string"
-    ? value.trim().slice(0, maxLength)
-    : "";
-}
-
 function parseDate(value) {
   if (
     typeof value !== "string" ||
@@ -24,15 +18,10 @@ function parseDate(value) {
     : null;
 }
 
-function validEmail(value) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
-
-function validPhone(value) {
+function validId(value) {
   return (
-    /^[+\d\s().-]+$/.test(value) &&
-    value.replace(/\D/g, "").length >= 7 &&
-    value.replace(/\D/g, "").length <= 15
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
   );
 }
 
@@ -566,6 +555,64 @@ export function hasExplicitBookingConsent(
     .test(normalized);
 }
 
+async function getProposal(
+  db,
+  tenantId,
+  conversationId,
+  proposalId
+) {
+  return await db.prepare(`
+    SELECT *
+    FROM booking_proposals
+    WHERE id = ?
+      AND tenant_id = ?
+      AND conversation_id = ?
+    LIMIT 1
+  `).bind(
+    proposalId,
+    tenantId,
+    conversationId
+  ).first();
+}
+
+async function getConfirmedAppointment(
+  db,
+  tenantId,
+  conversationId,
+  proposalId
+) {
+  const appointment = await db.prepare(`
+    SELECT a.*
+    FROM appointments a
+    INNER JOIN booking_proposals p
+      ON p.id = a.booking_proposal_id
+      AND p.tenant_id = a.tenant_id
+      AND p.appointment_id = a.id
+    WHERE p.id = ?
+      AND p.tenant_id = ?
+      AND p.conversation_id = ?
+      AND p.status = 'confirmed'
+      AND a.status = 'confirmed'
+    LIMIT 1
+  `).bind(
+    proposalId,
+    tenantId,
+    conversationId
+  ).first();
+
+  if (!appointment) {
+    return null;
+  }
+
+  return {
+    ...appointment,
+    display: formatBookingTime(
+      Date.parse(appointment.start_at),
+      appointment.timezone
+    )
+  };
+}
+
 export async function createConfirmedBooking(
   db,
   tenantId,
@@ -590,6 +637,19 @@ export async function createConfirmedBooking(
     );
   }
 
+  const proposalId = input.proposalId;
+  const conversationId = input.conversationId;
+
+  if (
+    !validId(proposalId) ||
+    !validId(conversationId)
+  ) {
+    return failure(
+      "INVALID_PROPOSAL",
+      "A valid appointment proposal is required."
+    );
+  }
+
   const hasAccess =
     await hasBookingSubscription(db, tenantId);
 
@@ -597,6 +657,81 @@ export async function createConfirmedBooking(
     return failure(
       "SUBSCRIPTION_REQUIRED",
       "Online booking is currently unavailable."
+    );
+  }
+
+  const proposal = await getProposal(
+    db,
+    tenantId,
+    conversationId,
+    proposalId
+  );
+
+  if (!proposal) {
+    return failure(
+      "PROPOSAL_NOT_FOUND",
+      "No matching appointment proposal was found."
+    );
+  }
+
+  // Repeated confirmation must return the
+  // original appointment, never create another.
+
+  if (proposal.status === "confirmed") {
+    const existing =
+      await getConfirmedAppointment(
+        db,
+        tenantId,
+        conversationId,
+        proposalId
+      );
+
+    if (existing) {
+      return {
+        success: true,
+        alreadyConfirmed: true,
+        appointment: existing
+      };
+    }
+
+    return failure(
+      "APPOINTMENT_NOT_ACTIVE",
+      "This proposal has already been processed."
+    );
+  }
+
+  if (proposal.status !== "pending") {
+    return failure(
+      "PROPOSAL_NOT_PENDING",
+      "This appointment proposal is no longer active."
+    );
+  }
+
+  const expiresAt =
+    Date.parse(proposal.expires_at);
+
+  if (
+    !Number.isFinite(expiresAt) ||
+    expiresAt <= Date.now()
+  ) {
+    await db.prepare(`
+      UPDATE booking_proposals
+      SET status = 'expired',
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+        AND tenant_id = ?
+        AND conversation_id = ?
+        AND status = 'pending'
+        AND julianday(expires_at) <= julianday('now')
+    `).bind(
+      proposalId,
+      tenantId,
+      conversationId
+    ).run();
+
+    return failure(
+      "PROPOSAL_EXPIRED",
+      "This appointment proposal has expired. Please choose a new time."
     );
   }
 
@@ -619,79 +754,34 @@ export async function createConfirmedBooking(
     );
   }
 
-  const customerName = cleanText(
-    input.customerName,
-    120
-  );
+  // All appointment details come exclusively
+  // from the stored database proposal.
+  // Client or AI supplied details cannot replace them.
 
-  const customerEmail = cleanText(
-    input.customerEmail,
-    254
-  );
-
-  const customerPhone = cleanText(
-    input.customerPhone,
-    60
-  );
-
-  const service = cleanText(
-    input.service,
-    200
-  );
-
-  const notes = cleanText(
-    input.notes,
-    1000
-  );
-
-  const leadId = cleanText(
-    input.leadId,
-    100
-  ) || null;
-
-  if (!customerName || !service) {
+  if (
+    !proposal.customer_name ||
+    !proposal.service ||
+    (!proposal.customer_email &&
+      !proposal.customer_phone)
+  ) {
     return failure(
       "MISSING_DETAILS",
-      "Customer name and requested service are required."
+      "The appointment proposal is missing required customer information."
     );
   }
 
-  if (!customerEmail && !customerPhone) {
-    return failure(
-      "MISSING_CONTACT",
-      "An email address or phone number is required."
-    );
-  }
-
-  if (
-    customerEmail &&
-    !validEmail(customerEmail)
-  ) {
-    return failure(
-      "INVALID_EMAIL",
-      "A valid email address is required."
-    );
-  }
-
-  if (
-    customerPhone &&
-    !validPhone(customerPhone)
-  ) {
-    return failure(
-      "INVALID_PHONE",
-      "A valid phone number is required."
-    );
-  }
-
-  const start = parseDate(input.start_at);
+  const start = parseDate(proposal.start_at);
+  const end = parseDate(proposal.end_at);
 
   if (
     start === null ||
+    end === null ||
+    end <= start ||
     start % MINUTE !== 0
   ) {
     return failure(
-      "INVALID_START",
-      "A valid appointment time is required."
+      "INVALID_TIME",
+      "The appointment proposal contains an invalid time."
     );
   }
 
@@ -699,7 +789,15 @@ export async function createConfirmedBooking(
     settings.appointment_duration_minutes *
     MINUTE;
 
-  const end = start + duration;
+  if (
+    end - start !== duration ||
+    proposal.timezone !== settings.timezone
+  ) {
+    return failure(
+      "SETTINGS_CHANGED",
+      "Appointment settings have changed. Please choose a new time."
+    );
+  }
 
   const now = Date.now();
 
@@ -747,12 +845,6 @@ export async function createConfirmedBooking(
 
   const appointmentId = crypto.randomUUID();
 
-  const startAt =
-    new Date(start).toISOString();
-
-  const endAt =
-    new Date(end).toISOString();
-
   const buffer =
     settings.buffer_minutes * MINUTE;
 
@@ -762,160 +854,230 @@ export async function createConfirmedBooking(
   const bufferedEnd =
     new Date(end + buffer).toISOString();
 
-  // The final insert checks availability, subscription,
-  // booking settings and tenant ownership atomically.
-  // No appointment is confirmed before this succeeds.
+  // One atomic INSERT checks:
+  // - Exact stored proposal
+  // - Tenant and conversation ownership
+  // - Proposal expiration and pending status
+  // - Current calendar settings
+  // - Current paid subscription
+  // - Appointment conflicts and buffers
+  // - Blocked periods
+  //
+  // Database triggers validate the proposal
+  // and consume it in the same operation.
 
-  const result = await db.prepare(`
-    INSERT INTO appointments (
-      id,
-      tenant_id,
-      lead_id,
-      customer_name,
-      customer_email,
-      customer_phone,
-      service,
-      start_at,
-      end_at,
-      timezone,
-      status,
-      notes,
-      source
-    )
-    SELECT
-      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-      'confirmed',
-      ?,
-      'website_ai'
+  let result;
 
-    WHERE EXISTS (
-      SELECT 1
-      FROM calendar_settings
-      WHERE tenant_id = ?
-        AND booking_enabled = 1
-        AND timezone = ?
-        AND appointment_duration_minutes = ?
-        AND buffer_minutes = ?
-        AND minimum_notice_minutes = ?
-        AND maximum_booking_days = ?
-        AND working_hours_json = ?
-        AND julianday(?) >=
-          julianday('now') +
-          minimum_notice_minutes / 1440.0
-        AND julianday(?) <=
-          julianday('now') +
-          maximum_booking_days
-    )
-
-    AND EXISTS (
-      SELECT 1
-      FROM tenant_subscriptions
-      WHERE tenant_id = ?
-        AND (
-          (
-            status = 'active'
-            AND julianday(current_period_end) >
-                julianday('now')
-          )
-          OR
-          (
-            status = 'past_due'
-            AND julianday(grace_period_ends_at) >
-                julianday('now')
-          )
-        )
-    )
-
-    AND (
-      ? IS NULL
-      OR EXISTS (
-        SELECT 1
-        FROM leads
-        WHERE id = ?
-          AND tenant_id = ?
+  try {
+    result = await db.prepare(`
+      INSERT INTO appointments (
+        id,
+        tenant_id,
+        lead_id,
+        customer_name,
+        customer_email,
+        customer_phone,
+        service,
+        start_at,
+        end_at,
+        timezone,
+        status,
+        notes,
+        source,
+        booking_proposal_id
       )
-    )
+      SELECT
+        ?,
+        p.tenant_id,
+        NULL,
+        p.customer_name,
+        p.customer_email,
+        p.customer_phone,
+        p.service,
+        p.start_at,
+        p.end_at,
+        p.timezone,
+        'confirmed',
+        p.notes,
+        'website_ai',
+        p.id
+      FROM booking_proposals p
 
-    AND NOT EXISTS (
-      SELECT 1
-      FROM appointments
-      WHERE tenant_id = ?
-        AND status IN ('pending', 'confirmed')
-        AND julianday(start_at) < julianday(?)
-        AND julianday(end_at) > julianday(?)
-    )
+      WHERE p.id = ?
+        AND p.tenant_id = ?
+        AND p.conversation_id = ?
+        AND p.status = 'pending'
+        AND p.appointment_id IS NULL
+        AND julianday(p.expires_at) >
+            julianday('now')
 
-    AND NOT EXISTS (
-      SELECT 1
-      FROM calendar_blocks
-      WHERE tenant_id = ?
-        AND julianday(start_at) < julianday(?)
-        AND julianday(end_at) > julianday(?)
-    )
-  `).bind(
-    appointmentId,
-    tenantId,
-    leadId,
-    customerName,
-    customerEmail || null,
-    customerPhone || null,
-    service,
-    startAt,
-    endAt,
-    settings.timezone,
-    notes || null,
+        AND p.customer_name = ?
+        AND p.customer_email IS ?
+        AND p.customer_phone IS ?
+        AND p.service = ?
+        AND p.start_at = ?
+        AND p.end_at = ?
+        AND p.timezone = ?
+        AND p.notes IS ?
 
-    tenantId,
-    settings.timezone,
-    settings.appointment_duration_minutes,
-    settings.buffer_minutes,
-    settings.minimum_notice_minutes,
-    settings.maximum_booking_days,
-    settings.working_hours_json,
-    startAt,
-    endAt,
+        AND EXISTS (
+          SELECT 1
+          FROM calendar_settings cs
+          WHERE cs.tenant_id = p.tenant_id
+            AND cs.booking_enabled = 1
+            AND cs.timezone = ?
+            AND cs.appointment_duration_minutes = ?
+            AND cs.buffer_minutes = ?
+            AND cs.minimum_notice_minutes = ?
+            AND cs.maximum_booking_days = ?
+            AND cs.working_hours_json = ?
 
-    tenantId,
+            AND julianday(p.start_at) >=
+              julianday('now') +
+              cs.minimum_notice_minutes / 1440.0
 
-    leadId,
-    leadId,
-    tenantId,
+            AND julianday(p.end_at) <=
+              julianday('now') +
+              cs.maximum_booking_days
+        )
 
-    tenantId,
-    bufferedEnd,
-    bufferedStart,
+        AND EXISTS (
+          SELECT 1
+          FROM tenant_subscriptions ts
+          WHERE ts.tenant_id = p.tenant_id
+            AND (
+              (
+                ts.status = 'active'
+                AND julianday(ts.current_period_end) >
+                    julianday('now')
+              )
+              OR
+              (
+                ts.status = 'past_due'
+                AND julianday(ts.grace_period_ends_at) >
+                    julianday('now')
+              )
+            )
+        )
 
-    tenantId,
-    endAt,
-    startAt
-  ).run();
+        AND NOT EXISTS (
+          SELECT 1
+          FROM appointments a
+          WHERE a.tenant_id = p.tenant_id
+            AND a.status IN (
+              'pending',
+              'confirmed'
+            )
+            AND julianday(a.start_at) <
+                julianday(?)
+            AND julianday(a.end_at) >
+                julianday(?)
+        )
 
-  if (Number(result.meta?.changes || 0) !== 1) {
+        AND NOT EXISTS (
+          SELECT 1
+          FROM calendar_blocks b
+          WHERE b.tenant_id = p.tenant_id
+            AND julianday(b.start_at) <
+                julianday(p.end_at)
+            AND julianday(b.end_at) >
+                julianday(p.start_at)
+        )
+
+        AND NOT EXISTS (
+          SELECT 1
+          FROM appointments existing
+          WHERE existing.booking_proposal_id = p.id
+        )
+    `).bind(
+      appointmentId,
+
+      proposalId,
+      tenantId,
+      conversationId,
+
+      proposal.customer_name,
+      proposal.customer_email ?? null,
+      proposal.customer_phone ?? null,
+      proposal.service,
+      proposal.start_at,
+      proposal.end_at,
+      proposal.timezone,
+      proposal.notes ?? null,
+
+      settings.timezone,
+      settings.appointment_duration_minutes,
+      settings.buffer_minutes,
+      settings.minimum_notice_minutes,
+      settings.maximum_booking_days,
+      settings.working_hours_json,
+
+      bufferedEnd,
+      bufferedStart
+    ).run();
+
+  } catch (error) {
+    console.error(
+      "Atomic booking insert error:",
+      error.message
+    );
+
+    const existing =
+      await getConfirmedAppointment(
+        db,
+        tenantId,
+        conversationId,
+        proposalId
+      );
+
+    if (existing) {
+      return {
+        success: true,
+        alreadyConfirmed: true,
+        appointment: existing
+      };
+    }
+
     return failure(
-      "BOOKING_CONFLICT",
-      "This appointment is no longer available. Please choose another time."
+      "BOOKING_SAVE_FAILED",
+      "The appointment could not be confirmed. Please check availability again."
     );
   }
 
-  return {
-    success: true,
-    appointment: {
-      id: appointmentId,
-      tenant_id: tenantId,
-      lead_id: leadId,
-      customer_name: customerName,
-      customer_email: customerEmail || null,
-      customer_phone: customerPhone || null,
-      service,
-      start_at: startAt,
-      end_at: endAt,
-      timezone: settings.timezone,
-      status: "confirmed",
-      source: "website_ai",
-      display: formatBookingTime(
-        start,
-        settings.timezone
-      )
-    }
-  };
+  // Always verify the actual stored appointment
+  // and consumed proposal before reporting success.
+
+  const confirmed =
+    await getConfirmedAppointment(
+      db,
+      tenantId,
+      conversationId,
+      proposalId
+    );
+
+  if (confirmed) {
+    return {
+      success: true,
+      alreadyConfirmed:
+        confirmed.id !== appointmentId,
+      appointment: confirmed
+    };
+  }
+
+  if (Number(result.meta?.changes || 0) === 0) {
+    return failure(
+      "BOOKING_CONFLICT",
+      "The appointment is no longer available or the proposal is no longer valid. Please choose another time."
+    );
+  }
+
+  console.error(
+    "Booking confirmation verification failed:",
+    appointmentId
+  );
+
+  return failure(
+    "BOOKING_VERIFICATION_FAILED",
+    "The booking could not be verified. Please contact the business before attempting another booking."
+  );
 }
