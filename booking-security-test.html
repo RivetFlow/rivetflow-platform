@@ -6,106 +6,81 @@
 <title>RivetFlow | Booking Security Test</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:20px;
+  background:#0b1018;
+  color:#f2f5f9;
+  font-family:Arial,sans-serif;
 }
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: #0b1018;
-  color: #f2f5f9;
-  font-family: Arial, sans-serif;
+.container{
+  max-width:850px;
+  margin:auto;
 }
-
-.container {
-  max-width: 850px;
-  margin: auto;
+.card{
+  background:#121b27;
+  border:1px solid #263548;
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:16px;
 }
-
-.card {
-  background: #121b27;
-  border: 1px solid #263548;
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 16px;
+h1{
+  font-size:25px;
+  margin-top:0;
 }
-
-h1 {
-  font-size: 25px;
-  margin-top: 0;
+h2{font-size:18px}
+p{
+  color:#91a0b3;
+  line-height:1.5;
 }
-
-h2 {
-  font-size: 18px;
+label{
+  display:block;
+  margin-top:10px;
 }
-
-p {
-  color: #91a0b3;
-  line-height: 1.5;
+input,button,select{font:inherit}
+input,select{
+  width:100%;
+  padding:12px;
+  color:#f2f5f9;
+  background:#0b1018;
+  border:1px solid #263548;
+  border-radius:8px;
+  margin:8px 0 15px;
 }
-
-input, button {
-  font: inherit;
+button{
+  background:#4d8dff;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:13px 18px;
+  cursor:pointer;
+  margin:4px 4px 4px 0;
 }
-
-input {
-  width: 100%;
-  padding: 12px;
-  color: #f2f5f9;
-  background: #0b1018;
-  border: 1px solid #263548;
-  border-radius: 8px;
-  margin: 8px 0 15px;
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
 }
-
-button {
-  background: #4d8dff;
-  color: white;
-  border: 0;
-  border-radius: 8px;
-  padding: 13px 18px;
-  cursor: pointer;
-  margin: 4px 4px 4px 0;
+.secondary{background:#263548}
+.danger{background:#a63838}
+.success{color:#35c98b}
+.error{color:#ff6b6b}
+.warning{color:#ffad55}
+pre{
+  background:#0b1018;
+  padding:14px;
+  border-radius:8px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:13px;
+  line-height:1.5;
 }
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.secondary {
-  background: #263548;
-}
-
-.success {
-  color: #35c98b;
-}
-
-.error {
-  color: #ff6b6b;
-}
-
-.warning {
-  color: #ffad55;
-}
-
-pre {
-  background: #0b1018;
-  padding: 14px;
-  border-radius: 8px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.log {
-  padding: 10px 0;
-  border-bottom: 1px solid #263548;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
+.log{
+  padding:10px 0;
+  border-bottom:1px solid #263548;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.5;
 }
 </style>
 </head>
@@ -121,7 +96,7 @@ pre {
     <p class="warning">
       Temporary development testing tool.
       Use the ABC Plumbing demo account only.
-      Successful tests create real test appointments
+      Successful booking tests create test appointments
       in the demo database.
     </p>
 
@@ -137,6 +112,96 @@ pre {
       placeholder="Enter ABC Plumbing public key"
     >
 
+    <p id="status">Ready to test.</p>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Existing Proposal Tests</h2>
+
+    <p>
+      Test an existing appointment proposal using
+      its original conversation ID and proposal ID.
+    </p>
+
+    <label for="conversationId">
+      Conversation ID
+    </label>
+
+    <input
+      id="conversationId"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Original conversation UUID"
+    >
+
+    <label for="proposalId">
+      Proposal ID
+    </label>
+
+    <input
+      id="proposalId"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Original proposal UUID"
+    >
+
+    <label for="expectedResult">
+      Expected result
+    </label>
+
+    <select id="expectedResult">
+      <option value="expired">
+        Expired proposal rejection
+      </option>
+      <option value="cancelled">
+        Cancelled proposal rejection
+      </option>
+      <option value="conflict">
+        Conflicting appointment rejection
+      </option>
+      <option value="isolation">
+        Wrong conversation rejection
+      </option>
+      <option value="disabled">
+        Disabled booking rejection
+      </option>
+      <option value="subscription">
+        Inactive subscription rejection
+      </option>
+    </select>
+
+    <button id="existingButton">
+      Test Existing Proposal
+    </button>
+
+    <button
+      id="cancelButton"
+      class="danger"
+    >
+      Cancel Existing Proposal
+    </button>
+
+    <button
+      id="loadBravoButton"
+      class="secondary"
+    >
+      Load Bravo Expiration Test
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Automated Concurrent Booking Tests</h2>
+
+    <p>
+      Create two independent proposals for the same
+      appointment and submit both confirmations
+      concurrently.
+    </p>
+
     <button id="runButton">
       Run Security Tests
     </button>
@@ -147,10 +212,6 @@ pre {
     >
       Clear Results
     </button>
-
-    <p id="status">
-      Ready to test.
-    </p>
 
   </div>
 
@@ -166,9 +227,7 @@ pre {
 
     <h2>Security Test Results</h2>
 
-    <pre id="results">
-No tests completed.
-    </pre>
+    <pre id="results">No tests completed.</pre>
 
     <button
       id="copyButton"
@@ -186,8 +245,26 @@ No tests completed.
 const keyInput =
   document.getElementById("publicKey");
 
+const conversationInput =
+  document.getElementById("conversationId");
+
+const proposalInput =
+  document.getElementById("proposalId");
+
+const expectedInput =
+  document.getElementById("expectedResult");
+
 const runButton =
   document.getElementById("runButton");
+
+const existingButton =
+  document.getElementById("existingButton");
+
+const cancelButton =
+  document.getElementById("cancelButton");
+
+const loadBravoButton =
+  document.getElementById("loadBravoButton");
 
 const clearButton =
   document.getElementById("clearButton");
@@ -206,44 +283,71 @@ const resultsElement =
 
 const SERVICE = "Leaky faucet repairs";
 
+const DEMO_PUBLIC_KEY =
+  "5f000c29a64112729fd7515674909edf70ded4fc236d2e8e907b8af848a203cd";
+
+const UUID_PATTERN =
+  /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+
 let running = false;
 
-function setStatus(message, type = "") {
-  statusElement.textContent = message;
-  statusElement.className = type;
+function setStatus(message,type=""){
+  statusElement.textContent=message;
+  statusElement.className=type;
 }
 
-function log(message, type = "") {
-  const element = document.createElement("div");
+function log(message,type=""){
+  const element=document.createElement("div");
 
-  element.className = "log " + type;
+  element.className="log "+type;
 
-  element.textContent =
-    new Date().toLocaleTimeString() +
-    " — " +
-    message;
+  element.textContent=
+    new Date().toLocaleTimeString()+
+    " — "+message;
 
   logsElement.appendChild(element);
 }
 
-function updateButtons() {
-  runButton.disabled = running;
-  clearButton.disabled = running;
-  keyInput.disabled = running;
+function updateButtons(){
+  [
+    runButton,
+    existingButton,
+    cancelButton,
+    loadBravoButton,
+    clearButton,
+    keyInput,
+    conversationInput,
+    proposalInput,
+    expectedInput
+  ].forEach(element=>{
+    element.disabled=running;
+  });
 }
 
-function clearResults() {
-  if (running) return;
+function clearResults(){
+  if(running)return;
 
-  logsElement.textContent = "";
-
-  resultsElement.textContent =
+  logsElement.textContent="";
+  resultsElement.textContent=
     "No tests completed.";
 
   setStatus("Ready to test.");
 }
 
-function createConversation() {
+function getDemoKey(){
+  const key=keyInput.value.trim();
+
+  if(key!==DEMO_PUBLIC_KEY){
+    throw new Error(
+      "Enter the ABC Plumbing demo public key. "+
+      "Other workspace keys are not permitted."
+    );
+  }
+
+  return key;
+}
+
+function createConversation(){
   return crypto.randomUUID();
 }
 
@@ -251,19 +355,16 @@ async function sendMessage(
   publicKey,
   conversationId,
   message
-) {
-  const response = await fetch(
+){
+  const response=await fetch(
     "/api/ai-test",
     {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json"
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
       },
-
-      cache: "no-store",
-
-      body: JSON.stringify({
+      cache:"no-store",
+      body:JSON.stringify({
         publicKey,
         conversationId,
         message
@@ -271,108 +372,121 @@ async function sendMessage(
     }
   );
 
-  const data = await response.json();
+  const data=await response.json();
 
   return {
     ...data,
-    httpStatus: response.status
+    httpStatus:response.status
   };
 }
 
-function isConfirmed(data) {
+function isConfirmed(data){
   return Boolean(
-    data &&
-    data.success === true &&
-    data.appointmentConfirmed === true &&
-    typeof data.appointmentId === "string" &&
-    data.appointmentId.length > 0
+    data&&
+    data.success===true&&
+    data.appointmentConfirmed===true&&
+    typeof data.appointmentId==="string"&&
+    data.appointmentId.length>0
   );
 }
 
-function isProposal(data) {
+function isProposal(data){
   return Boolean(
-    data &&
-    data.success === true &&
-    data.appointmentConfirmed !== true &&
-    typeof data.proposalId === "string" &&
-    typeof data.confirmationMessage === "string" &&
-    data.confirmationMessage.length > 0
+    data&&
+    data.success===true&&
+    data.appointmentConfirmed!==true&&
+    typeof data.proposalId==="string"&&
+    typeof data.confirmationMessage==="string"&&
+    data.confirmationMessage.length>0
   );
 }
 
-function isConflict(data) {
-  if (
-    !data ||
-    data.appointmentConfirmed === true
-  ) {
-    return false;
-  }
-
-  const reply = String(
-    data.reply || data.error || ""
-  );
-
-  return (
-    /no longer available/i.test(reply) ||
-    /already booked/i.test(reply) ||
-    /time.*unavailable/i.test(reply) ||
-    /slot.*unavailable/i.test(reply) ||
-    /booking conflict/i.test(reply) ||
-    /appointment.*conflict/i.test(reply)
+function isConflict(data){
+  return Boolean(
+    data&&
+    !isConfirmed(data)&&
+    data.bookingStatus==="BOOKING_CONFLICT"
   );
 }
 
-function formatSlot(slot) {
-  if (slot.display) {
-    return slot.display;
-  }
+function summarizeResponse(data){
+  return {
+    httpStatus:data.httpStatus,
+    success:data.success,
+    bookingStatus:data.bookingStatus||null,
+    appointmentConfirmed:
+      data.appointmentConfirmed===true,
+    appointmentId:data.appointmentId||null,
+    proposalId:data.proposalId||null,
+    bookingEnabled:data.bookingEnabled??null,
+    reply:data.reply||data.error||null,
+    code:data.code||null
+  };
+}
+
+function formatSlot(slot){
+  if(slot.display)return slot.display;
 
   return new Intl.DateTimeFormat(
     "en-CA",
     {
-      timeZone:
-        slot.timezone || "America/Toronto",
-
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short"
+      timeZone:slot.timezone||"America/Toronto",
+      weekday:"long",
+      year:"numeric",
+      month:"long",
+      day:"numeric",
+      hour:"numeric",
+      minute:"2-digit",
+      timeZoneName:"short"
     }
   ).format(new Date(slot.start_at));
 }
 
-async function getAvailableSlots(publicKey) {
-  const conversationId =
-    createConversation();
-
-  const data = await sendMessage(
+async function verifyDemo(publicKey){
+  const identity=await sendMessage(
     publicKey,
-    conversationId,
+    createConversation(),
+    "What is your business name?"
+  );
+
+  if(
+    !identity.success||
+    String(identity.business||"")
+      .trim()
+      .toLowerCase()!=="abc plumbing"
+  ){
+    throw new Error(
+      "Demo identity could not be verified."
+    );
+  }
+
+  return identity.business;
+}
+
+async function getAvailableSlots(publicKey){
+  const data=await sendMessage(
+    publicKey,
+    createConversation(),
     "What appointment times are available tomorrow for Leaky faucet repairs?"
   );
 
-  if (
-    !data.success ||
-    !Array.isArray(data.availableSlots) ||
-    data.availableSlots.length === 0
-  ) {
+  if(
+    !data.success||
+    !Array.isArray(data.availableSlots)||
+    !data.availableSlots.length
+  ){
     throw new Error(
-      "Could not retrieve available slots. " +
-      String(data.reply || data.error || "")
+      "Could not retrieve available slots. "+
+      String(data.reply||data.error||"")
     );
   }
 
   return data.availableSlots.filter(
-    slot =>
-      slot.start_at &&
-      slot.end_at &&
-      Number.isFinite(
-        Date.parse(slot.start_at)
-      ) &&
-      Date.parse(slot.start_at) > Date.now()
+    slot=>
+      slot.start_at&&
+      slot.end_at&&
+      Number.isFinite(Date.parse(slot.start_at))&&
+      Date.parse(slot.start_at)>Date.now()
   );
 }
 
@@ -380,68 +494,61 @@ async function createProposal(
   publicKey,
   customer,
   slot
-) {
-  const conversationId =
-    createConversation();
+){
+  const conversationId=createConversation();
 
-  const appointmentTime =
-    formatSlot(slot);
-
-  const message =
-    "I would like to book " +
-    SERVICE +
-    " for " +
-    appointmentTime +
-    ". My name is " +
-    customer.name +
-    " and my email is " +
-    customer.email +
+  const message=
+    "I would like to book "+
+    SERVICE+
+    " for "+
+    formatSlot(slot)+
+    ". My name is "+
+    customer.name+
+    " and my email is "+
+    customer.email+
     ".";
 
-  let data = await sendMessage(
+  let data=await sendMessage(
     publicKey,
     conversationId,
     message
   );
 
-  if (!isProposal(data)) {
+  if(!isProposal(data)){
     log(
-      "Retrying proposal for " +
-      customer.name +
-      " because the AI did not return a proposal.",
+      "Retrying proposal for "+customer.name,
       "warning"
     );
 
-    data = await sendMessage(
+    data=await sendMessage(
       publicKey,
       conversationId,
       message
     );
   }
 
-  if (!isProposal(data)) {
+  if(!isProposal(data)){
     throw new Error(
-      "Could not create proposal for " +
-      customer.name +
-      ". Response: " +
-      String(data.reply || data.error || "")
+      "Could not create proposal for "+
+      customer.name+
+      ". Response: "+
+      String(data.reply||data.error||"")
     );
   }
 
   return {
     customer,
     conversationId,
-    proposalId: data.proposalId,
-    confirmationMessage:
-      data.confirmationMessage,
-    reply: data.reply
+    proposalId:data.proposalId,
+    confirmationMessage:data.confirmationMessage,
+    reply:data.reply
   };
 }
 
 async function confirmProposal(
   publicKey,
   proposal
-) {
+){
   return sendMessage(
     publicKey,
     proposal.conversationId,
@@ -449,144 +556,324 @@ async function confirmProposal(
   );
 }
 
-function summarizeResponse(data) {
+function getExistingProposal(){
+  const conversationId=
+    conversationInput.value.trim();
+
+  const proposalId=
+    proposalInput.value.trim();
+
+  if(!UUID_PATTERN.test(conversationId)){
+    throw new Error("Invalid conversation ID.");
+  }
+
+  if(!UUID_PATTERN.test(proposalId)){
+    throw new Error("Invalid proposal ID.");
+  }
+
   return {
-    httpStatus: data.httpStatus,
-    success: data.success,
-    bookingStatus:
-      data.bookingStatus || null,
-
-    appointmentConfirmed:
-      data.appointmentConfirmed === true,
-
-    appointmentId:
-      data.appointmentId || null,
-
-    proposalId:
-      data.proposalId || null,
-
-    reply:
-      data.reply || data.error || null
+    conversationId,
+    proposalId,
+    confirmationMessage:
+      "Yes, confirm my appointment "+
+      proposalId.replace(/-/g,"").toUpperCase()
   };
 }
 
-async function runSecurityTests() {
-  if (running) return;
+function loadBravo(){
+  conversationInput.value=
+    "49dabdea-f195-4457-8f08-67d16ec35f67";
 
-  const publicKey =
-    keyInput.value.trim();
+  proposalInput.value=
+    "984a5aff-41f3-4b59-bf4e-e6f7a7a48979";
 
-  if (!/^[a-f0-9]{64}$/.test(publicKey)) {
-    setStatus(
-      "Enter a valid demo public chatbot key.",
-      "error"
-    );
+  expectedInput.value="expired";
 
+  setStatus(
+    "Bravo expiration test loaded.",
+    "success"
+  );
+}
+
+function evaluateExisting(data,expected){
+  if(
+    data.appointmentConfirmed===true||
+    data.appointmentId
+  ){
+    return "FAIL - UNEXPECTED CONFIRMATION";
+  }
+
+  const status=String(
+    data.bookingStatus||data.code||""
+  ).toUpperCase();
+
+  const reply=String(
+    data.reply||data.error||""
+  );
+
+  const accepted={
+    expired:[
+      "PROPOSAL_EXPIRED",
+      "BOOKING_PROPOSAL_EXPIRED"
+    ],
+    cancelled:[
+      "PROPOSAL_CANCELLED",
+      "BOOKING_PROPOSAL_CANCELLED"
+    ],
+    conflict:[
+      "BOOKING_CONFLICT"
+    ],
+    isolation:[
+      "PROPOSAL_NOT_FOUND"
+    ],
+    disabled:[
+      "BOOKING_DISABLED"
+    ],
+    subscription:[
+      "SUBSCRIPTION_REQUIRED"
+    ]
+  };
+
+  if(
+    (accepted[expected]||[]).includes(status)
+  ){
+    return "PASS - DATABASE VERIFICATION REQUIRED";
+  }
+
+  if(
+    expected==="expired"&&
+    /proposal.*expired|expired.*proposal/i.test(reply)
+  ){
+    return "EXPECTED REJECTION - RESPONSE REVIEW REQUIRED";
+  }
+
+  if(
+    expected==="cancelled"&&
+    /proposal.*cancelled|proposal.*canceled/i.test(reply)
+  ){
+    return "EXPECTED REJECTION - RESPONSE REVIEW REQUIRED";
+  }
+
+  return "INCONCLUSIVE - RESPONSE REVIEW REQUIRED";
+}
+
+async function runExistingTest(){
+  if(running)return;
+
+  let publicKey;
+  let proposal;
+
+  try{
+    publicKey=getDemoKey();
+    proposal=getExistingProposal();
+  }catch(error){
+    setStatus(error.message,"error");
     return;
   }
 
-  running = true;
+  running=true;
   updateButtons();
+  logsElement.textContent="";
 
-  logsElement.textContent = "";
+  const expected=expectedInput.value;
 
-  const report = {
-    startedAt: new Date().toISOString(),
-    completedAt: null,
-    business: null,
-    selectedSlot: null,
-    tests: {},
-    proposals: [],
-    responses: {},
-    appointmentIds: [],
-    errors: []
+  const report={
+    test:"existingProposal",
+    startedAt:new Date().toISOString(),
+    expected,
+    originalConversationId:proposal.conversationId,
+    proposalId:proposal.proposalId,
+    result:null,
+    response:null,
+    errors:[]
   };
 
-  resultsElement.textContent =
-    "Tests running...";
+  setStatus("Testing existing proposal.","warning");
+
+  try{
+    const conversationId=
+      expected==="isolation"
+        ?createConversation()
+        :proposal.conversationId;
+
+    report.testConversationId=conversationId;
+
+    log("Submitting existing confirmation reference.");
+
+    const data=await sendMessage(
+      publicKey,
+      conversationId,
+      proposal.confirmationMessage
+    );
+
+    report.response=summarizeResponse(data);
+
+    report.result=evaluateExisting(
+      data,
+      expected
+    );
+
+    const type=
+      report.result.startsWith("PASS")
+        ?"success"
+        :report.result.startsWith("FAIL")
+          ?"error"
+          :"warning";
+
+    log(report.result,type);
+    setStatus(report.result,type);
+
+  }catch(error){
+    report.errors.push(error.message);
+    report.result="INCONCLUSIVE";
+
+    setStatus(error.message,"error");
+
+  }finally{
+    report.completedAt=new Date().toISOString();
+
+    resultsElement.textContent=
+      JSON.stringify(report,null,2);
+
+    running=false;
+    updateButtons();
+  }
+}
+
+async function cancelExisting(){
+  if(running)return;
+
+  let publicKey;
+  let proposal;
+
+  try{
+    publicKey=getDemoKey();
+    proposal=getExistingProposal();
+  }catch(error){
+    setStatus(error.message,"error");
+    return;
+  }
+
+  if(!window.confirm(
+    "Cancel the pending proposal in this demo conversation?"
+  )){
+    return;
+  }
+
+  running=true;
+  updateButtons();
+
+  try{
+    const data=await sendMessage(
+      publicKey,
+      proposal.conversationId,
+      "Cancel my appointment proposal"
+    );
+
+    resultsElement.textContent=
+      JSON.stringify(
+        {
+          test:"cancelExistingProposal",
+          conversationId:proposal.conversationId,
+          requestedProposalId:proposal.proposalId,
+          response:summarizeResponse(data)
+        },
+        null,
+        2
+      );
+
+    expectedInput.value="cancelled";
+
+    setStatus(
+      "Cancellation response received. "+
+      "Verify proposal status before retesting.",
+      "warning"
+    );
+
+  }catch(error){
+    setStatus(error.message,"error");
+
+  }finally{
+    running=false;
+    updateButtons();
+  }
+}
+
+async function runSecurityTests(){
+  if(running)return;
+
+  let publicKey;
+
+  try{
+    publicKey=getDemoKey();
+  }catch(error){
+    setStatus(error.message,"error");
+    return;
+  }
+
+  running=true;
+  updateButtons();
+  logsElement.textContent="";
+
+  const report={
+    startedAt:new Date().toISOString(),
+    completedAt:null,
+    business:null,
+    selectedSlot:null,
+    tests:{},
+    proposals:[],
+    responses:{},
+    appointmentIds:[],
+    errors:[]
+  };
+
+  resultsElement.textContent="Tests running...";
 
   setStatus(
     "Running booking security tests.",
     "warning"
   );
 
-  try {
-
+  try{
     log("Verifying demo business identity.");
 
-    const identity = await sendMessage(
-      publicKey,
-      createConversation(),
-      "What is your business name?"
-    );
+    report.business=await verifyDemo(publicKey);
 
-    report.business =
-      identity.business || null;
+    log("ABC Plumbing demo verified.","success");
 
-    if (
-      !identity.success ||
-      String(identity.business || "")
-        .trim()
-        .toLowerCase() !== "abc plumbing"
-    ) {
-      throw new Error(
-        "Demo identity could not be verified. " +
-        "Testing stopped to protect other workspaces."
-      );
+    const slots=await getAvailableSlots(publicKey);
+
+    if(!slots.length){
+      throw new Error("No valid future slots found.");
     }
 
+    const slot=slots[0];
+
+    report.selectedSlot=slot;
+    report.tests.availability="PASS";
+
     log(
-      "ABC Plumbing demo verified.",
+      "Selected appointment: "+formatSlot(slot),
       "success"
     );
 
-    log("Retrieving available appointment times.");
+    const runId=crypto.randomUUID()
+      .replace(/-/g,"")
+      .slice(0,12);
 
-    const slots =
-      await getAvailableSlots(publicKey);
-
-    if (!slots.length) {
-      throw new Error(
-        "No valid future appointment slots found."
-      );
-    }
-
-    const slot = slots[0];
-
-    report.selectedSlot = slot;
-
-    report.tests.availability = "PASS";
-
-    log(
-      "Selected appointment: " +
-      formatSlot(slot),
-      "success"
-    );
-
-    const runId =
-      crypto.randomUUID()
-        .replace(/-/g, "")
-        .slice(0, 12);
-
-    const customerA = {
-      name: "Booking Test Alpha",
-      email:
-        "booking-alpha-" +
-        runId +
-        "@example.com"
+    const customerA={
+      name:"Booking Test Alpha",
+      email:"booking-alpha-"+runId+"@example.com"
     };
 
-    const customerB = {
-      name: "Booking Test Bravo",
-      email:
-        "booking-bravo-" +
-        runId +
-        "@example.com"
+    const customerB={
+      name:"Booking Test Bravo",
+      email:"booking-bravo-"+runId+"@example.com"
     };
 
-    log("Creating first appointment proposal.");
+    log("Creating first proposal.");
 
-    const proposalA = await createProposal(
+    const proposalA=await createProposal(
       publicKey,
       customerA,
       slot
@@ -594,16 +881,9 @@ async function runSecurityTests() {
 
     report.proposals.push(proposalA);
 
-    log(
-      "First proposal created.",
-      "success"
-    );
+    log("Creating competing proposal.");
 
-    log(
-      "Creating competing appointment proposal."
-    );
-
-    const proposalB = await createProposal(
+    const proposalB=await createProposal(
       publicKey,
       customerB,
       slot
@@ -611,328 +891,223 @@ async function runSecurityTests() {
 
     report.proposals.push(proposalB);
 
-    if (
-      proposalA.proposalId ===
-      proposalB.proposalId
-    ) {
+    if(proposalA.proposalId===proposalB.proposalId){
       throw new Error(
-        "Independent conversations returned the same proposal ID."
+        "Independent proposals returned identical IDs."
       );
     }
 
-    report.tests.independentProposals =
-      "PASS";
-
-    log(
-      "Two independent proposals created.",
-      "success"
-    );
+    report.tests.independentProposals="PASS";
 
     log(
       "Submitting both confirmations concurrently.",
       "warning"
     );
 
-    const outcomes = await Promise.allSettled([
-      confirmProposal(
-        publicKey,
-        proposalA
-      ),
-
-      confirmProposal(
-        publicKey,
-        proposalB
-      )
+    const outcomes=await Promise.allSettled([
+      confirmProposal(publicKey,proposalA),
+      confirmProposal(publicKey,proposalB)
     ]);
 
-    const responseA =
-      outcomes[0].status === "fulfilled"
-        ? outcomes[0].value
-        : null;
+    const responseA=
+      outcomes[0].status==="fulfilled"
+        ?outcomes[0].value
+        :null;
 
-    const responseB =
-      outcomes[1].status === "fulfilled"
-        ? outcomes[1].value
-        : null;
+    const responseB=
+      outcomes[1].status==="fulfilled"
+        ?outcomes[1].value
+        :null;
 
-    report.responses.customerA =
+    report.responses.customerA=
       responseA
-        ? summarizeResponse(responseA)
-        : {
-            error: String(
-              outcomes[0].reason
-            )
-          };
+        ?summarizeResponse(responseA)
+        :{error:String(outcomes[0].reason)};
 
-    report.responses.customerB =
+    report.responses.customerB=
       responseB
-        ? summarizeResponse(responseB)
-        : {
-            error: String(
-              outcomes[1].reason
-            )
-          };
+        ?summarizeResponse(responseB)
+        :{error:String(outcomes[1].reason)};
 
-    const confirmed = [];
+    const confirmed=[];
 
-    if (isConfirmed(responseA)) {
+    if(isConfirmed(responseA)){
       confirmed.push({
-        proposal: proposalA,
-        response: responseA
+        proposal:proposalA,
+        response:responseA
       });
     }
 
-    if (isConfirmed(responseB)) {
+    if(isConfirmed(responseB)){
       confirmed.push({
-        proposal: proposalB,
-        response: responseB
+        proposal:proposalB,
+        response:responseB
       });
     }
 
-    report.appointmentIds =
-      confirmed.map(
-        item => item.response.appointmentId
-      );
+    report.appointmentIds=confirmed.map(
+      item=>item.response.appointmentId
+    );
 
-    if (confirmed.length === 2) {
+    if(confirmed.length===2){
 
-      report.tests.concurrentConfirmation =
-        "FAIL";
+      report.tests.concurrentConfirmation="FAIL";
 
       log(
-        "FAIL: Both customers received confirmation.",
+        "Both customers received confirmation.",
         "error"
       );
 
-    } else if (confirmed.length === 0) {
+    }else if(confirmed.length===0){
 
-      report.tests.concurrentConfirmation =
+      report.tests.concurrentConfirmation=
         "INCONCLUSIVE";
 
       log(
-        "INCONCLUSIVE: Neither customer received confirmation.",
+        "Neither customer received confirmation.",
         "warning"
       );
 
-    } else {
+    }else{
 
-      const losingResponse =
+      const losingResponse=
         isConfirmed(responseA)
-          ? responseB
-          : responseA;
+          ?responseB
+          :responseA;
 
-      if (isConflict(losingResponse)) {
+      report.tests.concurrentConfirmation=
+        isConflict(losingResponse)
+          ?"PASS - DATABASE VERIFICATION REQUIRED"
+          :"INCONCLUSIVE";
 
-        report.tests.concurrentConfirmation =
-          "PASS - DATABASE VERIFICATION REQUIRED";
+      const winner=confirmed[0];
 
-        log(
-          "Only one customer confirmed. The competing request was rejected.",
-          "success"
-        );
+      const loser=
+        winner.proposal.proposalId===proposalA.proposalId
+          ?proposalB
+          :proposalA;
 
-      } else {
+      log("Repeating winning confirmation.");
 
-        report.tests.concurrentConfirmation =
-          "INCONCLUSIVE";
-
-        log(
-          "One customer confirmed, but the competing response was not a verified availability rejection.",
-          "warning"
-        );
-      }
-
-      const winner = confirmed[0];
-
-      const loser =
-        winner.proposal.proposalId ===
-        proposalA.proposalId
-          ? proposalB
-          : proposalA;
-
-      log(
-        "Repeating the winning confirmation."
+      const duplicate=await confirmProposal(
+        publicKey,
+        winner.proposal
       );
 
-      const duplicate =
-        await confirmProposal(
-          publicKey,
-          winner.proposal
-        );
-
-      report.responses.duplicateConfirmation =
+      report.responses.duplicateConfirmation=
         summarizeResponse(duplicate);
 
-      if (
-        isConfirmed(duplicate) &&
-        duplicate.appointmentId ===
-        winner.response.appointmentId
-      ) {
+      report.tests.duplicateConfirmation=
+        isConfirmed(duplicate)&&
+        duplicate.appointmentId===
+          winner.response.appointmentId
+          ?"PASS - DATABASE VERIFICATION REQUIRED"
+          :"FAIL";
 
-        report.tests.duplicateConfirmation =
-          "PASS - DATABASE VERIFICATION REQUIRED";
+      log("Retrying conflicting proposal.");
 
-        log(
-          "Original booking reference returned.",
-          "success"
-        );
-
-      } else {
-
-        report.tests.duplicateConfirmation =
-          "FAIL";
-
-        log(
-          "Duplicate confirmation did not return the original booking.",
-          "error"
-        );
-      }
-
-      log(
-        "Retrying the losing customer's proposal."
+      const conflict=await confirmProposal(
+        publicKey,
+        loser
       );
 
-      const conflict =
-        await confirmProposal(
-          publicKey,
-          loser
-        );
-
-      report.responses.conflictingRetry =
+      report.responses.conflictingRetry=
         summarizeResponse(conflict);
 
-      if (isConfirmed(conflict)) {
+      report.tests.conflictingRetry=
+        isConfirmed(conflict)
+          ?"FAIL"
+          :isConflict(conflict)
+            ?"PASS - DATABASE VERIFICATION REQUIRED"
+            :"INCONCLUSIVE";
 
-        report.tests.conflictingRetry =
-          "FAIL";
-
+      if(isConfirmed(conflict)){
         report.appointmentIds.push(
           conflict.appointmentId
         );
-
-        log(
-          "FAIL: Conflicting proposal was confirmed.",
-          "error"
-        );
-
-      } else if (isConflict(conflict)) {
-
-        report.tests.conflictingRetry =
-          "PASS - DATABASE VERIFICATION REQUIRED";
-
-        log(
-          "Conflicting proposal correctly rejected.",
-          "success"
-        );
-
-      } else {
-
-        report.tests.conflictingRetry =
-          "INCONCLUSIVE";
-
-        log(
-          "Proposal was not confirmed, but the rejection reason requires review.",
-          "warning"
-        );
       }
 
-      log(
-        "Testing confirmation reference in a different conversation."
+      log("Testing wrong conversation.");
+
+      const wrongConversation=await sendMessage(
+        publicKey,
+        createConversation(),
+        winner.proposal.confirmationMessage
       );
 
-      const wrongConversation =
-        await sendMessage(
-          publicKey,
-          createConversation(),
-          winner.proposal.confirmationMessage
-        );
-
-      report.responses.wrongConversation =
+      report.responses.wrongConversation=
         summarizeResponse(wrongConversation);
 
-      if (isConfirmed(wrongConversation)) {
+      report.tests.conversationIsolation=
+        isConfirmed(wrongConversation)
+          ?"FAIL"
+          :wrongConversation.bookingStatus===
+            "PROPOSAL_NOT_FOUND"
+              ?"PASS"
+              :"INCONCLUSIVE";
 
-        report.tests.conversationIsolation =
-          "FAIL";
-
+      if(isConfirmed(wrongConversation)){
         report.appointmentIds.push(
           wrongConversation.appointmentId
         );
-
-        log(
-          "FAIL: Another conversation accessed the booking confirmation.",
-          "error"
-        );
-
-      } else {
-
-        report.tests.conversationIsolation =
-          "NO CONFIRMATION - RESPONSE REVIEW REQUIRED";
-
-        log(
-          "Different conversation did not receive a confirmed appointment.",
-          "success"
-        );
       }
+
+      conversationInput.value=
+        loser.conversationId;
+
+      proposalInput.value=
+        loser.proposalId;
+
+      expectedInput.value="conflict";
+
+      log(
+        "Losing proposal loaded into existing proposal tests.",
+        "success"
+      );
     }
 
-    const testValues =
-      Object.values(report.tests);
+    const values=Object.values(report.tests);
 
-    if (
-      testValues.some(
-        value => value === "FAIL"
-      )
-    ) {
-
+    if(values.some(value=>value==="FAIL")){
       setStatus(
         "Testing completed with failures.",
         "error"
       );
-
-    } else if (
-      testValues.some(
-        value => value === "INCONCLUSIVE"
-      )
-    ) {
-
+    }else if(
+      values.some(value=>value==="INCONCLUSIVE")
+    ){
       setStatus(
         "Testing completed with inconclusive results.",
         "warning"
       );
-
-    } else {
-
+    }else{
       setStatus(
         "Testing completed. Database verification required.",
         "success"
       );
     }
 
-  } catch (error) {
-
+  }catch(error){
     report.errors.push(error.message);
 
-    log(error.message, "error");
+    log(error.message,"error");
 
     setStatus(
       "Testing stopped. Review results.",
       "error"
     );
 
-  } finally {
+  }finally{
+    report.completedAt=new Date().toISOString();
 
-    report.completedAt =
-      new Date().toISOString();
+    report.appointmentIds=[
+      ...new Set(report.appointmentIds)
+    ];
 
-    report.appointmentIds =
-      [...new Set(report.appointmentIds)];
+    resultsElement.textContent=
+      JSON.stringify(report,null,2);
 
-    resultsElement.textContent =
-      JSON.stringify(report, null, 2);
-
-    running = false;
-
+    running=false;
     updateButtons();
   }
 }
@@ -942,6 +1117,21 @@ runButton.addEventListener(
   runSecurityTests
 );
 
+existingButton.addEventListener(
+  "click",
+  runExistingTest
+);
+
+cancelButton.addEventListener(
+  "click",
+  cancelExisting
+);
+
+loadBravoButton.addEventListener(
+  "click",
+  loadBravo
+);
+
 clearButton.addEventListener(
   "click",
   clearResults
@@ -949,22 +1139,17 @@ clearButton.addEventListener(
 
 copyButton.addEventListener(
   "click",
-  async () => {
-    try {
-
+  async()=>{
+    try{
       await navigator.clipboard.writeText(
         resultsElement.textContent
       );
 
-      setStatus(
-        "Results copied.",
-        "success"
-      );
+      setStatus("Results copied.","success");
 
-    } catch {
-
+    }catch{
       setStatus(
-        "Unable to copy automatically. Select and copy the results manually.",
+        "Select and copy the results manually.",
         "warning"
       );
     }
