@@ -3,7 +3,6 @@ import {
   hasBookingSubscription,
   getAvailableBookingSlots,
   createConfirmedBooking,
-  hasExplicitBookingConsent,
   formatBookingTime
 } from "./booking.js";
 
@@ -43,11 +42,54 @@ function validConversationId(value) {
   );
 }
 
+function getConfirmationReference(proposalId) {
+  return proposalId
+    .replace(/-/g, "")
+    .toUpperCase();
+}
+
+export function parseBookingConfirmation(message) {
+  if (typeof message !== "string") {
+    return null;
+  }
+
+  const normalized = message
+    .trim()
+    .replace(/[.!]+$/, "")
+    .replace(/\s+/g, " ");
+
+  const match = normalized.match(
+    /^(?:yes,?\s+)?(?:please\s+)?confirm my appointment\s+([a-f0-9]{32})$/i
+  );
+
+  if (!match) {
+    return null;
+  }
+
+  const reference = match[1].toLowerCase();
+
+  const proposalId = [
+    reference.slice(0, 8),
+    reference.slice(8, 12),
+    reference.slice(12, 16),
+    reference.slice(16, 20),
+    reference.slice(20)
+  ].join("-");
+
+  return validConversationId(proposalId)
+    ? proposalId
+    : null;
+}
+
 export async function expireBookingProposals(
   db,
   tenantId,
   conversationId
 ) {
+  if (!validConversationId(conversationId)) {
+    return;
+  }
+
   await db.prepare(`
     UPDATE booking_proposals
     SET
@@ -119,7 +161,9 @@ export async function cancelBookingProposal(
 
   return {
     success: true,
-    cancelled: Number(result.meta?.changes || 0) > 0
+    cancelled: Number(
+      result.meta?.changes || 0
+    ) > 0
   };
 }
 
@@ -382,6 +426,28 @@ export async function createBookingProposal(
     )
   ]);
 
+  const stored = await db.prepare(`
+    SELECT *
+    FROM booking_proposals
+    WHERE id = ?
+      AND tenant_id = ?
+      AND conversation_id = ?
+      AND status = 'pending'
+      AND julianday(expires_at) > julianday('now')
+    LIMIT 1
+  `).bind(
+    proposalId,
+    tenantId,
+    conversationId
+  ).first();
+
+  if (!stored) {
+    return fail(
+      "PROPOSAL_NOT_ACTIVE",
+      "The appointment proposal could not be prepared. Please choose a time again."
+    );
+  }
+
   return {
     success: true,
     proposal: {
@@ -390,6 +456,7 @@ export async function createBookingProposal(
       customerEmail,
       customerPhone,
       service,
+      notes,
       start_at: startAt,
       end_at: endAt,
       timezone: settings.timezone,
@@ -397,6 +464,14 @@ export async function createBookingProposal(
         start,
         settings.timezone
       ),
+      endDisplay: formatBookingTime(
+        start + duration,
+        settings.timezone
+      ),
+      durationMinutes:
+        settings.appointment_duration_minutes,
+      confirmationReference:
+        getConfirmationReference(proposalId),
       expires_at: expiresAt
     }
   };
@@ -405,26 +480,79 @@ export async function createBookingProposal(
 export function buildBookingConfirmationReply(
   proposal
 ) {
+  if (
+    !proposal ||
+    !validConversationId(proposal.id)
+  ) {
+    return "The appointment proposal could not be prepared.";
+  }
+
+  const customerName =
+    proposal.customerName ||
+    proposal.customer_name ||
+    "";
+
+  const customerEmail =
+    proposal.customerEmail ||
+    proposal.customer_email ||
+    "";
+
+  const customerPhone =
+    proposal.customerPhone ||
+    proposal.customer_phone ||
+    "";
+
   const contact = [
-    proposal.customerEmail,
-    proposal.customerPhone
+    customerEmail,
+    customerPhone
   ].filter(Boolean).join(" / ");
 
-  return [
+  const display = formatBookingTime(
+    Date.parse(proposal.start_at),
+    proposal.timezone
+  );
+
+  const durationMinutes = Math.round(
+    (
+      Date.parse(proposal.end_at) -
+      Date.parse(proposal.start_at)
+    ) / MINUTE
+  );
+
+  const reference =
+    getConfirmationReference(proposal.id);
+
+  const confirmationMessage =
+    "Yes, confirm my appointment " +
+    reference;
+
+  const lines = [
     "Please review your appointment details:",
     "",
-    "Name: " + proposal.customerName,
+    "Name: " + customerName,
     "Service: " + proposal.service,
-    "Appointment: " + proposal.display,
-    "Contact: " + contact,
+    "Appointment: " + display,
+    "Duration: " + durationMinutes + " minutes",
+    "Contact: " + contact
+  ];
+
+  if (proposal.notes) {
+    lines.push(
+      "Additional details: " + proposal.notes
+    );
+  }
+
+  lines.push(
     "",
     "This appointment is not booked yet.",
     "",
-    "To confirm, please reply exactly:",
-    "Yes, confirm my appointment",
+    "To confirm this exact appointment, please reply:",
+    confirmationMessage,
     "",
     "This proposal expires in 15 minutes and remains subject to availability."
-  ].join("\n");
+  );
+
+  return lines.join("\n");
 }
 
 export async function confirmBookingProposal(
@@ -440,17 +568,27 @@ export async function confirmBookingProposal(
     );
   }
 
-  if (!hasExplicitBookingConsent(latestMessage)) {
+  // The customer must explicitly approve
+  // the exact proposal reference.
+  //
+  // A generic confirmation cannot approve
+  // a newer or different appointment.
+
+  const proposalId =
+    parseBookingConfirmation(latestMessage);
+
+  if (!proposalId) {
     return fail(
       "CONFIRMATION_REQUIRED",
-      "Explicit appointment confirmation is required."
+      "Please use the confirmation message provided with your appointment details."
     );
   }
 
-  const hasAccess = await hasBookingSubscription(
-    db,
-    tenantId
-  );
+  const hasAccess =
+    await hasBookingSubscription(
+      db,
+      tenantId
+    );
 
   if (!hasAccess) {
     return fail(
@@ -459,72 +597,164 @@ export async function confirmBookingProposal(
     );
   }
 
-  const proposal = await getPendingBookingProposal(
-    db,
+  const proposal = await db.prepare(`
+    SELECT *
+    FROM booking_proposals
+    WHERE id = ?
+      AND tenant_id = ?
+      AND conversation_id = ?
+    LIMIT 1
+  `).bind(
+    proposalId,
     tenantId,
     conversationId
-  );
+  ).first();
 
   if (!proposal) {
     return fail(
-      "NO_PENDING_PROPOSAL",
-      "There is no active appointment proposal to confirm. Please request a new appointment time."
+      "PROPOSAL_NOT_FOUND",
+      "No matching appointment proposal was found."
     );
   }
 
-  const settings = await getBookingSettings(
-    db,
-    tenantId
-  );
-
-  if (!settings.booking_enabled) {
+  if (proposal.status === "cancelled") {
     return fail(
-      "BOOKING_DISABLED",
-      "Online booking is currently disabled."
+      "PROPOSAL_CANCELLED",
+      "This appointment proposal was cancelled. Please choose a new appointment time."
     );
   }
 
-  const start = Date.parse(proposal.start_at);
-  const end = Date.parse(proposal.end_at);
+  if (proposal.status === "expired") {
+    return fail(
+      "PROPOSAL_EXPIRED",
+      "This appointment proposal has expired. Please choose a new appointment time."
+    );
+  }
 
   if (
-    proposal.timezone !== settings.timezone ||
-    end - start !==
-      settings.appointment_duration_minutes * MINUTE
+    proposal.status !== "pending" &&
+    proposal.status !== "confirmed"
   ) {
-    await db.prepare(`
-      UPDATE booking_proposals
-      SET
-        status = 'cancelled',
-        updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-        AND tenant_id = ?
-        AND conversation_id = ?
-        AND status = 'pending'
-    `).bind(
-      proposal.id,
-      tenantId,
-      conversationId
-    ).run();
-
     return fail(
-      "SETTINGS_CHANGED",
-      "Appointment settings have changed. Please choose a new appointment time."
+      "PROPOSAL_NOT_ACTIVE",
+      "This appointment proposal is no longer active."
     );
   }
 
-  // Confirmation is deliberately disabled until
-  // the atomic proposal-consumption mechanism
-  // has been installed and tested.
-  //
-  // Do not call createConfirmedBooking here yet.
-  // Appointment creation and proposal consumption
-  // must be protected against concurrent requests.
+  // Repeated confirmations are passed to
+  // the booking engine so it can return
+  // the original appointment.
 
-  return fail(
-    "CONFIRMATION_NOT_ENABLED",
-    "Online appointment confirmation is not currently available."
+  if (proposal.status === "pending") {
+    const expiresAt =
+      Date.parse(proposal.expires_at);
+
+    if (
+      !Number.isFinite(expiresAt) ||
+      expiresAt <= Date.now()
+    ) {
+      await expireBookingProposals(
+        db,
+        tenantId,
+        conversationId
+      );
+
+      return fail(
+        "PROPOSAL_EXPIRED",
+        "This appointment proposal has expired. Please choose a new appointment time."
+      );
+    }
+
+    const settings = await getBookingSettings(
+      db,
+      tenantId
+    );
+
+    if (!settings.booking_enabled) {
+      return fail(
+        "BOOKING_DISABLED",
+        "Online booking is currently disabled."
+      );
+    }
+
+    const start = Date.parse(
+      proposal.start_at
+    );
+
+    const end = Date.parse(
+      proposal.end_at
+    );
+
+    if (
+      !Number.isFinite(start) ||
+      !Number.isFinite(end) ||
+      proposal.timezone !== settings.timezone ||
+      end - start !==
+        settings.appointment_duration_minutes *
+        MINUTE
+    ) {
+      await db.prepare(`
+        UPDATE booking_proposals
+        SET
+          status = 'cancelled',
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+          AND tenant_id = ?
+          AND conversation_id = ?
+          AND status = 'pending'
+      `).bind(
+        proposalId,
+        tenantId,
+        conversationId
+      ).run();
+
+      return fail(
+        "SETTINGS_CHANGED",
+        "Appointment settings have changed. Please choose a new appointment time."
+      );
+    }
+  }
+
+  // The customer's exact confirmation
+  // reference has already been validated.
+  //
+  // Pass the validated proposal ID to
+  // the internal atomic booking engine.
+
+  const result = await createConfirmedBooking(
+    db,
+    tenantId,
+    {
+      proposalId,
+      conversationId
+    },
+    "Yes, confirm my appointment"
   );
+
+  if (!result.success) {
+    return result;
+  }
+
+  if (
+    !result.appointment ||
+    !result.appointment.id ||
+    result.appointment.status !== "confirmed" ||
+    result.appointment.tenant_id !== tenantId ||
+    result.appointment.booking_proposal_id !== proposalId
+  ) {
+    return fail(
+      "BOOKING_VERIFICATION_FAILED",
+      "The appointment could not be verified. Please contact the business before attempting another booking."
+    );
+  }
+
+  return {
+    success: true,
+    alreadyConfirmed:
+      Boolean(result.alreadyConfirmed),
+    proposalId,
+    appointment: result.appointment
+  };
 }
 
 export function buildConfirmedBookingReply(
@@ -544,6 +774,13 @@ export function buildConfirmedBookingReply(
     appointment.timezone
   );
 
+  const durationMinutes = Math.round(
+    (
+      Date.parse(appointment.end_at) -
+      Date.parse(appointment.start_at)
+    ) / MINUTE
+  );
+
   return [
     "Your appointment with " + businessName +
       " has been confirmed!",
@@ -551,6 +788,8 @@ export function buildConfirmedBookingReply(
     "Name: " + appointment.customer_name,
     "Service: " + appointment.service,
     "Appointment: " + display,
+    "Duration: " + durationMinutes + " minutes",
+    "Booking reference: " + appointment.id,
     "",
     "Your booking has been successfully recorded."
   ].join("\n");
