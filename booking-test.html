@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RivetFlow | Booking Test</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #0b1018;
+  color: #f2f5f9;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+.card {
+  background: #121b27;
+  border: 1px solid #263548;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-size: 25px;
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+p {
+  color: #91a0b3;
+  line-height: 1.5;
+}
+
+input, textarea, button {
+  font: inherit;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  color: #f2f5f9;
+  background: #0b1018;
+  border: 1px solid #263548;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+button {
+  background: #4d8dff;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  cursor: pointer;
+  margin: 4px 4px 4px 0;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #263548;
+}
+
+.confirm {
+  background: #168653;
+}
+
+.warning {
+  color: #ffad55;
+}
+
+.success {
+  color: #35c98b;
+}
+
+.error {
+  color: #ff6b6b;
+}
+
+#chat {
+  min-height: 220px;
+  max-height: 500px;
+  overflow-y: auto;
+  padding: 12px;
+  background: #0b1018;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.message {
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.customer {
+  background: #234675;
+  margin-left: 30px;
+}
+
+.assistant {
+  background: #182433;
+  margin-right: 30px;
+}
+
+pre {
+  background: #0b1018;
+  padding: 14px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="card">
+    <h1>RivetFlow Booking Test</h1>
+
+    <p class="warning">
+      Temporary development testing page.
+      Use fictional customer information only.
+    </p>
+
+    <label for="publicKey">
+      ABC Plumbing public chatbot key
+    </label>
+
+    <input
+      id="publicKey"
+      type="password"
+      placeholder="Enter demo public key"
+      autocomplete="off"
+      spellcheck="false"
+    >
+
+    <button id="resetButton" class="secondary">
+      New Conversation
+    </button>
+
+    <p id="conversationLabel"></p>
+
+    <p id="status">
+      Ready to test.
+    </p>
+  </div>
+
+  <div class="card">
+
+    <h2>Test Conversation</h2>
+
+    <div id="chat"></div>
+
+    <textarea
+      id="message"
+      maxlength="1500"
+      placeholder="Enter your customer message..."
+    ></textarea>
+
+    <button id="sendButton">
+      Send Message
+    </button>
+
+    <button
+      id="confirmButton"
+      class="confirm"
+      hidden
+    >
+      Confirm Appointment
+    </button>
+
+    <button
+      id="cancelButton"
+      class="secondary"
+      hidden
+    >
+      Cancel Proposal
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Quick Test Messages</h2>
+
+    <button
+      class="secondary quick"
+      data-message="I'd like to book an appointment. What times are available tomorrow?"
+    >
+      Check Tomorrow
+    </button>
+
+    <button
+      class="secondary quick"
+      data-message="What services do you offer?"
+    >
+      Check Services
+    </button>
+
+    <button
+      class="secondary quick"
+      data-message="Yes, confirm my appointment"
+    >
+      Test Generic Confirmation
+    </button>
+
+    <button
+      id="repeatButton"
+      class="secondary"
+      hidden
+    >
+      Repeat Last Confirmation
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Booking Status</h2>
+
+    <pre id="bookingStatus">No booking attempted.</pre>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Backend Response</h2>
+
+    <pre id="response">
+Waiting for the first request.
+    </pre>
+
+  </div>
+
+</div>
+
+<script>
+
+const publicKeyInput =
+  document.getElementById("publicKey");
+
+const messageInput =
+  document.getElementById("message");
+
+const chat =
+  document.getElementById("chat");
+
+const statusElement =
+  document.getElementById("status");
+
+const responseElement =
+  document.getElementById("response");
+
+const bookingStatusElement =
+  document.getElementById("bookingStatus");
+
+const conversationLabel =
+  document.getElementById("conversationLabel");
+
+const sendButton =
+  document.getElementById("sendButton");
+
+const resetButton =
+  document.getElementById("resetButton");
+
+const confirmButton =
+  document.getElementById("confirmButton");
+
+const cancelButton =
+  document.getElementById("cancelButton");
+
+const repeatButton =
+  document.getElementById("repeatButton");
+
+let conversationId = crypto.randomUUID();
+
+let confirmationMessage = null;
+let lastConfirmationMessage = null;
+let conversationKey = null;
+let busy = false;
+
+function setStatus(message, type = "") {
+  statusElement.textContent = message;
+  statusElement.className = type;
+}
+
+function updateConversationLabel() {
+  conversationLabel.textContent =
+    "Conversation ID: " + conversationId;
+}
+
+function addMessage(role, content) {
+  const element = document.createElement("div");
+
+  element.className =
+    "message " +
+    (role === "customer"
+      ? "customer"
+      : "assistant");
+
+  element.textContent =
+    (role === "customer"
+      ? "Customer:\n"
+      : "Assistant:\n") +
+    content;
+
+  chat.appendChild(element);
+
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function updateButtons() {
+  sendButton.disabled = busy;
+  resetButton.disabled = busy;
+  confirmButton.disabled = busy;
+  cancelButton.disabled = busy;
+  repeatButton.disabled = busy;
+  publicKeyInput.disabled = busy;
+
+  confirmButton.hidden =
+    !confirmationMessage;
+
+  cancelButton.hidden =
+    !confirmationMessage;
+
+  repeatButton.hidden =
+    !lastConfirmationMessage;
+
+  document.querySelectorAll(".quick")
+    .forEach(button => {
+      button.disabled = busy;
+    });
+}
+
+function resetConversation() {
+  if (busy) return;
+
+  conversationId = crypto.randomUUID();
+
+  confirmationMessage = null;
+  lastConfirmationMessage = null;
+  conversationKey = null;
+
+  chat.textContent = "";
+  messageInput.value = "";
+
+  responseElement.textContent =
+    "Waiting for the first request.";
+
+  bookingStatusElement.textContent =
+    "No booking attempted.";
+
+  updateConversationLabel();
+  updateButtons();
+
+  setStatus(
+    "New conversation started.",
+    "success"
+  );
+}
+
+async function sendMessage(text) {
+  if (busy) return;
+
+  const publicKey =
+    publicKeyInput.value.trim();
+
+  const message =
+    String(text || "").trim();
+
+  if (!/^[a-f0-9]{64}$/.test(publicKey)) {
+    setStatus(
+      "Enter a valid 64-character public chatbot key.",
+      "error"
+    );
+
+    return;
+  }
+
+  if (!message) {
+    setStatus(
+      "Enter a customer message.",
+      "error"
+    );
+
+    return;
+  }
+
+  if (message.length > 1500) {
+    setStatus(
+      "Message is too long.",
+      "error"
+    );
+
+    return;
+  }
+
+  if (
+    conversationKey &&
+    conversationKey !== publicKey
+  ) {
+    setStatus(
+      "The public key has changed. Start a new conversation first.",
+      "error"
+    );
+
+    return;
+  }
+
+  conversationKey = publicKey;
+
+  busy = true;
+  updateButtons();
+
+  setStatus(
+    "Waiting for Website AI...",
+    "warning"
+  );
+
+  addMessage("customer", message);
+
+  messageInput.value = "";
+
+  if (
+    /^Yes, confirm my appointment [a-f0-9]{32}$/i
+      .test(message)
+  ) {
+    lastConfirmationMessage = message;
+  }
+
+  try {
+    const response = await fetch(
+      "/api/ai-test",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        cache: "no-store",
+        body: JSON.stringify({
+          publicKey,
+          conversationId,
+          message
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    responseElement.textContent =
+      JSON.stringify(
+        {
+          httpStatus: response.status,
+          ...data
+        },
+        null,
+        2
+      );
+
+    if (!response.ok || !data.success) {
+      confirmationMessage = null;
+
+      setStatus(
+        data.error || "Request failed.",
+        "error"
+      );
+
+      addMessage(
+        "assistant",
+        data.error || "Request failed."
+      );
+
+      return;
+    }
+
+    addMessage(
+      "assistant",
+      data.reply || "No response received."
+    );
+
+    confirmationMessage =
+      typeof data.confirmationMessage === "string"
+        ? data.confirmationMessage
+        : null;
+
+    bookingStatusElement.textContent =
+      JSON.stringify(
+        {
+          bookingEnabled:
+            data.bookingEnabled ?? false,
+
+          bookingStatus:
+            data.bookingStatus ?? null,
+
+          appointmentConfirmed:
+            data.appointmentConfirmed ?? false,
+
+          appointmentId:
+            data.appointmentId ?? null,
+
+          proposalId:
+            data.proposalId ?? null,
+
+          confirmationMessage:
+            data.confirmationMessage ?? null,
+
+          availableSlots:
+            data.availableSlots ?? [],
+
+          leadSaved:
+            data.leadSaved ?? false,
+
+          leadId:
+            data.leadId ?? null
+        },
+        null,
+        2
+      );
+
+    if (data.appointmentConfirmed) {
+      setStatus(
+        "Appointment confirmed by backend.",
+        "success"
+      );
+
+    } else if (confirmationMessage) {
+      setStatus(
+        "Proposal created. Awaiting customer confirmation.",
+        "warning"
+      );
+
+    } else {
+      setStatus(
+        "Response received successfully.",
+        "success"
+      );
+    }
+
+  } catch (error) {
+    confirmationMessage = null;
+
+    setStatus(
+      "Request failed: " + error.message,
+      "error"
+    );
+
+    responseElement.textContent =
+      error.message;
+
+  } finally {
+    busy = false;
+    updateButtons();
+  }
+}
+
+sendButton.addEventListener(
+  "click",
+  () => sendMessage(messageInput.value)
+);
+
+resetButton.addEventListener(
+  "click",
+  resetConversation
+);
+
+confirmButton.addEventListener(
+  "click",
+  () => {
+    if (confirmationMessage) {
+      sendMessage(confirmationMessage);
+    }
+  }
+);
+
+cancelButton.addEventListener(
+  "click",
+  () => sendMessage(
+    "Cancel my appointment proposal"
+  )
+);
+
+repeatButton.addEventListener(
+  "click",
+  () => {
+    if (lastConfirmationMessage) {
+      sendMessage(lastConfirmationMessage);
+    }
+  }
+);
+
+document.querySelectorAll(".quick")
+  .forEach(button => {
+    button.addEventListener(
+      "click",
+      () => sendMessage(
+        button.dataset.message
+      )
+    );
+  });
+
+updateConversationLabel();
+updateButtons();
+
+</script>
+
+</body>
+</html>
