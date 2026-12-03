@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RivetFlow | Booking Security Test</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #0b1018;
+  color: #f2f5f9;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+.card {
+  background: #121b27;
+  border: 1px solid #263548;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-size: 25px;
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+p {
+  color: #91a0b3;
+  line-height: 1.5;
+}
+
+input, button {
+  font: inherit;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  color: #f2f5f9;
+  background: #0b1018;
+  border: 1px solid #263548;
+  border-radius: 8px;
+  margin: 8px 0 15px;
+}
+
+button {
+  background: #4d8dff;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 18px;
+  cursor: pointer;
+  margin: 4px 4px 4px 0;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #263548;
+}
+
+.success {
+  color: #35c98b;
+}
+
+.error {
+  color: #ff6b6b;
+}
+
+.warning {
+  color: #ffad55;
+}
+
+pre {
+  background: #0b1018;
+  padding: 14px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.log {
+  padding: 10px 0;
+  border-bottom: 1px solid #263548;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="card">
+
+    <h1>Booking Security Test</h1>
+
+    <p class="warning">
+      Temporary development testing tool.
+      Use the ABC Plumbing demo account only.
+      Successful tests create real test appointments
+      in the demo database.
+    </p>
+
+    <label for="publicKey">
+      Demo public chatbot key
+    </label>
+
+    <input
+      id="publicKey"
+      type="password"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Enter ABC Plumbing public key"
+    >
+
+    <button id="runButton">
+      Run Security Tests
+    </button>
+
+    <button
+      id="clearButton"
+      class="secondary"
+    >
+      Clear Results
+    </button>
+
+    <p id="status">
+      Ready to test.
+    </p>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Test Progress</h2>
+
+    <div id="logs"></div>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Security Test Results</h2>
+
+    <pre id="results">
+No tests completed.
+    </pre>
+
+    <button
+      id="copyButton"
+      class="secondary"
+    >
+      Copy Results
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+const keyInput =
+  document.getElementById("publicKey");
+
+const runButton =
+  document.getElementById("runButton");
+
+const clearButton =
+  document.getElementById("clearButton");
+
+const copyButton =
+  document.getElementById("copyButton");
+
+const statusElement =
+  document.getElementById("status");
+
+const logsElement =
+  document.getElementById("logs");
+
+const resultsElement =
+  document.getElementById("results");
+
+const SERVICE = "Leaky faucet repairs";
+
+let running = false;
+
+function setStatus(message, type = "") {
+  statusElement.textContent = message;
+  statusElement.className = type;
+}
+
+function log(message, type = "") {
+  const element = document.createElement("div");
+
+  element.className = "log " + type;
+
+  element.textContent =
+    new Date().toLocaleTimeString() +
+    " — " +
+    message;
+
+  logsElement.appendChild(element);
+}
+
+function updateButtons() {
+  runButton.disabled = running;
+  clearButton.disabled = running;
+  keyInput.disabled = running;
+}
+
+function clearResults() {
+  if (running) return;
+
+  logsElement.textContent = "";
+
+  resultsElement.textContent =
+    "No tests completed.";
+
+  setStatus("Ready to test.");
+}
+
+function createConversation() {
+  return crypto.randomUUID();
+}
+
+async function sendMessage(
+  publicKey,
+  conversationId,
+  message
+) {
+  const response = await fetch(
+    "/api/ai-test",
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      cache: "no-store",
+
+      body: JSON.stringify({
+        publicKey,
+        conversationId,
+        message
+      })
+    }
+  );
+
+  const data = await response.json();
+
+  return {
+    ...data,
+    httpStatus: response.status
+  };
+}
+
+function isConfirmed(data) {
+  return Boolean(
+    data &&
+    data.success === true &&
+    data.appointmentConfirmed === true &&
+    typeof data.appointmentId === "string" &&
+    data.appointmentId.length > 0
+  );
+}
+
+function isProposal(data) {
+  return Boolean(
+    data &&
+    data.success === true &&
+    data.appointmentConfirmed !== true &&
+    typeof data.proposalId === "string" &&
+    typeof data.confirmationMessage === "string" &&
+    data.confirmationMessage.length > 0
+  );
+}
+
+function isConflict(data) {
+  if (
+    !data ||
+    data.appointmentConfirmed === true
+  ) {
+    return false;
+  }
+
+  const reply = String(
+    data.reply || data.error || ""
+  );
+
+  return (
+    /no longer available/i.test(reply) ||
+    /already booked/i.test(reply) ||
+    /time.*unavailable/i.test(reply) ||
+    /slot.*unavailable/i.test(reply) ||
+    /booking conflict/i.test(reply) ||
+    /appointment.*conflict/i.test(reply)
+  );
+}
+
+function formatSlot(slot) {
+  if (slot.display) {
+    return slot.display;
+  }
+
+  return new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone:
+        slot.timezone || "America/Toronto",
+
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short"
+    }
+  ).format(new Date(slot.start_at));
+}
+
+async function getAvailableSlots(publicKey) {
+  const conversationId =
+    createConversation();
+
+  const data = await sendMessage(
+    publicKey,
+    conversationId,
+    "What appointment times are available tomorrow for Leaky faucet repairs?"
+  );
+
+  if (
+    !data.success ||
+    !Array.isArray(data.availableSlots) ||
+    data.availableSlots.length === 0
+  ) {
+    throw new Error(
+      "Could not retrieve available slots. " +
+      String(data.reply || data.error || "")
+    );
+  }
+
+  return data.availableSlots.filter(
+    slot =>
+      slot.start_at &&
+      slot.end_at &&
+      Number.isFinite(
+        Date.parse(slot.start_at)
+      ) &&
+      Date.parse(slot.start_at) > Date.now()
+  );
+}
+
+async function createProposal(
+  publicKey,
+  customer,
+  slot
+) {
+  const conversationId =
+    createConversation();
+
+  const appointmentTime =
+    formatSlot(slot);
+
+  const message =
+    "I would like to book " +
+    SERVICE +
+    " for " +
+    appointmentTime +
+    ". My name is " +
+    customer.name +
+    " and my email is " +
+    customer.email +
+    ".";
+
+  let data = await sendMessage(
+    publicKey,
+    conversationId,
+    message
+  );
+
+  if (!isProposal(data)) {
+    log(
+      "Retrying proposal for " +
+      customer.name +
+      " because the AI did not return a proposal.",
+      "warning"
+    );
+
+    data = await sendMessage(
+      publicKey,
+      conversationId,
+      message
+    );
+  }
+
+  if (!isProposal(data)) {
+    throw new Error(
+      "Could not create proposal for " +
+      customer.name +
+      ". Response: " +
+      String(data.reply || data.error || "")
+    );
+  }
+
+  return {
+    customer,
+    conversationId,
+    proposalId: data.proposalId,
+    confirmationMessage:
+      data.confirmationMessage,
+    reply: data.reply
+  };
+}
+
+async function confirmProposal(
+  publicKey,
+  proposal
+) {
+  return sendMessage(
+    publicKey,
+    proposal.conversationId,
+    proposal.confirmationMessage
+  );
+}
+
+function summarizeResponse(data) {
+  return {
+    httpStatus: data.httpStatus,
+    success: data.success,
+    bookingStatus:
+      data.bookingStatus || null,
+
+    appointmentConfirmed:
+      data.appointmentConfirmed === true,
+
+    appointmentId:
+      data.appointmentId || null,
+
+    proposalId:
+      data.proposalId || null,
+
+    reply:
+      data.reply || data.error || null
+  };
+}
+
+async function runSecurityTests() {
+  if (running) return;
+
+  const publicKey =
+    keyInput.value.trim();
+
+  if (!/^[a-f0-9]{64}$/.test(publicKey)) {
+    setStatus(
+      "Enter a valid demo public chatbot key.",
+      "error"
+    );
+
+    return;
+  }
+
+  running = true;
+  updateButtons();
+
+  logsElement.textContent = "";
+
+  const report = {
+    startedAt: new Date().toISOString(),
+    completedAt: null,
+    business: null,
+    selectedSlot: null,
+    tests: {},
+    proposals: [],
+    responses: {},
+    appointmentIds: [],
+    errors: []
+  };
+
+  resultsElement.textContent =
+    "Tests running...";
+
+  setStatus(
+    "Running booking security tests.",
+    "warning"
+  );
+
+  try {
+
+    log("Verifying demo business identity.");
+
+    const identity = await sendMessage(
+      publicKey,
+      createConversation(),
+      "What is your business name?"
+    );
+
+    report.business =
+      identity.business || null;
+
+    if (
+      !identity.success ||
+      String(identity.business || "")
+        .trim()
+        .toLowerCase() !== "abc plumbing"
+    ) {
+      throw new Error(
+        "Demo identity could not be verified. " +
+        "Testing stopped to protect other workspaces."
+      );
+    }
+
+    log(
+      "ABC Plumbing demo verified.",
+      "success"
+    );
+
+    log("Retrieving available appointment times.");
+
+    const slots =
+      await getAvailableSlots(publicKey);
+
+    if (!slots.length) {
+      throw new Error(
+        "No valid future appointment slots found."
+      );
+    }
+
+    const slot = slots[0];
+
+    report.selectedSlot = slot;
+
+    report.tests.availability = "PASS";
+
+    log(
+      "Selected appointment: " +
+      formatSlot(slot),
+      "success"
+    );
+
+    const runId =
+      crypto.randomUUID()
+        .replace(/-/g, "")
+        .slice(0, 12);
+
+    const customerA = {
+      name: "Booking Test Alpha",
+      email:
+        "booking-alpha-" +
+        runId +
+        "@example.com"
+    };
+
+    const customerB = {
+      name: "Booking Test Bravo",
+      email:
+        "booking-bravo-" +
+        runId +
+        "@example.com"
+    };
+
+    log("Creating first appointment proposal.");
+
+    const proposalA = await createProposal(
+      publicKey,
+      customerA,
+      slot
+    );
+
+    report.proposals.push(proposalA);
+
+    log(
+      "First proposal created.",
+      "success"
+    );
+
+    log(
+      "Creating competing appointment proposal."
+    );
+
+    const proposalB = await createProposal(
+      publicKey,
+      customerB,
+      slot
+    );
+
+    report.proposals.push(proposalB);
+
+    if (
+      proposalA.proposalId ===
+      proposalB.proposalId
+    ) {
+      throw new Error(
+        "Independent conversations returned the same proposal ID."
+      );
+    }
+
+    report.tests.independentProposals =
+      "PASS";
+
+    log(
+      "Two independent proposals created.",
+      "success"
+    );
+
+    log(
+      "Submitting both confirmations concurrently.",
+      "warning"
+    );
+
+    const outcomes = await Promise.allSettled([
+      confirmProposal(
+        publicKey,
+        proposalA
+      ),
+
+      confirmProposal(
+        publicKey,
+        proposalB
+      )
+    ]);
+
+    const responseA =
+      outcomes[0].status === "fulfilled"
+        ? outcomes[0].value
+        : null;
+
+    const responseB =
+      outcomes[1].status === "fulfilled"
+        ? outcomes[1].value
+        : null;
+
+    report.responses.customerA =
+      responseA
+        ? summarizeResponse(responseA)
+        : {
+            error: String(
+              outcomes[0].reason
+            )
+          };
+
+    report.responses.customerB =
+      responseB
+        ? summarizeResponse(responseB)
+        : {
+            error: String(
+              outcomes[1].reason
+            )
+          };
+
+    const confirmed = [];
+
+    if (isConfirmed(responseA)) {
+      confirmed.push({
+        proposal: proposalA,
+        response: responseA
+      });
+    }
+
+    if (isConfirmed(responseB)) {
+      confirmed.push({
+        proposal: proposalB,
+        response: responseB
+      });
+    }
+
+    report.appointmentIds =
+      confirmed.map(
+        item => item.response.appointmentId
+      );
+
+    if (confirmed.length === 2) {
+
+      report.tests.concurrentConfirmation =
+        "FAIL";
+
+      log(
+        "FAIL: Both customers received confirmation.",
+        "error"
+      );
+
+    } else if (confirmed.length === 0) {
+
+      report.tests.concurrentConfirmation =
+        "INCONCLUSIVE";
+
+      log(
+        "INCONCLUSIVE: Neither customer received confirmation.",
+        "warning"
+      );
+
+    } else {
+
+      const losingResponse =
+        isConfirmed(responseA)
+          ? responseB
+          : responseA;
+
+      if (isConflict(losingResponse)) {
+
+        report.tests.concurrentConfirmation =
+          "PASS - DATABASE VERIFICATION REQUIRED";
+
+        log(
+          "Only one customer confirmed. The competing request was rejected.",
+          "success"
+        );
+
+      } else {
+
+        report.tests.concurrentConfirmation =
+          "INCONCLUSIVE";
+
+        log(
+          "One customer confirmed, but the competing response was not a verified availability rejection.",
+          "warning"
+        );
+      }
+
+      const winner = confirmed[0];
+
+      const loser =
+        winner.proposal.proposalId ===
+        proposalA.proposalId
+          ? proposalB
+          : proposalA;
+
+      log(
+        "Repeating the winning confirmation."
+      );
+
+      const duplicate =
+        await confirmProposal(
+          publicKey,
+          winner.proposal
+        );
+
+      report.responses.duplicateConfirmation =
+        summarizeResponse(duplicate);
+
+      if (
+        isConfirmed(duplicate) &&
+        duplicate.appointmentId ===
+        winner.response.appointmentId
+      ) {
+
+        report.tests.duplicateConfirmation =
+          "PASS - DATABASE VERIFICATION REQUIRED";
+
+        log(
+          "Original booking reference returned.",
+          "success"
+        );
+
+      } else {
+
+        report.tests.duplicateConfirmation =
+          "FAIL";
+
+        log(
+          "Duplicate confirmation did not return the original booking.",
+          "error"
+        );
+      }
+
+      log(
+        "Retrying the losing customer's proposal."
+      );
+
+      const conflict =
+        await confirmProposal(
+          publicKey,
+          loser
+        );
+
+      report.responses.conflictingRetry =
+        summarizeResponse(conflict);
+
+      if (isConfirmed(conflict)) {
+
+        report.tests.conflictingRetry =
+          "FAIL";
+
+        report.appointmentIds.push(
+          conflict.appointmentId
+        );
+
+        log(
+          "FAIL: Conflicting proposal was confirmed.",
+          "error"
+        );
+
+      } else if (isConflict(conflict)) {
+
+        report.tests.conflictingRetry =
+          "PASS - DATABASE VERIFICATION REQUIRED";
+
+        log(
+          "Conflicting proposal correctly rejected.",
+          "success"
+        );
+
+      } else {
+
+        report.tests.conflictingRetry =
+          "INCONCLUSIVE";
+
+        log(
+          "Proposal was not confirmed, but the rejection reason requires review.",
+          "warning"
+        );
+      }
+
+      log(
+        "Testing confirmation reference in a different conversation."
+      );
+
+      const wrongConversation =
+        await sendMessage(
+          publicKey,
+          createConversation(),
+          winner.proposal.confirmationMessage
+        );
+
+      report.responses.wrongConversation =
+        summarizeResponse(wrongConversation);
+
+      if (isConfirmed(wrongConversation)) {
+
+        report.tests.conversationIsolation =
+          "FAIL";
+
+        report.appointmentIds.push(
+          wrongConversation.appointmentId
+        );
+
+        log(
+          "FAIL: Another conversation accessed the booking confirmation.",
+          "error"
+        );
+
+      } else {
+
+        report.tests.conversationIsolation =
+          "NO CONFIRMATION - RESPONSE REVIEW REQUIRED";
+
+        log(
+          "Different conversation did not receive a confirmed appointment.",
+          "success"
+        );
+      }
+    }
+
+    const testValues =
+      Object.values(report.tests);
+
+    if (
+      testValues.some(
+        value => value === "FAIL"
+      )
+    ) {
+
+      setStatus(
+        "Testing completed with failures.",
+        "error"
+      );
+
+    } else if (
+      testValues.some(
+        value => value === "INCONCLUSIVE"
+      )
+    ) {
+
+      setStatus(
+        "Testing completed with inconclusive results.",
+        "warning"
+      );
+
+    } else {
+
+      setStatus(
+        "Testing completed. Database verification required.",
+        "success"
+      );
+    }
+
+  } catch (error) {
+
+    report.errors.push(error.message);
+
+    log(error.message, "error");
+
+    setStatus(
+      "Testing stopped. Review results.",
+      "error"
+    );
+
+  } finally {
+
+    report.completedAt =
+      new Date().toISOString();
+
+    report.appointmentIds =
+      [...new Set(report.appointmentIds)];
+
+    resultsElement.textContent =
+      JSON.stringify(report, null, 2);
+
+    running = false;
+
+    updateButtons();
+  }
+}
+
+runButton.addEventListener(
+  "click",
+  runSecurityTests
+);
+
+clearButton.addEventListener(
+  "click",
+  clearResults
+);
+
+copyButton.addEventListener(
+  "click",
+  async () => {
+    try {
+
+      await navigator.clipboard.writeText(
+        resultsElement.textContent
+      );
+
+      setStatus(
+        "Results copied.",
+        "success"
+      );
+
+    } catch {
+
+      setStatus(
+        "Unable to copy automatically. Select and copy the results manually.",
+        "warning"
+      );
+    }
+  }
+);
+
+updateButtons();
+
+</script>
+
+</body>
+</html>
