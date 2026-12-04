@@ -1,26 +1,26 @@
 
 /* RivetFlow Calendar — dashboard extension */
 (() => {
-  'use strict';
+  "use strict";
 
-  const nav = document.querySelector('.nav');
-  const main = document.querySelector('.main');
+  const nav = document.querySelector(".nav");
+  const main = document.querySelector(".main");
 
-  if (!nav || !main || document.getElementById('calendar')) return;
+  if (!nav || !main || document.getElementById("calendar")) return;
 
   const by = id => document.getElementById(id);
 
   const days = [
-    'monday',
-    'tuesday',
-    'wednesday',
-    'thursday',
-    'friday',
-    'saturday',
-    'sunday'
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday"
   ];
 
-  const style = document.createElement('style');
+  const style = document.createElement("style");
 
   style.textContent = `
     #calendar .cal-toolbar,
@@ -52,6 +52,7 @@
       color:var(--text);
       text-align:left;
       overflow-wrap:anywhere;
+      cursor:pointer;
     }
 
     #calendar .cal-day.selected {
@@ -108,6 +109,64 @@
       grid-template-columns:1fr;
     }
 
+    #calendar .cal-preview {
+      background:#0c1420;
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:15px;
+      margin:12px 0;
+      font-size:13px;
+      line-height:1.8;
+    }
+
+    #calendar .cal-preview.valid {
+      border-color:#28654f;
+    }
+
+    #calendar .cal-preview.invalid {
+      border-color:#75404a;
+    }
+
+    #calendar .cal-preview-title {
+      font-size:15px;
+      font-weight:700;
+      margin-bottom:10px;
+    }
+
+    #calendar .cal-preview-details {
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      color:var(--muted);
+    }
+
+    #calendar .cal-duration {
+      font-size:20px;
+      font-weight:700;
+      margin:10px 0;
+    }
+
+    #calendar .cal-form-status {
+      font-size:13px;
+      margin-top:12px;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+    }
+
+    #calendar .cal-diagnostic {
+      margin-top:15px;
+      padding:12px;
+      background:#0c1420;
+      border:1px solid var(--line);
+      border-radius:8px;
+    }
+
+    #calendar .cal-diagnostic pre {
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      font-size:12px;
+      line-height:1.6;
+    }
+
     @media(max-width:700px) {
       #calendar .cal-day {
         min-height:64px;
@@ -127,10 +186,10 @@
 
   document.head.append(style);
 
-  const page = document.createElement('section');
+  const page = document.createElement("section");
 
-  page.id = 'calendar';
-  page.className = 'page';
+  page.id = "calendar";
+  page.className = "page";
 
   page.innerHTML = `
     <div class="card">
@@ -139,8 +198,7 @@
 
       <p class="muted">
         Manage appointments, availability and blocked
-        time in your private workspace. All times are
-        in the saved business timezone.
+        time in your private workspace.
       </p>
 
       <p id="calStatus"
@@ -154,21 +212,15 @@
 
         <button type="button"
                 class="secondary"
-                id="calPrev">
-          Previous
-        </button>
+                id="calPrev">Previous</button>
 
         <button type="button"
                 class="secondary"
-                id="calToday">
-          Today
-        </button>
+                id="calToday">Today</button>
 
         <button type="button"
                 class="secondary"
-                id="calNext">
-          Next
-        </button>
+                id="calNext">Next</button>
 
         <input type="date"
                id="calDate"
@@ -176,38 +228,28 @@
 
         <button type="button"
                 class="secondary"
-                data-cal-view="month">
-          Month
-        </button>
+                data-cal-view="month">Month</button>
 
         <button type="button"
                 class="secondary"
-                data-cal-view="week">
-          Week
-        </button>
+                data-cal-view="week">Week</button>
 
         <button type="button"
                 class="secondary"
-                data-cal-view="day">
-          Day
-        </button>
+                data-cal-view="day">Day</button>
 
         <button type="button"
                 class="primary"
-                id="calRefresh">
-          Refresh
-        </button>
+                id="calRefresh">Refresh</button>
 
       </div>
 
       <h3 id="calRange"
           class="section-title"
-          style="margin-top:18px">
-      </h3>
+          style="margin-top:18px"></h3>
 
       <div id="calBoard"
-           class="cal-board">
-      </div>
+           class="cal-board"></div>
 
     </div>
 
@@ -231,6 +273,7 @@
       <p class="muted">
         Manual appointments can be created even
         when online booking is disabled.
+        All times use your saved business timezone.
       </p>
 
       <form id="calAppointmentForm">
@@ -238,74 +281,139 @@
         <div class="grid">
 
           <div class="field">
-            <label for="calName">
-              Customer name
-            </label>
+            <label for="calName">Customer name</label>
             <input id="calName"
                    required
                    maxlength="200">
           </div>
 
           <div class="field">
-            <label for="calEmail">
-              Email
-            </label>
+            <label for="calEmail">Email</label>
             <input id="calEmail"
                    type="email"
                    maxlength="254">
           </div>
 
           <div class="field">
-            <label for="calPhone">
-              Phone
-            </label>
+            <label for="calPhone">Phone</label>
             <input id="calPhone"
                    maxlength="50">
           </div>
 
           <div class="field">
-            <label for="calService">
-              Service
-            </label>
+            <label for="calService">Service</label>
             <input id="calService"
                    required
                    maxlength="300">
           </div>
 
           <div class="field">
-            <label for="calStart">
-              Start (business time)
-            </label>
-            <input id="calStart"
-                   type="datetime-local"
+            <label for="calStartDate">Start date</label>
+            <input id="calStartDate"
+                   type="date"
                    required>
           </div>
 
           <div class="field">
-            <label for="calEnd">
-              End (business time)
-            </label>
-            <input id="calEnd"
-                   type="datetime-local"
+            <label for="calStartTime">Start time</label>
+            <input id="calStartTime"
+                   type="time"
+                   step="60"
                    required>
+          </div>
+
+          <div class="field">
+            <label for="calEndDate">End date</label>
+            <input id="calEndDate"
+                   type="date"
+                   required>
+          </div>
+
+          <div class="field">
+            <label for="calEndTime">End time</label>
+            <input id="calEndTime"
+                   type="time"
+                   step="60"
+                   required>
+          </div>
+
+        </div>
+
+        <div class="cal-actions">
+
+          <button type="button"
+                  class="secondary"
+                  id="calSameDay">
+            Use Same End Date
+          </button>
+
+          <button type="button"
+                  class="secondary"
+                  id="calAutoDuration">
+            Use Default Duration
+          </button>
+
+        </div>
+
+        <div id="calAppointmentPreview"
+             class="cal-preview">
+
+          <div class="cal-preview-title">
+            Appointment Time Verification
+          </div>
+
+          <div id="calDurationDisplay"
+               class="cal-duration">
+            Select appointment times
+          </div>
+
+          <div id="calPreviewDetails"
+               class="cal-preview-details">
+            Enter start and end dates and times.
           </div>
 
         </div>
 
         <div class="field">
-          <label for="calNotes">
-            Notes
-          </label>
+          <label for="calNotes">Notes</label>
           <textarea id="calNotes"
                     maxlength="5000"></textarea>
         </div>
 
         <button class="primary"
+                id="calCreateButton"
                 type="submit">
           Create Appointment
         </button>
 
+        <div id="calAppointmentStatus"
+             class="cal-form-status"
+             role="status"
+             aria-live="polite"></div>
+
       </form>
+
+      <div class="cal-diagnostic">
+
+        <strong>Appointment Diagnostics</strong>
+
+        <p class="muted">
+          Temporary testing information.
+          Customer contact details and login
+          tokens are not included.
+        </p>
+
+        <pre id="calDiagnosticOutput">
+No appointment request submitted.
+        </pre>
+
+        <button class="secondary"
+                type="button"
+                id="calCopyDiagnostic">
+          Copy Diagnostic Results
+        </button>
+
+      </div>
 
     </div>
 
@@ -329,20 +437,40 @@
           </div>
 
           <div class="field">
-            <label for="calBlockStart">
-              Start (business time)
+            <label for="calBlockStartDate">
+              Start date
             </label>
-            <input id="calBlockStart"
-                   type="datetime-local"
+            <input id="calBlockStartDate"
+                   type="date"
                    required>
           </div>
 
           <div class="field">
-            <label for="calBlockEnd">
-              End (business time)
+            <label for="calBlockStartTime">
+              Start time
             </label>
-            <input id="calBlockEnd"
-                   type="datetime-local"
+            <input id="calBlockStartTime"
+                   type="time"
+                   step="60"
+                   required>
+          </div>
+
+          <div class="field">
+            <label for="calBlockEndDate">
+              End date
+            </label>
+            <input id="calBlockEndDate"
+                   type="date"
+                   required>
+          </div>
+
+          <div class="field">
+            <label for="calBlockEndTime">
+              End time
+            </label>
+            <input id="calBlockEndTime"
+                   type="time"
+                   step="60"
                    required>
           </div>
 
@@ -353,6 +481,10 @@
           Create Block
         </button>
 
+        <div id="calBlockStatus"
+             class="cal-form-status"
+             role="status"></div>
+
       </form>
 
     </div>
@@ -362,6 +494,11 @@
       <h2 class="section-title">
         Booking settings
       </h2>
+
+      <p id="calSettingsSummary"
+         class="muted">
+        Loading saved settings...
+      </p>
 
       <form id="calSettingsForm">
 
@@ -439,13 +576,16 @@
         </p>
 
         <div id="calHours"
-             class="grid">
-        </div>
+             class="grid"></div>
 
         <button class="primary"
                 type="submit">
           Save Booking Settings
         </button>
+
+        <div id="calSettingsStatus"
+             class="cal-form-status"
+             role="status"></div>
 
       </form>
 
@@ -454,12 +594,11 @@
 
   main.append(page);
 
-  const navButton =
-    document.createElement('button');
+  const navButton = document.createElement("button");
 
-  navButton.type = 'button';
-  navButton.dataset.page = 'calendar';
-  navButton.textContent = 'Calendar';
+  navButton.type = "button";
+  navButton.dataset.page = "calendar";
+  navButton.textContent = "Calendar";
 
   const anchor =
     nav.querySelector('[data-page="website"]');
@@ -468,57 +607,61 @@
 
   for (const day of days) {
 
-    const field =
-      document.createElement('div');
+    const field = document.createElement("div");
 
-    field.className = 'field';
+    field.className = "field";
 
-    const label =
-      document.createElement('label');
+    const label = document.createElement("label");
 
-    label.htmlFor = 'calHours-' + day;
+    label.htmlFor = "calHours-" + day;
 
     label.textContent =
       day[0].toUpperCase() + day.slice(1);
 
-    const input =
-      document.createElement('input');
+    const input = document.createElement("input");
 
     input.id = label.htmlFor;
-    input.placeholder = '09:00-17:00';
+    input.placeholder = "09:00-17:00";
 
     field.append(label, input);
 
-    by('calHours').append(field);
+    by("calHours").append(field);
   }
 
   let settings = null;
   let appointments = [];
   let blocks = [];
   let busy = false;
-  let view = 'month';
-  let selected = '';
-  let focusDay = '';
   let loaded = false;
+  let view = "month";
+  let selected = "";
+  let focusDay = "";
+  let lastDiagnostic = null;
 
   const dateFmt = (zone, opts = {}) =>
-    new Intl.DateTimeFormat('en-CA', {
+    new Intl.DateTimeFormat("en-CA", {
       timeZone: zone,
       ...opts
     });
 
-  function parts(ms, zone) {
+  function zone() {
+
+    return settings?.timezone ||
+      "America/Toronto";
+  }
+
+  function parts(ms, tz) {
 
     const out = {};
 
-    const formatter = dateFmt(zone, {
-      year:'numeric',
-      month:'2-digit',
-      day:'2-digit',
-      hour:'2-digit',
-      minute:'2-digit',
-      second:'2-digit',
-      hourCycle:'h23'
+    const formatter = dateFmt(tz, {
+      year:"numeric",
+      month:"2-digit",
+      day:"2-digit",
+      hour:"2-digit",
+      minute:"2-digit",
+      second:"2-digit",
+      hourCycle:"h23"
     });
 
     for (
@@ -526,7 +669,7 @@
         new Date(ms)
       )
     ) {
-      if (p.type !== 'literal') {
+      if (p.type !== "literal") {
         out[p.type] = p.value;
       }
     }
@@ -534,15 +677,16 @@
     return out;
   }
 
-  function dayKey(ms, zone) {
+  function dayKey(ms, tz) {
 
-    const p = parts(ms, zone);
+    const p = parts(ms, tz);
 
     return `${p.year}-${p.month}-${p.day}`;
   }
 
   function dateUTC(key) {
-    return new Date(key + 'T00:00:00Z');
+
+    return new Date(key + "T00:00:00Z");
   }
 
   function addDays(key, n) {
@@ -551,11 +695,12 @@
 
     d.setUTCDate(d.getUTCDate() + n);
 
-    return d.toISOString().slice(0, 10);
+    return d.toISOString().slice(0,10);
   }
 
   function monthStart(key) {
-    return key.slice(0, 7) + '-01';
+
+    return key.slice(0,7) + "-01";
   }
 
   function addMonths(key, n) {
@@ -564,7 +709,7 @@
 
     d.setUTCMonth(d.getUTCMonth() + n);
 
-    return d.toISOString().slice(0, 10);
+    return d.toISOString().slice(0,10);
   }
 
   function weekStart(key) {
@@ -575,28 +720,18 @@
     );
   }
 
-  function zone() {
-
-    return settings?.timezone ||
-      'America/Toronto';
-  }
-
-  // Convert business local time to UTC.
-  // Reject ambiguous or nonexistent DST times.
-
   function wallToISO(value, tz = zone()) {
 
     if (
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)
     ) {
-      throw Error('Enter a valid date and time.');
+      throw Error("Enter a valid date and time.");
     }
 
-    const guess =
-      Date.parse(value + ':00Z');
+    const guess = Date.parse(value + ":00Z");
 
     if (!Number.isFinite(guess)) {
-      throw Error('Invalid date or time.');
+      throw Error("Invalid date or time.");
     }
 
     const offsets = new Set();
@@ -605,8 +740,7 @@
       const delta of [-36,-24,-12,0,12,24,36]
     ) {
 
-      const ms =
-        guess + delta * 3600000;
+      const ms = guess + delta * 3600000;
 
       const p = parts(ms, tz);
 
@@ -631,6 +765,7 @@
         `T${p.hour}:${p.minute}`;
 
       if (local === value) {
+
         matches.push(ms);
       }
     }
@@ -638,9 +773,9 @@
     if (matches.length !== 1) {
 
       throw Error(
-        'This local time is ambiguous or ' +
-        'unavailable due to a timezone change. ' +
-        'Choose another time.'
+        "This local time is ambiguous or " +
+        "unavailable due to a timezone change. " +
+        "Choose another time."
       );
     }
 
@@ -649,21 +784,21 @@
 
   function range() {
 
-    if (view === 'day') {
+    if (view === "day") {
 
       return [
         selected,
-        addDays(selected, 1)
+        addDays(selected,1)
       ];
     }
 
-    if (view === 'week') {
+    if (view === "week") {
 
       const start = weekStart(selected);
 
       return [
         start,
-        addDays(start, 7)
+        addDays(start,7)
       ];
     }
 
@@ -672,18 +807,189 @@
 
     return [
       start,
-      addDays(start, 42)
+      addDays(start,42)
     ];
   }
 
-  function setStatus(message, type = '') {
+  function setStatus(message, type = "") {
 
-    const el = by('calStatus');
+    const el = by("calStatus");
 
     el.textContent = message;
 
     el.className =
-      'muted ' + (type ? 'cal-' + type : '');
+      "muted " + (type ? "cal-" + type : "");
+  }
+
+  function setFormStatus(id, message, type = "") {
+
+    const el = by(id);
+
+    el.textContent = message;
+
+    el.className =
+      "cal-form-status" +
+      (type ? " cal-" + type : "");
+  }
+
+  function setDiagnostic(data) {
+
+    lastDiagnostic = data;
+
+    by("calDiagnosticOutput").textContent =
+      JSON.stringify(data,null,2);
+  }
+
+  function getAppointmentInput() {
+
+    return {
+      startDate:by("calStartDate").value,
+      startTime:by("calStartTime").value,
+      endDate:by("calEndDate").value,
+      endTime:by("calEndTime").value,
+      timezone:zone()
+    };
+  }
+
+  function appointmentTimes() {
+
+    const input = getAppointmentInput();
+
+    if (
+      !input.startDate ||
+      !input.startTime ||
+      !input.endDate ||
+      !input.endTime
+    ) {
+
+      throw Error(
+        "Complete all four appointment date and time fields."
+      );
+    }
+
+    const start_at = wallToISO(
+      input.startDate + "T" + input.startTime
+    );
+
+    const end_at = wallToISO(
+      input.endDate + "T" + input.endTime
+    );
+
+    const durationMinutes =
+      (Date.parse(end_at) -
+       Date.parse(start_at)) / 60000;
+
+    return {
+      ...input,
+      start_at,
+      end_at,
+      durationMinutes
+    };
+  }
+
+  function validateAppointment(t) {
+
+    if (
+      !Number.isFinite(t.durationMinutes) ||
+      t.durationMinutes <= 0
+    ) {
+
+      throw Error(
+        "End time must be after start time."
+      );
+    }
+
+    if (t.durationMinutes > 1440) {
+
+      throw Error(
+        "Appointment duration is " +
+        t.durationMinutes +
+        " minutes. Maximum allowed is 1440 minutes. " +
+        "Check your start and end dates."
+      );
+    }
+
+    if (Date.parse(t.start_at) < Date.now()) {
+
+      throw Error(
+        "Choose a future appointment."
+      );
+    }
+  }
+
+  function refreshAppointmentPreview() {
+
+    const panel = by("calAppointmentPreview");
+
+    const duration = by("calDurationDisplay");
+
+    const details = by("calPreviewDetails");
+
+    const button = by("calCreateButton");
+
+    panel.className = "cal-preview";
+
+    button.disabled = true;
+
+    try {
+
+      const t = appointmentTimes();
+
+      duration.textContent =
+        t.durationMinutes + " minutes";
+
+      details.textContent =
+        "Start date: " + t.startDate +
+        "\nStart time: " + t.startTime +
+        "\nEnd date: " + t.endDate +
+        "\nEnd time: " + t.endTime +
+        "\nBusiness timezone: " + t.timezone +
+        "\nStart UTC: " + t.start_at +
+        "\nEnd UTC: " + t.end_at;
+
+      validateAppointment(t);
+
+      panel.classList.add("valid");
+
+      duration.className =
+        "cal-duration cal-good";
+
+      button.disabled = busy || !loaded;
+
+      return true;
+
+    } catch (e) {
+
+      panel.classList.add("invalid");
+
+      duration.className =
+        "cal-duration cal-error";
+
+      let t = null;
+
+      try {
+        t = appointmentTimes();
+      } catch {}
+
+      duration.textContent = t
+        ? t.durationMinutes + " minutes"
+        : "Select valid appointment times";
+
+      details.textContent = t
+        ? (
+            "Start date: " + t.startDate +
+            "\nStart time: " + t.startTime +
+            "\nEnd date: " + t.endDate +
+            "\nEnd time: " + t.endTime +
+            "\nBusiness timezone: " + t.timezone +
+            "\nStart UTC: " + t.start_at +
+            "\nEnd UTC: " + t.end_at +
+            "\n\n" + e.message
+          )
+        : e.message;
+
+      return false;
+    }
   }
 
   function lock(value) {
@@ -691,64 +997,75 @@
     busy = value;
 
     page.querySelectorAll(
-      'button,input,textarea'
+      "button,input,textarea"
     ).forEach(el => {
+
       el.disabled = value;
     });
 
     if (!value && !loaded) {
 
       page.querySelectorAll(
-        'form button'
+        "form button"
       ).forEach(el => {
+
         el.disabled = true;
       });
     }
+
+    refreshAppointmentPreview();
   }
 
-  async function api(payload, query = '') {
+  async function api(payload, query = "") {
 
     const r = await fetch(
-      '/api/calendar' + query,
+      "/api/calendar" + query,
       {
-        method: payload ? 'POST' : 'GET',
-        credentials: 'same-origin',
-        cache: 'no-store',
+        method:payload ? "POST" : "GET",
+        credentials:"same-origin",
+        cache:"no-store",
 
-        headers: {
-          Accept: 'application/json',
+        headers:{
+          Accept:"application/json",
 
           ...(payload ? {
-            'Content-Type':'application/json'
+            "Content-Type":"application/json"
           } : {})
         },
 
         ...(payload ? {
-          body: JSON.stringify(payload)
+          body:JSON.stringify(payload)
         } : {})
       }
     );
 
     if (r.status === 401) {
 
-      window.location.replace('/login.html');
+      window.location.replace("/login.html");
 
-      throw Error('Login required.');
+      throw Error("Login required.");
     }
 
     let d;
 
     try {
+
       d = await r.json();
+
     } catch {
-      throw Error('Unreadable calendar response.');
+
+      throw Error("Unreadable calendar response.");
     }
 
     if (!r.ok || d.success !== true) {
 
-      throw Error(
-        d.error || 'Calendar request failed.'
+      const error = Error(
+        d.error || "Calendar request failed."
       );
+
+      error.httpStatus = r.status;
+
+      throw error;
     }
 
     return d;
@@ -756,65 +1073,106 @@
 
   function fillSettings() {
 
-    by('calZone').value = zone();
+    by("calZone").value = zone();
 
-    by('calEnabled').checked =
+    by("calEnabled").checked =
       Number(settings.booking_enabled) === 1;
 
     const fields = [
       [
-        'calDuration',
-        'appointment_duration_minutes'
+        "calDuration",
+        "appointment_duration_minutes"
       ],
       [
-        'calBuffer',
-        'buffer_minutes'
+        "calBuffer",
+        "buffer_minutes"
       ],
       [
-        'calNotice',
-        'minimum_notice_minutes'
+        "calNotice",
+        "minimum_notice_minutes"
       ],
       [
-        'calMaxDays',
-        'maximum_booking_days'
+        "calMaxDays",
+        "maximum_booking_days"
       ]
     ];
 
-    for (const [id, key] of fields) {
+    for (const [id,key] of fields) {
 
-      by(id).value = settings[key];
+      by(id).value = settings[key] ?? "";
+    }
+
+    let hours = settings.working_hours;
+
+    if (!hours || typeof hours !== "object") {
+
+      try {
+
+        hours = JSON.parse(
+          settings.working_hours_json || "{}"
+        );
+
+      } catch {
+
+        hours = {};
+      }
     }
 
     for (const day of days) {
 
-      by('calHours-' + day).value =
-        (settings.working_hours?.[day] || [])
-          .map(p => p.start + '-' + p.end)
-          .join(', ');
+      const periods =
+        Array.isArray(hours[day])
+          ? hours[day]
+          : [];
+
+      by("calHours-" + day).value =
+        periods.map(
+          p => p.start + "-" + p.end
+        ).join(", ");
     }
+
+    by("calSettingsSummary").textContent =
+      "Saved timezone: " + zone() +
+      " | Duration: " +
+      settings.appointment_duration_minutes +
+      " minutes | Buffer: " +
+      settings.buffer_minutes +
+      " minutes | Minimum notice: " +
+      settings.minimum_notice_minutes +
+      " minutes | Booking window: " +
+      settings.maximum_booking_days +
+      " days | Online booking: " +
+      (
+        Number(settings.booking_enabled) === 1
+          ? "Enabled"
+          : "Disabled"
+      );
+
+    refreshAppointmentPreview();
   }
 
   function entriesFor(day) {
 
     const start = Date.parse(
-      wallToISO(day + 'T00:00')
+      wallToISO(day + "T00:00")
     );
 
     const end = Date.parse(
       wallToISO(
-        addDays(day, 1) + 'T00:00'
+        addDays(day,1) + "T00:00"
       )
     );
 
     return [
+
       ...appointments.map(a => ({
         ...a,
-        kind:'appointment'
+        kind:"appointment"
       })),
 
       ...blocks.map(b => ({
         ...b,
-        kind:'block'
+        kind:"block"
       }))
 
     ].filter(a =>
@@ -822,20 +1180,21 @@
       Date.parse(a.start_at) < end &&
       Date.parse(a.end_at) > start
 
-    ).sort((a, b) =>
+    ).sort((a,b) =>
 
       Date.parse(a.start_at) -
       Date.parse(b.start_at)
     );
   }
 
-  function element(tag, text, cls = '') {
+  function element(tag,text,cls = "") {
 
     const e = document.createElement(tag);
 
     e.textContent = text;
 
     if (cls) {
+
       e.className = cls;
     }
 
@@ -845,12 +1204,12 @@
   function action(
     label,
     handler,
-    cls = 'secondary'
+    cls = "secondary"
   ) {
 
-    const b = element('button', label, cls);
+    const b = element("button",label,cls);
 
-    b.type = 'button';
+    b.type = "button";
 
     b.onclick = handler;
 
@@ -859,22 +1218,22 @@
 
   function timeText(value) {
 
-    return dateFmt(zone(), {
-      dateStyle:'medium',
-      timeStyle:'short'
+    return dateFmt(zone(),{
+      dateStyle:"medium",
+      timeStyle:"short"
     }).format(new Date(value));
   }
 
   function renderList() {
 
-    const list = by('calList');
+    const list = by("calList");
 
     list.replaceChildren();
 
-    by('calListTitle').textContent =
-      'Schedule — ' +
+    by("calListTitle").textContent =
+      "Schedule — " +
       focusDay +
-      ' (' + zone() + ')';
+      " (" + zone() + ")";
 
     const items = entriesFor(focusDay);
 
@@ -882,9 +1241,9 @@
 
       list.append(
         element(
-          'p',
-          'No appointments or blocked time on this date.',
-          'muted'
+          "p",
+          "No appointments or blocked time on this date.",
+          "muted"
         )
       );
 
@@ -893,53 +1252,51 @@
 
     for (const item of items) {
 
-      const card =
-        element('div', '', 'cal-entry');
+      const card = element(
+        "div","","cal-entry"
+      );
 
       card.append(
         element(
-          'strong',
+          "strong",
+          item.kind === "block"
 
-          item.kind === 'block'
-
-            ? 'Blocked: ' + item.title
+            ? "Blocked: " + item.title
 
             : item.customer_name +
-              ' — ' +
+              " — " +
               item.service
         )
       );
 
       card.append(
         element(
-          'p',
-
+          "p",
           timeText(item.start_at) +
-          ' → ' +
+          " → " +
           timeText(item.end_at),
-
-          'muted'
+          "muted"
         )
       );
 
       const actions =
-        element('div', '', 'cal-actions');
+        element("div","","cal-actions");
 
-      if (item.kind === 'block') {
+      if (item.kind === "block") {
 
         actions.append(
           action(
-            'Remove Block',
+            "Remove Block",
             () => {
 
               if (
                 confirm(
-                  'Remove this blocked period?'
+                  "Remove this blocked period?"
                 )
               ) {
 
                 mutate({
-                  action:'deleteBlock',
+                  action:"deleteBlock",
                   id:item.id
                 });
               }
@@ -951,14 +1308,12 @@
 
         card.append(
           element(
-            'p',
-
-            'Status: ' +
+            "p",
+            "Status: " +
             item.status +
-            ' · Source: ' +
-            (item.source || 'manual'),
-
-            'muted'
+            " · Source: " +
+            (item.source || "manual"),
+            "muted"
           )
         );
 
@@ -969,14 +1324,12 @@
 
           card.append(
             element(
-              'p',
-
+              "p",
               [
                 item.customer_email,
                 item.customer_phone
-              ].filter(Boolean).join(' · '),
-
-              'muted'
+              ].filter(Boolean).join(" · "),
+              "muted"
             )
           );
         }
@@ -985,34 +1338,34 @@
 
           card.append(
             element(
-              'p',
+              "p",
               item.notes,
-              'muted'
+              "muted"
             )
           );
         }
 
         const transitions =
 
-          item.status === 'pending'
+          item.status === "pending"
 
             ? [
-                ['confirmed','Confirm'],
-                ['cancelled','Cancel']
+                ["confirmed","Confirm"],
+                ["cancelled","Cancel"]
               ]
 
-            : item.status === 'confirmed'
+            : item.status === "confirmed"
 
               ? [
-                  ['completed','Complete'],
-                  ['cancelled','Cancel'],
-                  ['no_show','No-show']
+                  ["completed","Complete"],
+                  ["cancelled","Cancel"],
+                  ["no_show","No-show"]
                 ]
 
               : [];
 
         for (
-          const [status, label] of transitions
+          const [status,label] of transitions
         ) {
 
           actions.append(
@@ -1022,13 +1375,13 @@
 
                 if (
                   confirm(
-                    'Change this appointment to ' +
-                    status + '?'
+                    "Change this appointment to " +
+                    status + "?"
                   )
                 ) {
 
                   mutate({
-                    action:'updateAppointmentStatus',
+                    action:"updateAppointmentStatus",
                     id:item.id,
                     status
                   });
@@ -1047,43 +1400,43 @@
 
   function render() {
 
-    const [start, end] = range();
+    const [start,end] = range();
 
-    const board = by('calBoard');
+    const board = by("calBoard");
 
     board.replaceChildren();
 
     board.classList.toggle(
-      'day-view',
-      view === 'day'
+      "day-view",
+      view === "day"
     );
 
-    by('calDate').value = selected;
+    by("calDate").value = selected;
 
-    by('calRange').textContent =
+    by("calRange").textContent =
 
       (
-        view === 'month'
+        view === "month"
 
           ? new Intl.DateTimeFormat(
-              'en-CA',
+              "en-CA",
               {
-                month:'long',
-                year:'numeric',
-                timeZone:'UTC'
+                month:"long",
+                year:"numeric",
+                timeZone:"UTC"
               }
             ).format(dateUTC(selected))
 
           : start +
-            ' – ' +
-            addDays(end, -1)
+            " – " +
+            addDays(end,-1)
       ) +
 
-      ' · ' + zone();
+      " · " + zone();
 
     for (
       const b of page.querySelectorAll(
-        '[data-cal-view]'
+        "[data-cal-view]"
       )
     ) {
 
@@ -1091,25 +1444,25 @@
 
         b.dataset.calView === view
 
-          ? 'primary'
+          ? "primary"
 
-          : 'secondary';
+          : "secondary";
     }
 
-    if (view !== 'day') {
+    if (view !== "day") {
 
       for (
         const name of [
-          'Mon','Tue','Wed','Thu',
-          'Fri','Sat','Sun'
+          "Mon","Tue","Wed","Thu",
+          "Fri","Sat","Sun"
         ]
       ) {
 
         board.append(
           element(
-            'div',
+            "div",
             name,
-            'cal-heading'
+            "cal-heading"
           )
         );
       }
@@ -1118,74 +1471,89 @@
     for (
       let key = start;
       key < end;
-      key = addDays(key, 1)
+      key = addDays(key,1)
     ) {
 
       const items = entriesFor(key);
 
       const b = action(
-        '',
-
+        "",
         () => {
 
           focusDay = key;
 
+          if (!by("calStartTime").value) {
+
+            by("calStartDate").value = key;
+            by("calEndDate").value = key;
+
+            refreshAppointmentPreview();
+          }
+
           render();
         },
 
-        'cal-day' +
-
-        (key === focusDay
-          ? ' selected'
-          : '') +
+        "cal-day" +
 
         (
-          view === 'month' &&
-          key.slice(0, 7) !== selected.slice(0, 7)
+          key === focusDay
+            ? " selected"
+            : ""
+        ) +
 
-            ? ' outside'
+        (
+          view === "month" &&
+          key.slice(0,7) !== selected.slice(0,7)
 
-            : ''
+            ? " outside"
+
+            : ""
         )
       );
 
       b.setAttribute(
-        'aria-label',
-
+        "aria-label",
         key +
-        ', ' +
+        ", " +
         items.length +
-        ' entries'
+        " entries"
       );
 
       b.append(
         element(
-          'strong',
+          "strong",
           key.slice(-2)
         )
       );
 
-      if (items.length) {
+      const activeCount = items.filter(
+        x =>
+          x.kind === "appointment" &&
+          ["pending","confirmed"].includes(
+            x.status
+          )
+      ).length;
+
+      if (activeCount) {
 
         b.append(
           element(
-            'small',
-
-            items.filter(
-              x => x.kind === 'appointment'
-            ).length + ' appt'
+            "small",
+            activeCount + " appt"
           )
         );
       }
 
       if (
-        items.some(x => x.kind === 'block')
+        items.some(
+          x => x.kind === "block"
+        )
       ) {
 
         b.append(
           element(
-            'small',
-            'Blocked'
+            "small",
+            "Blocked"
           )
         );
       }
@@ -1198,21 +1566,32 @@
 
   async function fetchRange() {
 
-    const [start, end] = range();
+    const [start,end] = range();
 
-    const query = '?' +
+    const query = "?" +
       new URLSearchParams({
 
         start:wallToISO(
-          start + 'T00:00'
+          start + "T00:00"
         ),
 
         end:wallToISO(
-          end + 'T00:00'
+          end + "T00:00"
         )
       });
 
-    const d = await api(null, query);
+    const d = await api(null,query);
+
+    if (
+      !d.settings ||
+      !Array.isArray(d.appointments) ||
+      !Array.isArray(d.blocks)
+    ) {
+
+      throw Error(
+        "Calendar returned an invalid response."
+      );
+    }
 
     if (d.settings.timezone !== zone()) {
 
@@ -1221,16 +1600,16 @@
       fillSettings();
 
       throw Error(
-        'Business timezone changed. ' +
-        'Refresh Calendar to continue.'
+        "Business timezone changed. " +
+        "Refresh Calendar to continue."
       );
     }
 
     settings = d.settings;
 
-    appointments = d.appointments || [];
+    appointments = d.appointments;
 
-    blocks = d.blocks || [];
+    blocks = d.blocks;
 
     loaded = true;
 
@@ -1243,13 +1622,20 @@
 
     lock(true);
 
-    setStatus('Loading calendar…');
+    setStatus("Loading calendar...");
 
     try {
 
       if (!settings || reset) {
 
         const d = await api();
+
+        if (!d.settings) {
+
+          throw Error(
+            "Calendar settings were not returned."
+          );
+        }
 
         settings = d.settings;
 
@@ -1266,24 +1652,38 @@
         focusDay = selected;
       }
 
+      if (!by("calStartDate").value) {
+
+        by("calStartDate").value = focusDay;
+
+        by("calEndDate").value = focusDay;
+      }
+
+      if (!by("calBlockStartDate").value) {
+
+        by("calBlockStartDate").value = focusDay;
+
+        by("calBlockEndDate").value = focusDay;
+      }
+
       await fetchRange();
 
       setStatus(
-        'Calendar loaded.',
-        'good'
+        "Calendar loaded.",
+        "good"
       );
 
     } catch (e) {
 
       loaded = false;
 
-      by('calBoard').replaceChildren();
+      by("calBoard").replaceChildren();
 
-      by('calList').replaceChildren();
+      by("calList").replaceChildren();
 
       setStatus(
         e.message,
-        'error'
+        "error"
       );
 
     } finally {
@@ -1292,23 +1692,50 @@
     }
   }
 
-  async function mutate(payload, onSaved) {
+  async function mutate(
+    payload,
+    onSaved,
+    statusId = null,
+    diagnostic = null
+  ) {
 
     if (busy || !loaded) return;
 
     lock(true);
 
     setStatus(
-      'Saving calendar changes…'
+      "Saving calendar changes..."
     );
 
+    if (statusId) {
+
+      setFormStatus(
+        statusId,
+        "Submitting request..."
+      );
+    }
+
     let saved = false;
+
+    let responseMessage = "";
 
     try {
 
       const d = await api(payload);
 
       saved = true;
+
+      responseMessage =
+        d.message || "Calendar updated.";
+
+      if (diagnostic) {
+
+        setDiagnostic({
+          ...diagnostic,
+          result:"ACCEPTED",
+          response:responseMessage
+        });
+      }
 
       if (onSaved) {
 
@@ -1325,27 +1752,58 @@
       await fetchRange();
 
       setStatus(
-        d.message || 'Calendar updated.',
-        'good'
+        responseMessage,
+        "good"
       );
 
+      if (statusId) {
+
+        setFormStatus(
+          statusId,
+          responseMessage,
+          "good"
+        );
+      }
+
     } catch (e) {
+
+      const message = saved
+
+        ? "Change accepted, but refresh failed: " +
+          e.message
+
+        : e.message;
 
       if (saved) {
 
         loaded = false;
+      }
 
-        setStatus(
-          'Change accepted, but refresh failed: ' +
-          e.message,
-          'error'
-        );
+      if (diagnostic) {
 
-      } else {
+        setDiagnostic({
+          ...diagnostic,
+          result:saved
+            ? "ACCEPTED - REFRESH FAILED"
+            : e.httpStatus
+              ? "REJECTED"
+              : "OUTCOME UNKNOWN",
+          httpStatus:e.httpStatus || null,
+          response:message
+        });
+      }
 
-        setStatus(
-          e.message,
-          'error'
+      setStatus(
+        message,
+        "error"
+      );
+
+      if (statusId) {
+
+        setFormStatus(
+          statusId,
+          message,
+          "error"
         );
       }
 
@@ -1370,80 +1828,92 @@
 
     if (
       document.body.classList.contains(
-        'auth-checking'
+        "auth-checking"
       )
     ) return;
 
     document.querySelectorAll(
-      '.page'
+      ".page"
     ).forEach(s => {
 
       s.classList.toggle(
-        'active',
+        "active",
         s === page
       );
     });
 
     nav.querySelectorAll(
-      'button'
+      "button"
     ).forEach(b => {
 
       b.classList.toggle(
-        'active',
+        "active",
         b === navButton
       );
     });
 
-    by('pageTitle').textContent =
-      'Calendar';
+    by("pageTitle").textContent =
+      "Calendar";
 
     load(!settings || !loaded);
   };
 
-  by('calRefresh').onclick =
+  by("calRefresh").onclick =
     () => load(true);
 
-  by('calToday').onclick =
+  by("calToday").onclick =
     () => changeDate(
-      dayKey(Date.now(), zone())
+      dayKey(Date.now(),zone())
     );
 
-  by('calDate').onchange =
+  by("calDate").onchange =
     e => changeDate(e.target.value);
 
-  by('calPrev').onclick =
-    () => changeDate(
+  by("calPrev").onclick =
+    () => {
 
-      view === 'month'
+      if (!selected) return;
 
-        ? addMonths(selected, -1)
+      changeDate(
 
-        : addDays(
-            selected,
-            view === 'week' ? -7 : -1
-          )
-    );
+        view === "month"
 
-  by('calNext').onclick =
-    () => changeDate(
+          ? addMonths(selected,-1)
 
-      view === 'month'
+          : addDays(
+              selected,
+              view === "week" ? -7 : -1
+            )
+      );
+    };
 
-        ? addMonths(selected, 1)
+  by("calNext").onclick =
+    () => {
 
-        : addDays(
-            selected,
-            view === 'week' ? 7 : 1
-          )
-    );
+      if (!selected) return;
+
+      changeDate(
+
+        view === "month"
+
+          ? addMonths(selected,1)
+
+          : addDays(
+              selected,
+              view === "week" ? 7 : 1
+            )
+      );
+    };
 
   for (
     const b of page.querySelectorAll(
-      '[data-cal-view]'
+      "[data-cal-view]"
     )
   ) {
 
     b.onclick = () => {
+
+      if (!selected) return;
 
       view = b.dataset.calView;
 
@@ -1453,114 +1923,345 @@
     };
   }
 
-  function times(start, end) {
+  function applyDefaultDuration() {
 
-    const a = wallToISO(
-      by(start).value
-    );
+    try {
 
-    const b = wallToISO(
-      by(end).value
-    );
+      if (!loaded || !settings) {
 
-    if (Date.parse(b) <= Date.parse(a)) {
+        throw Error(
+          "Load your booking settings first."
+        );
+      }
 
-      throw Error(
-        'End time must be after start time.'
+      const date = by("calStartDate").value;
+
+      const time = by("calStartTime").value;
+
+      if (!date || !time) {
+
+        throw Error(
+          "Select a start date and start time first."
+        );
+      }
+
+      const start = wallToISO(
+        date + "T" + time
+      );
+
+      const minutes = Number(
+        settings.appointment_duration_minutes
+      );
+
+      if (
+        !Number.isInteger(minutes) ||
+        minutes < 5 ||
+        minutes > 1440
+      ) {
+
+        throw Error(
+          "Saved appointment duration is invalid."
+        );
+      }
+
+      const end =
+        Date.parse(start) +
+        minutes * 60000;
+
+      const p = parts(end,zone());
+
+      by("calEndDate").value =
+        `${p.year}-${p.month}-${p.day}`;
+
+      by("calEndTime").value =
+        `${p.hour}:${p.minute}`;
+
+      refreshAppointmentPreview();
+
+      setFormStatus(
+        "calAppointmentStatus",
+        "Applied saved duration of " +
+        minutes + " minutes.",
+        "good"
+      );
+
+    } catch (e) {
+
+      setFormStatus(
+        "calAppointmentStatus",
+        e.message,
+        "error"
       );
     }
-
-    return {
-      start_at:a,
-      end_at:b
-    };
   }
 
-  by('calAppointmentForm').onsubmit =
+  by("calAutoDuration").onclick =
+    applyDefaultDuration;
+
+  by("calSameDay").onclick = () => {
+
+    by("calEndDate").value =
+      by("calStartDate").value;
+
+    refreshAppointmentPreview();
+  };
+
+  for (
+    const id of [
+      "calStartDate",
+      "calStartTime",
+      "calEndDate",
+      "calEndTime"
+    ]
+  ) {
+
+    by(id).addEventListener(
+      "input",
+      refreshAppointmentPreview
+    );
+
+    by(id).addEventListener(
+      "change",
+      refreshAppointmentPreview
+    );
+  }
+
+  by("calStartDate").addEventListener(
+    "change",
+    () => {
+
+      if (!by("calEndDate").value) {
+
+        by("calEndDate").value =
+          by("calStartDate").value;
+      }
+
+      refreshAppointmentPreview();
+    }
+  );
+
+  by("calCopyDiagnostic").onclick =
+    async () => {
+
+      try {
+
+        let report = lastDiagnostic;
+
+        if (!report) {
+
+          try {
+
+            report = {
+              result:"PREVIEW ONLY",
+              ...appointmentTimes()
+            };
+
+          } catch (e) {
+
+            report = {
+              result:"INVALID PREVIEW",
+              ...getAppointmentInput(),
+              error:e.message
+            };
+          }
+        }
+
+        const value =
+          JSON.stringify(report,null,2);
+
+        if (navigator.clipboard) {
+
+          await navigator.clipboard.writeText(
+            value
+          );
+
+        } else {
+
+          const text =
+            document.createElement("textarea");
+
+          text.value = value;
+
+          document.body.append(text);
+
+          text.select();
+
+          const copied =
+            document.execCommand("copy");
+
+          text.remove();
+
+          if (!copied) {
+
+            throw Error("Copy failed.");
+          }
+        }
+
+        setFormStatus(
+          "calAppointmentStatus",
+          "Diagnostic results copied.",
+          "good"
+        );
+
+      } catch (e) {
+
+        setFormStatus(
+          "calAppointmentStatus",
+          "Copy failed. Select the diagnostic text manually.",
+          "error"
+        );
+      }
+    };
+
+  by("calAppointmentForm").onsubmit =
     e => {
 
       e.preventDefault();
 
+      if (busy || !loaded) return;
+
       try {
 
-        const t = times(
-          'calStart',
-          'calEnd'
+        const t = appointmentTimes();
+
+        const diagnostic = {
+
+          test:"manualAppointment",
+
+          submittedAt:
+            new Date().toISOString(),
+
+          ...t,
+
+          configuredBufferMinutes:
+            settings.buffer_minutes,
+
+          configuredDurationMinutes:
+            settings.appointment_duration_minutes
+        };
+
+        try {
+
+          validateAppointment(t);
+
+        } catch (error) {
+
+          setDiagnostic({
+            ...diagnostic,
+            result:"CLIENT VALIDATION REJECTED",
+            error:error.message
+          });
+
+          throw error;
+        }
+
+        setDiagnostic({
+          ...diagnostic,
+          result:"SUBMITTING"
+        });
+
+        mutate(
+          {
+            action:"createAppointment",
+
+            customer_name:
+              by("calName").value.trim(),
+
+            customer_email:
+              by("calEmail").value.trim(),
+
+            customer_phone:
+              by("calPhone").value.trim(),
+
+            service:
+              by("calService").value.trim(),
+
+            notes:
+              by("calNotes").value.trim(),
+
+            start_at:t.start_at,
+
+            end_at:t.end_at
+          },
+
+          () => {
+
+            e.target.reset();
+
+            selected = dayKey(
+              Date.parse(t.start_at),
+              zone()
+            );
+
+            focusDay = selected;
+
+            by("calStartDate").value =
+              selected;
+
+            by("calEndDate").value =
+              selected;
+          },
+
+          "calAppointmentStatus",
+
+          diagnostic
+        );
+
+      } catch (err) {
+
+        setFormStatus(
+          "calAppointmentStatus",
+          err.message,
+          "error"
+        );
+
+        refreshAppointmentPreview();
+      }
+    };
+
+  by("calBlockForm").onsubmit =
+    e => {
+
+      e.preventDefault();
+
+      if (busy || !loaded) return;
+
+      try {
+
+        const start_at = wallToISO(
+
+          by("calBlockStartDate").value +
+          "T" +
+          by("calBlockStartTime").value
+        );
+
+        const end_at = wallToISO(
+
+          by("calBlockEndDate").value +
+          "T" +
+          by("calBlockEndTime").value
         );
 
         if (
-          Date.parse(t.start_at) < Date.now()
+          Date.parse(end_at) <=
+          Date.parse(start_at)
         ) {
 
           throw Error(
-            'Choose a future appointment.'
+            "End time must be after start time."
           );
         }
 
         mutate(
           {
-            action:'createAppointment',
-
-            customer_name:
-              by('calName').value.trim(),
-
-            customer_email:
-              by('calEmail').value.trim(),
-
-            customer_phone:
-              by('calPhone').value.trim(),
-
-            service:
-              by('calService').value.trim(),
-
-            notes:
-              by('calNotes').value.trim(),
-
-            ...t
-          },
-
-          () => {
-
-            e.target.reset();
-
-            selected = dayKey(
-              Date.parse(t.start_at),
-              zone()
-            );
-
-            focusDay = selected;
-          }
-        );
-
-      } catch (err) {
-
-        setStatus(
-          err.message,
-          'error'
-        );
-      }
-    };
-
-  by('calBlockForm').onsubmit =
-    e => {
-
-      e.preventDefault();
-
-      try {
-
-        const t = times(
-          'calBlockStart',
-          'calBlockEnd'
-        );
-
-        mutate(
-          {
-            action:'createBlock',
+            action:"createBlock",
 
             title:
-              by('calBlockTitle').value.trim(),
+              by("calBlockTitle").value.trim(),
 
-            ...t
+            start_at,
+
+            end_at
           },
 
           () => {
@@ -1568,32 +2269,42 @@
             e.target.reset();
 
             selected = dayKey(
-              Date.parse(t.start_at),
+              Date.parse(start_at),
               zone()
             );
 
             focusDay = selected;
-          }
+
+            by("calBlockStartDate").value =
+              selected;
+
+            by("calBlockEndDate").value =
+              selected;
+          },
+
+          "calBlockStatus"
         );
 
       } catch (err) {
 
-        setStatus(
+        setFormStatus(
+          "calBlockStatus",
           err.message,
-          'error'
+          "error"
         );
       }
     };
 
-  by('calSettingsForm').onsubmit =
+  by("calSettingsForm").onsubmit =
     e => {
 
       e.preventDefault();
 
+      if (busy || !loaded) return;
+
       try {
 
-        const tz =
-          by('calZone').value.trim();
+        const tz = by("calZone").value.trim();
 
         dateFmt(tz).format(new Date());
 
@@ -1602,11 +2313,11 @@
         for (const day of days) {
 
           const value =
-            by('calHours-' + day).value.trim();
+            by("calHours-" + day).value.trim();
 
           hours[day] = value
 
-            ? value.split(',').map(s => {
+            ? value.split(",").map(s => {
 
                 const m = s.trim().match(
                   /^([01]\d|2[0-3]):([0-5]\d)\s*-\s*([01]\d|2[0-3]):([0-5]\d)$/
@@ -1615,20 +2326,20 @@
                 if (!m) {
 
                   throw Error(
-                    'Invalid working hours for ' +
+                    "Invalid working hours for " +
                     day
                   );
                 }
 
                 return {
-                  start:m[1] + ':' + m[2],
-                  end:m[3] + ':' + m[4]
+                  start:m[1] + ":" + m[2],
+                  end:m[3] + ":" + m[4]
                 };
               })
 
             : [];
 
-          let previous = '';
+          let previous = "";
 
           for (const p of hours[day]) {
 
@@ -1642,8 +2353,8 @@
             ) {
 
               throw Error(
-                'Working periods must be ' +
-                'ordered and non-overlapping: ' +
+                "Working periods must be " +
+                "ordered and non-overlapping: " +
                 day
               );
             }
@@ -1652,35 +2363,41 @@
           }
         }
 
-        mutate({
+        mutate(
+          {
+            action:"saveSettings",
 
-          action:'saveSettings',
+            timezone:tz,
 
-          timezone:tz,
+            booking_enabled:
+              by("calEnabled").checked ? 1 : 0,
 
-          booking_enabled:
-            by('calEnabled').checked ? 1 : 0,
+            appointment_duration_minutes:
+              Number(by("calDuration").value),
 
-          appointment_duration_minutes:
-            Number(by('calDuration').value),
+            buffer_minutes:
+              Number(by("calBuffer").value),
 
-          buffer_minutes:
-            Number(by('calBuffer').value),
+            minimum_notice_minutes:
+              Number(by("calNotice").value),
 
-          minimum_notice_minutes:
-            Number(by('calNotice').value),
+            maximum_booking_days:
+              Number(by("calMaxDays").value),
 
-          maximum_booking_days:
-            Number(by('calMaxDays').value),
+            working_hours:hours
+          },
 
-          working_hours:hours
-        });
+          null,
+
+          "calSettingsStatus"
+        );
 
       } catch (err) {
 
-        setStatus(
+        setFormStatus(
+          "calSettingsStatus",
           err.message,
-          'error'
+          "error"
         );
       }
     };
