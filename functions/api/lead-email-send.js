@@ -1,194 +1,357 @@
 
 import { requireTenant } from "../_lib/tenant.js";
 
-const RESEND_ENDPOINT = "https://api.resend.com/emails";
+import {
+  hasPaidSubscriptionAccess
+} from "../_lib/email-ai.js";
+
+import {
+  getVerifiedSender,
+  getBusinessReplyAddress,
+  sendEmailWithResend
+} from "../_lib/email-delivery.js";
+
 
 function jsonResponse(data, status = 200) {
+
   return Response.json(data, {
+
     status,
+
     headers: {
-      "Cache-Control": "no-store",
-    },
+      "Cache-Control": "no-store"
+    }
+
   });
+
 }
+
+
+function normalizeEmail(value) {
+
+  return typeof value === "string"
+
+    ? value.trim().toLowerCase()
+
+    : "";
+
+}
+
 
 function validEmail(value) {
+
   return (
+
     typeof value === "string" &&
+
     value.length <= 254 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+
+    /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value)
+
   );
+
 }
 
-function cleanText(value, maxLength = 200) {
-  if (typeof value !== "string") return "";
-  return value.trim().slice(0, maxLength);
+
+function isTestEmail(email) {
+
+  const domain =
+    email.split("@")[1]?.toLowerCase() || "";
+
+  return (
+
+    domain === "invalid" ||
+
+    domain.endsWith(".invalid") ||
+
+    domain === "example.com" ||
+
+    domain === "example.org" ||
+
+    domain === "example.net"
+
+  );
+
 }
 
-async function hasPaidSubscriptionAccess(db, tenantId) {
-  const subscription = await db.prepare(`
-    SELECT status, current_period_end, grace_period_ends_at
-    FROM tenant_subscriptions
-    WHERE tenant_id = ?
-    LIMIT 1
-  `).bind(tenantId).first();
-
-  if (!subscription) return false;
-
-  const now = Date.now();
-
-  if (subscription.status === "active") {
-    const end = Date.parse(subscription.current_period_end || "");
-    return Number.isFinite(end) && end > now;
-  }
-
-  if (subscription.status === "past_due") {
-    const end = Date.parse(subscription.grace_period_ends_at || "");
-    return Number.isFinite(end) && end > now;
-  }
-
-  return false;
-}
-
-async function getVerifiedSender(db, tenantId) {
-  const settings = await db.prepare(`
-    SELECT
-      sender_email,
-      sender_name,
-      domain,
-      verification_status
-    FROM tenant_email_settings
-    WHERE tenant_id = ?
-    LIMIT 1
-  `).bind(tenantId).first();
-
-  if (!settings) {
-    return {
-      ok: false,
-      error: "Set up your business sending email before sending emails.",
-    };
-  }
-
-  const senderEmail = cleanText(settings.sender_email, 254).toLowerCase();
-  const senderName = cleanText(settings.sender_name, 120);
-  const domain = cleanText(settings.domain, 253).toLowerCase();
-
-  if (settings.verification_status !== "verified") {
-    return {
-      ok: false,
-      error: "Your business sending domain must be verified before emails can be sent.",
-    };
-  }
-
-  if (!validEmail(senderEmail) || !senderName || !domain) {
-    return {
-      ok: false,
-      error: "Your business sending email settings are incomplete. Update them before sending.",
-    };
-  }
-
-  const emailDomain = senderEmail.split("@")[1].toLowerCase();
-
-  if (emailDomain !== domain) {
-    return {
-      ok: false,
-      error: "The sender email address does not match the configured verified domain.",
-    };
-  }
-
-  return {
-    ok: true,
-    senderEmail,
-    senderName,
-  };
-}
 
 export async function onRequestOptions() {
-  return new Response(null, { status: 204 });
+
+  return new Response(null, {
+    status: 204
+  });
+
 }
 
-export async function onRequestPost({ request, env }) {
+
+export async function onRequestPost({
+  request,
+  env
+}) {
+
   try {
+
+    // ====================================
+    // SERVICE AVAILABILITY
+    // ====================================
+
     if (!env.DB) {
+
       return jsonResponse({
+
         success: false,
-        error: "Database unavailable.",
+
+        error: "Database unavailable."
+
       }, 500);
+
     }
 
     if (
+
       typeof env.RESEND_API_KEY !== "string" ||
+
       !env.RESEND_API_KEY.trim()
+
     ) {
+
       return jsonResponse({
+
         success: false,
-        error: "Email sending is not configured.",
+
+        error: "Email sending is not configured."
+
       }, 500);
+
     }
 
-    const access = await requireTenant(request, env);
 
-    if (!access || !access.ok) {
+    // ====================================
+    // AUTHENTICATION
+    // ====================================
+
+    const access = await requireTenant(
+      request,
+      env
+    );
+
+    if (!access?.ok) {
+
       return access?.response || jsonResponse({
+
         success: false,
-        error: "Authentication required.",
+
+        error: "Authentication required."
+
       }, 401);
+
     }
 
     if (access.role !== "owner") {
+
       return jsonResponse({
+
         success: false,
-        error: "Owner access required.",
+
+        error: "Owner access required."
+
       }, 403);
+
+    }
+
+    const tenantId = access.tenantId;
+
+
+    // ====================================
+    // SAME-ORIGIN SECURITY
+    // ====================================
+
+    const origin =
+      request.headers.get("Origin");
+
+    if (
+
+      !origin ||
+
+      origin !== new URL(request.url).origin
+
+    ) {
+
+      return jsonResponse({
+
+        success: false,
+
+        code: "INVALID_ORIGIN",
+
+        error: "Request origin is not permitted."
+
+      }, 403);
+
+    }
+
+
+    // ====================================
+    // REQUEST VALIDATION
+    // ====================================
+
+    const contentType =
+      request.headers.get("Content-Type") || "";
+
+    if (
+      contentType.split(";")[0]
+        .trim().toLowerCase()
+        !== "application/json"
+    ) {
+
+      return jsonResponse({
+
+        success: false,
+
+        error: "JSON content is required."
+
+      }, 415);
+
     }
 
     let body;
 
     try {
+
       body = await request.json();
+
     } catch {
+
       return jsonResponse({
+
         success: false,
-        error: "Invalid JSON request.",
+
+        error: "Invalid JSON request."
+
       }, 400);
+
+    }
+
+    if (
+
+      !body ||
+
+      typeof body !== "object" ||
+
+      Array.isArray(body)
+
+    ) {
+
+      return jsonResponse({
+
+        success: false,
+
+        error: "Invalid request."
+
+      }, 400);
+
     }
 
     const communicationId =
-      typeof body?.communicationId === "string"
-        ? body.communicationId.trim().slice(0, 128)
+
+      typeof body.communicationId === "string"
+
+        ? body.communicationId.trim()
+
         : "";
 
-    if (!communicationId) {
+    if (
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
+        .test(communicationId)
+    ) {
+
       return jsonResponse({
+
         success: false,
-        error: "A saved email draft ID is required.",
+
+        error: "A valid saved email draft ID is required."
+
       }, 400);
+
     }
 
-    const hasAccess = await hasPaidSubscriptionAccess(
-      env.DB,
-      access.tenantId
-    );
+
+    // ====================================
+    // SUBSCRIPTION PROTECTION
+    // ====================================
+
+    const hasAccess =
+      await hasPaidSubscriptionAccess(
+        env.DB,
+        tenantId
+      );
 
     if (!hasAccess) {
+
       return jsonResponse({
+
         success: false,
+
         code: "SUBSCRIPTION_REQUIRED",
-        error: "An active paid subscription is required to send emails.",
+
+        error:
+          "An active paid subscription is required to send emails."
+
       }, 403);
+
     }
+
+
+    // ====================================
+    // VERIFIED BUSINESS SENDER
+    // ====================================
 
     const sender = await getVerifiedSender(
       env.DB,
-      access.tenantId
+      tenantId
     );
 
     if (!sender.ok) {
+
       return jsonResponse({
+
         success: false,
-        error: sender.error,
+
+        code: "SENDER_NOT_VERIFIED",
+
+        error: sender.error
+
       }, 403);
+
     }
+
+
+    // ====================================
+    // BUSINESS INBOX REPLY ROUTING
+    // ====================================
+
+    const inbox = await getBusinessReplyAddress(
+      env.DB,
+      tenantId
+    );
+
+    if (!inbox.ok) {
+
+      return jsonResponse({
+
+        success: false,
+
+        code: "INBOX_NOT_CONFIGURED",
+
+        error: inbox.error
+
+      }, 409);
+
+    }
+
+
+    // ====================================
+    // LOAD SAVED COMMUNICATION
+    // ====================================
 
     const draft = await env.DB.prepare(`
       SELECT
@@ -197,7 +360,8 @@ export async function onRequestPost({ request, env }) {
         recipient_email,
         subject,
         body,
-        status
+        status,
+        idempotency_key
       FROM lead_communications
       WHERE id = ?
         AND tenant_id = ?
@@ -205,138 +369,537 @@ export async function onRequestPost({ request, env }) {
         AND direction = 'outbound'
       LIMIT 1
     `).bind(
+
       communicationId,
-      access.tenantId
+
+      tenantId
+
     ).first();
 
     if (!draft) {
+
       return jsonResponse({
+
         success: false,
-        error: "Email draft not found.",
+
+        error: "Email draft not found."
+
       }, 404);
+
     }
 
-    if (draft.status !== "draft") {
+    if (
+
+      draft.status === "delivery_unknown" ||
+
+      draft.status === "sending"
+
+    ) {
+
       return jsonResponse({
+
         success: false,
-        error: "This email is not an unsent draft. It cannot be sent again.",
+
+        code: "DELIVERY_UNCERTAIN",
+
+        error:
+          "Delivery is pending or uncertain. Verify the original delivery before attempting another email."
+
       }, 409);
+
     }
+
+    if (
+      draft.status !== "draft" ||
+      draft.idempotency_key
+    ) {
+
+      return jsonResponse({
+
+        success: false,
+
+        error:
+          "This email is not an unused draft and cannot be sent again."
+
+      }, 409);
+
+    }
+
+
+    // ====================================
+    // PREVENT AUTOMATION APPROVAL BYPASS
+    // ====================================
+
+    const automationRecord =
+      await env.DB.prepare(`
+        SELECT id
+        FROM email_delivery_queue
+        WHERE communication_id = ?
+        LIMIT 1
+      `).bind(communicationId).first();
+
+    if (automationRecord) {
+
+      return jsonResponse({
+
+        success: false,
+
+        code: "AUTOMATION_MANAGED_EMAIL",
+
+        error:
+          "This email belongs to an automated sequence and must be managed through its approval workflow."
+
+      }, 409);
+
+    }
+
+
+    // ====================================
+    // VERIFY CURRENT CUSTOMER ADDRESS
+    // ====================================
 
     const lead = await env.DB.prepare(`
-      SELECT id
+      SELECT id, email
       FROM leads
       WHERE id = ?
         AND tenant_id = ?
       LIMIT 1
     `).bind(
+
       draft.lead_id,
-      access.tenantId
+
+      tenantId
+
     ).first();
 
     if (!lead) {
+
       return jsonResponse({
+
         success: false,
-        error: "The associated lead could not be found.",
+
+        error: "The associated lead was not found."
+
       }, 404);
+
     }
 
-    if (!validEmail(draft.recipient_email)) {
+    const recipientEmail =
+      normalizeEmail(draft.recipient_email);
+
+    if (
+
+      !validEmail(recipientEmail) ||
+
+      recipientEmail !== normalizeEmail(lead.email)
+
+    ) {
+
       return jsonResponse({
+
         success: false,
-        error: "The recipient email address is invalid.",
-      }, 400);
+
+        code: "RECIPIENT_CHANGED",
+
+        error:
+          "The recipient address is invalid or has changed. Create a new draft."
+
+      }, 409);
+
     }
 
-    if (!draft.subject?.trim() || !draft.body?.trim()) {
+    if (isTestEmail(recipientEmail)) {
+
       return jsonResponse({
+
         success: false,
-        error: "The email draft needs a subject and message.",
+
+        code: "TEST_RECIPIENT_BLOCKED",
+
+        error:
+          "Reserved test email addresses cannot receive emails."
+
       }, 400);
+
     }
 
-    // Claim the draft before contacting Resend.
-    // This prevents simultaneous requests from sending it twice.
+
+    // ====================================
+    // CUSTOMER OPT-OUT PROTECTION
+    // ====================================
+
+    const permission = await env.DB.prepare(`
+      SELECT
+        consent_status,
+        opted_out_at
+      FROM customer_email_permissions
+      WHERE tenant_id = ?
+        AND email = ? COLLATE NOCASE
+      LIMIT 1
+    `).bind(
+
+      tenantId,
+
+      recipientEmail
+
+    ).first();
+
+    if (
+
+      permission?.opted_out_at ||
+
+      permission?.consent_status === "withdrawn"
+
+    ) {
+
+      return jsonResponse({
+
+        success: false,
+
+        code: "CUSTOMER_OPTED_OUT",
+
+        error:
+          "This customer has opted out of email communication."
+
+      }, 409);
+
+    }
+
+
+    // ====================================
+    // MESSAGE VALIDATION
+    // ====================================
+
+    if (
+
+      typeof draft.subject !== "string" ||
+
+      !draft.subject.trim() ||
+
+      draft.subject.length > 250 ||
+
+      /[\r\n]/.test(draft.subject) ||
+
+      typeof draft.body !== "string" ||
+
+      !draft.body.trim() ||
+
+      draft.body.length > 20000
+
+    ) {
+
+      return jsonResponse({
+
+        success: false,
+
+        error:
+          "The email draft requires a valid subject and message."
+
+      }, 400);
+
+    }
+
+
+    // ====================================
+    // PERSISTENT DELIVERY IDENTIFIER
+    // ====================================
+
+    const idempotencyKey =
+      `rivetflow-manual-${communicationId}`;
+
+    const startedAt =
+      new Date().toISOString();
+
+
+    // ====================================
+    // ATOMIC DRAFT CLAIM
+    // ====================================
+
     const claim = await env.DB.prepare(`
       UPDATE lead_communications
       SET
         status = 'sending',
-        sender_email = ?,
+        sender_email = ?1,
+        provider = 'resend',
+        idempotency_key = ?2,
+        sending_started_at = ?3,
+        delivery_unknown_at = NULL,
+        error_message = NULL,
         updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-        AND tenant_id = ?
+      WHERE id = ?4
+        AND tenant_id = ?5
+        AND lead_id = ?6
         AND status = 'draft'
+        AND channel = 'email'
+        AND direction = 'outbound'
+        AND idempotency_key IS NULL
+        AND LOWER(TRIM(recipient_email)) = ?7
+        AND subject = ?8
+        AND body = ?9
+
+        AND EXISTS (
+          SELECT 1
+          FROM leads l
+          WHERE l.id = ?6
+            AND l.tenant_id = ?5
+            AND LOWER(TRIM(l.email)) = ?7
+        )
+
+        AND EXISTS (
+          SELECT 1
+          FROM tenant_subscriptions s
+          WHERE s.tenant_id = ?5
+            AND (
+              (
+                s.status = 'active'
+                AND julianday(s.current_period_end)
+                  > julianday('now')
+              )
+              OR
+              (
+                s.status = 'past_due'
+                AND julianday(s.grace_period_ends_at)
+                  > julianday('now')
+              )
+            )
+        )
+
+        AND EXISTS (
+          SELECT 1
+          FROM tenant_email_settings e
+          WHERE e.tenant_id = ?5
+            AND e.verification_status = 'verified'
+            AND LOWER(TRIM(e.sender_email)) = ?1
+            AND TRIM(e.sender_name) = ?10
+            AND LENGTH(
+              TRIM(COALESCE(e.resend_domain_id, ''))
+            ) > 0
+            AND LOWER(TRIM(e.domain))
+              = SUBSTR(?1, INSTR(?1, '@') + 1)
+        )
+
+        AND EXISTS (
+          SELECT 1
+          FROM tenant_inboxes i
+          WHERE i.tenant_id = ?5
+            AND i.is_active = 1
+            AND LOWER(TRIM(i.recipient_email)) = ?11
+        )
+
+        AND (
+          SELECT COUNT(*)
+          FROM tenant_inboxes i
+          WHERE i.tenant_id = ?5
+            AND i.is_active = 1
+        ) = 1
+
+        AND NOT EXISTS (
+          SELECT 1
+          FROM customer_email_permissions p
+          WHERE p.tenant_id = ?5
+            AND p.email = ?7 COLLATE NOCASE
+            AND (
+              p.opted_out_at IS NOT NULL
+              OR p.consent_status = 'withdrawn'
+            )
+        )
+
+        AND NOT EXISTS (
+          SELECT 1
+          FROM email_delivery_queue q
+          WHERE q.communication_id = ?4
+        )
     `).bind(
+
       sender.senderEmail,
+
+      idempotencyKey,
+
+      startedAt,
+
       communicationId,
-      access.tenantId
+
+      tenantId,
+
+      draft.lead_id,
+
+      recipientEmail,
+
+      draft.subject,
+
+      draft.body,
+
+      sender.senderName,
+
+      inbox.replyTo
+
     ).run();
 
     if (claim.meta?.changes !== 1) {
+
       return jsonResponse({
+
         success: false,
-        error: "This draft has already been claimed for sending. Refresh its history before trying again.",
+
+        code: "DELIVERY_CLAIM_REJECTED",
+
+        error:
+          "The draft or sending eligibility changed. Refresh the communication history before trying again."
+
       }, 409);
+
     }
 
-    let resendResponse;
+
+    // ====================================
+    // SHARED EMAIL DELIVERY ENGINE
+    // ====================================
+
+    let delivery;
 
     try {
-      resendResponse = await fetch(RESEND_ENDPOINT, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY.trim()}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: `${sender.senderName} <${sender.senderEmail}>`,
-          to: [draft.recipient_email],
-          subject: draft.subject,
-          text: draft.body,
-        }),
-      });
-    } catch (error) {
-      console.error(
-        "Resend connection failed:",
-        error?.message || "Unknown error"
+
+      delivery = await sendEmailWithResend(
+
+        env,
+
+        {
+
+          senderEmail:
+            sender.senderEmail,
+
+          senderName:
+            sender.senderName,
+
+          recipientEmail,
+
+          subject:
+            draft.subject,
+
+          body:
+            draft.body,
+
+          replyTo:
+            inbox.replyTo,
+
+          idempotencyKey
+
+        }
+
       );
 
-      await env.DB.prepare(`
-        UPDATE lead_communications
-        SET
-          status = 'failed',
-          error_message = ?,
-          updated_at = CURRENT_TIMESTAMP
-        WHERE id = ?
-          AND tenant_id = ?
-          AND status = 'sending'
-      `).bind(
-        "Unable to connect to the email provider.",
-        communicationId,
-        access.tenantId
-      ).run();
-
-      return jsonResponse({
-        success: false,
-        error: "Unable to connect to the email provider. The draft was not confirmed as sent.",
-      }, 502);
-    }
-
-    let resendData = {};
-
-    try {
-      resendData = await resendResponse.json();
     } catch {
-      resendData = {};
+
+      delivery = {
+
+        success: false,
+
+        status: "delivery_unknown",
+
+        code: "UNEXPECTED_DELIVERY_ERROR"
+
+      };
+
     }
 
-    if (!resendResponse.ok || !resendData.id) {
-      const providerError =
-        typeof resendData.message === "string"
-          ? resendData.message.slice(0, 1000)
-          : "The email provider rejected the request.";
 
-      await env.DB.prepare(`
+    // ====================================
+    // CONFIRMED PROVIDER ACCEPTANCE
+    // ====================================
+
+    if (
+
+      delivery.success === true &&
+
+      delivery.status === "accepted" &&
+
+      typeof delivery.providerMessageId === "string" &&
+
+      delivery.providerMessageId.trim()
+
+    ) {
+
+      const saved = await env.DB.prepare(`
+        UPDATE lead_communications
+        SET
+          status = 'sent',
+          provider = 'resend',
+          provider_message_id = ?,
+          sent_at = CURRENT_TIMESTAMP,
+          error_message = NULL,
+          delivery_unknown_at = NULL,
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = ?
+          AND tenant_id = ?
+          AND status = 'sending'
+          AND idempotency_key = ?
+      `).bind(
+
+        delivery.providerMessageId,
+
+        communicationId,
+
+        tenantId,
+
+        idempotencyKey
+
+      ).run();
+
+      if (saved.meta?.changes !== 1) {
+
+        return jsonResponse({
+
+          success: false,
+
+          code: "DELIVERY_RECONCILIATION_REQUIRED",
+
+          error:
+            "Resend accepted the email, but its history could not be confirmed. Do not resend."
+
+        }, 500);
+
+      }
+
+      return jsonResponse({
+
+        success: true,
+
+        message:
+          "Email accepted by Resend successfully.",
+
+        communication: {
+
+          id: communicationId,
+
+          leadId: draft.lead_id,
+
+          recipientEmail,
+
+          senderEmail: sender.senderEmail,
+
+          subject: draft.subject,
+
+          status: "sent",
+
+          provider: "resend",
+
+          providerMessageId:
+            delivery.providerMessageId
+
+        }
+
+      });
+
+    }
+
+
+    // ====================================
+    // CONFIRMED DELIVERY REJECTION
+    // ====================================
+
+    if (delivery.status === "rejected") {
+
+      const saved = await env.DB.prepare(`
         UPDATE lead_communications
         SET
           status = 'failed',
@@ -345,66 +908,127 @@ export async function onRequestPost({ request, env }) {
         WHERE id = ?
           AND tenant_id = ?
           AND status = 'sending'
+          AND idempotency_key = ?
       `).bind(
-        providerError,
+
+        delivery.reason ||
+          "The email provider rejected the request.",
+
         communicationId,
-        access.tenantId
+
+        tenantId,
+
+        idempotencyKey
+
       ).run();
 
-      console.error(
-        "Resend rejected email:",
-        resendResponse.status,
-        providerError
-      );
+      if (saved.meta?.changes !== 1) {
+
+        return jsonResponse({
+
+          success: false,
+
+          code: "DELIVERY_RECONCILIATION_REQUIRED",
+
+          error:
+            "Delivery history could not be confirmed. Review the original message before retrying."
+
+        }, 500);
+
+      }
 
       return jsonResponse({
+
         success: false,
-        error: "The email provider could not send this message. Your draft has been retained.",
+
+        code: delivery.code,
+
+        error:
+          delivery.reason ||
+          "The email was rejected.",
+
+        communication: {
+
+          id: communicationId,
+
+          status: "failed"
+
+        }
+
       }, 502);
+
     }
 
-    await env.DB.prepare(`
+
+    // ====================================
+    // UNCERTAIN DELIVERY OUTCOME
+    // ====================================
+
+    const saved = await env.DB.prepare(`
       UPDATE lead_communications
       SET
-        status = 'sent',
-        provider = 'resend',
-        provider_message_id = ?,
-        sent_at = CURRENT_TIMESTAMP,
-        error_message = NULL,
+        status = 'delivery_unknown',
+        delivery_unknown_at = CURRENT_TIMESTAMP,
+        error_message = ?,
         updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
         AND tenant_id = ?
         AND status = 'sending'
+        AND idempotency_key = ?
     `).bind(
-      resendData.id,
+
+      "Provider acceptance could not be confirmed. Do not automatically resend.",
+
       communicationId,
-      access.tenantId
+
+      tenantId,
+
+      idempotencyKey
+
     ).run();
 
     return jsonResponse({
-      success: true,
-      message: "Email accepted by Resend successfully.",
+
+      success: false,
+
+      code: saved.meta?.changes === 1
+        ? "DELIVERY_UNKNOWN"
+        : "DELIVERY_RECONCILIATION_REQUIRED",
+
+      error:
+        "Email acceptance could not be confirmed. Verify the original delivery before attempting another email.",
+
       communication: {
+
         id: communicationId,
-        leadId: draft.lead_id,
-        recipientEmail: draft.recipient_email,
-        senderEmail: sender.senderEmail,
-        subject: draft.subject,
-        status: "sent",
-        provider: "resend",
-        providerMessageId: resendData.id,
-      },
-    });
+
+        status: "delivery_unknown"
+
+      }
+
+    }, 502);
 
   } catch (error) {
+
     console.error(
-      "Lead email sending failed:",
+
+      "Lead email delivery failed:",
+
       error?.message || "Unknown error"
+
     );
 
     return jsonResponse({
+
       success: false,
-      error: "Unable to send the email. Please check the communication history.",
+
+      code: "DELIVERY_ERROR",
+
+      error:
+        "Unable to confirm the email operation. Check the communication history before attempting another send."
+
     }, 500);
+
   }
+
 }
