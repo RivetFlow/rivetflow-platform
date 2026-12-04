@@ -1,0 +1,1673 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RivetFlow | Manual Booking Security Tests</title>
+
+<style>
+:root{
+  --bg:#0b1018;
+  --panel:#121b27;
+  --line:#263548;
+  --text:#f2f5f9;
+  --muted:#91a0b3;
+  --blue:#4d8dff;
+  --green:#35c98b;
+  --red:#ff6b6b;
+  --orange:#ffad55;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:20px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+.container{
+  max-width:850px;
+  margin:auto;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:16px;
+}
+
+h1{
+  font-size:25px;
+  margin-top:0;
+}
+
+h2{
+  font-size:18px;
+  margin-top:0;
+}
+
+p{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.7;
+}
+
+button,input{
+  font:inherit;
+}
+
+button{
+  background:var(--blue);
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:13px 16px;
+  cursor:pointer;
+  margin:5px 4px 5px 0;
+}
+
+button.secondary{
+  background:#263548;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.success{
+  color:var(--green);
+}
+
+.error{
+  color:var(--red);
+}
+
+.warning{
+  color:var(--orange);
+}
+
+pre{
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:15px;
+  font-size:12px;
+  line-height:1.7;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.log{
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+  font-size:13px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.badge{
+  background:#203b60;
+  color:#9fc2ff;
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:11px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="card">
+
+    <span class="badge">
+      DEVELOPMENT TOOL
+    </span>
+
+    <h1>
+      Manual Booking Security Tests
+    </h1>
+
+    <p>
+      Automated testing of RivetFlow's
+      authenticated calendar API.
+    </p>
+
+    <p class="warning">
+      Restricted to the authorized private
+      RivetFlow AI workspace.
+      Tests create temporary calendar records.
+      Do not use with customer workspaces.
+    </p>
+
+    <p id="status">
+      Ready to begin.
+    </p>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Workspace Verification</h2>
+
+    <p>
+      Confirm the authenticated user,
+      private workspace and saved calendar
+      settings before running security tests.
+    </p>
+
+    <button id="verifyButton">
+      Verify Workspace
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Concurrent Manual Booking</h2>
+
+    <p>
+      Submit two simultaneous requests
+      for the same available appointment.
+      Exactly one request should succeed
+      and the other should return HTTP 409.
+    </p>
+
+    <button id="concurrencyButton">
+      Run Concurrent Booking Test
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Cancellation Protection</h2>
+
+    <p>
+      Create a temporary appointment,
+      cancel it, and attempt to confirm it
+      again. The prohibited status change
+      must be rejected.
+    </p>
+
+    <button id="cancellationButton">
+      Run Cancellation Test
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Blocked Period Protection</h2>
+
+    <p>
+      Create a temporary blocked period
+      and attempt to schedule an appointment
+      inside it. The appointment must be rejected.
+    </p>
+
+    <button id="blockButton">
+      Run Blocked Period Test
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Appointment Buffer Protection</h2>
+
+    <p>
+      Create a temporary appointment and
+      attempt another appointment inside
+      the configured buffer period.
+    </p>
+
+    <button id="bufferButton">
+      Run Buffer Test
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Test Progress</h2>
+
+    <div id="logs"></div>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Test Results</h2>
+
+    <pre id="results">No tests completed.</pre>
+
+    <button id="copyButton"
+            class="secondary">
+      Copy Results
+    </button>
+
+    <button id="clearButton"
+            class="secondary">
+      Clear Results
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+const PRIVATE_TENANT_ID =
+  "75367c65-ad62-4e1f-8bf5-a270c23b081c";
+
+const MINUTE = 60000;
+
+const DAY = 86400000;
+
+const by = id =>
+  document.getElementById(id);
+
+let running = false;
+
+let lastReport = null;
+
+const testButtons = [
+  by("verifyButton"),
+  by("concurrencyButton"),
+  by("cancellationButton"),
+  by("blockButton"),
+  by("bufferButton"),
+  by("clearButton")
+];
+
+function setStatus(message,type=""){
+
+  by("status").textContent=message;
+
+  by("status").className=type;
+}
+
+function log(message,type=""){
+
+  const line=document.createElement("div");
+
+  line.className="log "+type;
+
+  line.textContent=
+    new Date().toLocaleTimeString()+
+    " — "+message;
+
+  by("logs").append(line);
+}
+
+function lock(value){
+
+  running=value;
+
+  testButtons.forEach(button=>{
+
+    button.disabled=value;
+
+  });
+}
+
+async function requestJSON(url,options={}){
+
+  const response=await fetch(url,{
+
+    ...options,
+
+    credentials:"same-origin",
+
+    cache:"no-store",
+
+    headers:{
+
+      Accept:"application/json",
+
+      ...(options.headers||{})
+
+    }
+
+  });
+
+  let data;
+
+  try{
+
+    data=await response.json();
+
+  }catch{
+
+    throw Error(
+      "Server returned an unreadable response."
+    );
+
+  }
+
+  return {
+
+    httpStatus:response.status,
+
+    data
+
+  };
+}
+
+async function calendarRequest(payload){
+
+  return requestJSON(
+    "/api/calendar",
+    {
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json"
+      },
+
+      body:JSON.stringify(payload)
+    }
+  );
+}
+
+function summarize(response){
+
+  return {
+
+    httpStatus:response.httpStatus,
+
+    success:response.data?.success===true,
+
+    appointmentId:
+      response.data?.appointment?.id||null,
+
+    blockId:
+      response.data?.block?.id||null,
+
+    message:
+      response.data?.message||null,
+
+    error:
+      response.data?.error||null
+
+  };
+}
+
+function isAppointmentCreated(response){
+
+  return (
+
+    response.httpStatus===201&&
+
+    response.data?.success===true&&
+
+    typeof response.data?.appointment?.id
+      ==="string"
+
+  );
+}
+
+function isConflict(response){
+
+  return (
+
+    response.httpStatus===409&&
+
+    response.data?.success===false&&
+
+    typeof response.data?.error==="string"&&
+
+    response.data.error.startsWith(
+      "This appointment conflicts"
+    )
+
+  );
+}
+
+async function verifyWorkspace(){
+
+  log("Checking authenticated session.");
+
+  const session=await requestJSON(
+    "/api/auth/get-session"
+  );
+
+  if(
+
+    session.httpStatus!==200||
+
+    !session.data?.user?.id||
+
+    !session.data?.session
+
+  ){
+
+    throw Error(
+      "You are not logged in. Sign into "+
+      "your private RivetFlow workspace."
+    );
+  }
+
+  if(session.data.user.emailVerified!==true){
+
+    throw Error(
+      "Email verification is required."
+    );
+  }
+
+  const calendar=await requestJSON(
+    "/api/calendar"
+  );
+
+  if(
+
+    calendar.httpStatus!==200||
+
+    calendar.data?.success!==true||
+
+    !calendar.data?.settings
+
+  ){
+
+    throw Error(
+      "Calendar access could not be verified."
+    );
+  }
+
+  const settings=calendar.data.settings;
+
+  if(settings.tenant_id!==PRIVATE_TENANT_ID){
+
+    throw Error(
+      "Unexpected workspace. "+
+      "This test is restricted to the "+
+      "authorized private RivetFlow AI workspace."
+    );
+  }
+
+  if(
+
+    !Array.isArray(calendar.data.appointments)||
+
+    !Array.isArray(calendar.data.blocks)
+
+  ){
+
+    throw Error(
+      "Invalid calendar response."
+    );
+  }
+
+  const duration=Number(
+    settings.appointment_duration_minutes
+  );
+
+  const buffer=Number(
+    settings.buffer_minutes
+  );
+
+  if(
+
+    !Number.isInteger(duration)||
+
+    duration<5||
+
+    duration>1440||
+
+    !Number.isInteger(buffer)||
+
+    buffer<0||
+
+    buffer>1440
+
+  ){
+
+    throw Error(
+      "Saved duration or buffer is invalid."
+    );
+  }
+
+  log(
+    "Private workspace verified.",
+    "success"
+  );
+
+  return {
+
+    settings,
+
+    appointments:
+      calendar.data.appointments,
+
+    blocks:
+      calendar.data.blocks,
+
+    duration,
+
+    buffer
+
+  };
+}
+
+function workspaceSummary(workspace){
+
+  return {
+
+    authenticated:true,
+
+    emailVerified:true,
+
+    tenantId:PRIVATE_TENANT_ID,
+
+    timezone:
+      workspace.settings.timezone,
+
+    bookingEnabled:
+      Number(
+        workspace.settings.booking_enabled
+      )===1,
+
+    durationMinutes:
+      workspace.duration,
+
+    bufferMinutes:
+      workspace.buffer,
+
+    minimumNoticeMinutes:
+      workspace.settings.minimum_notice_minutes,
+
+    maximumBookingDays:
+      workspace.settings.maximum_booking_days,
+
+    existingAppointments:
+      workspace.appointments.length,
+
+    existingBlocks:
+      workspace.blocks.length
+
+  };
+}
+
+function formatSlot(slot,timezone){
+
+  const formatter=
+    new Intl.DateTimeFormat(
+      "en-CA",
+      {
+        timeZone:timezone,
+        dateStyle:"medium",
+        timeStyle:"short"
+      }
+    );
+
+  return {
+
+    start_at:
+      new Date(slot.start).toISOString(),
+
+    end_at:
+      new Date(slot.end).toISOString(),
+
+    localStart:
+      formatter.format(
+        new Date(slot.start)
+      ),
+
+    localEnd:
+      formatter.format(
+        new Date(slot.end)
+      ),
+
+    timezone
+
+  };
+}
+
+function overlaps(aStart,aEnd,bStart,bEnd){
+
+  return aStart<bEnd&&aEnd>bStart;
+}
+
+function findAvailableSlot(
+  workspace,
+  reservedMinutes
+){
+
+  const active=
+    workspace.appointments.filter(
+      appointment=>
+
+        ["pending","confirmed"].includes(
+          appointment.status
+        )
+    );
+
+  const bufferMs=
+    workspace.buffer*MINUTE;
+
+  const durationMs=
+    reservedMinutes*MINUTE;
+
+  const minimumNotice=Math.max(
+
+    120,
+
+    Number(
+      workspace.settings.minimum_notice_minutes
+    )||0
+
+  );
+
+  let candidate=Math.ceil(
+
+    (
+
+      Date.now()+
+
+      minimumNotice*MINUTE+
+
+      2*DAY
+
+    )/(30*MINUTE)
+
+  )*(30*MINUTE);
+
+  const limit=
+    Date.now()+14*DAY;
+
+  while(
+
+    candidate+durationMs<=limit
+
+  ){
+
+    const end=candidate+durationMs;
+
+    const appointmentConflict=
+
+      active.some(item=>
+
+        overlaps(
+
+          candidate-bufferMs,
+
+          end+bufferMs,
+
+          Date.parse(item.start_at),
+
+          Date.parse(item.end_at)
+
+        )
+
+      );
+
+    const blockConflict=
+
+      workspace.blocks.some(item=>
+
+        overlaps(
+
+          candidate,
+
+          end,
+
+          Date.parse(item.start_at),
+
+          Date.parse(item.end_at)
+
+        )
+
+      );
+
+    if(
+
+      !appointmentConflict&&
+
+      !blockConflict
+
+    ){
+
+      return {
+
+        start:candidate,
+
+        end
+
+      };
+    }
+
+    candidate+=30*MINUTE;
+  }
+
+  throw Error(
+    "No suitable test slot found."
+  );
+}
+
+function makeRunId(){
+
+  return crypto.randomUUID().slice(0,8);
+}
+
+function makeAppointment(
+  name,
+  runId,
+  start,
+  end
+){
+
+  return {
+
+    action:"createAppointment",
+
+    customer_name:
+      name+" "+runId,
+
+    customer_email:
+
+      name.toLowerCase()
+
+        .replace(/[^a-z0-9]+/g,"-")
+
+      +"-"+runId+"@example.com",
+
+    service:
+      "Manual Calendar Security Test",
+
+    notes:
+      "Temporary RivetFlow test. Run: "+
+      runId,
+
+    start_at:
+      new Date(start).toISOString(),
+
+    end_at:
+      new Date(end).toISOString()
+
+  };
+}
+
+async function runTest(
+  name,
+  testFunction,
+  createsRecords=true
+){
+
+  if(running)return;
+
+  if(
+
+    createsRecords&&
+
+    !window.confirm(
+      "Run this test in the authorized "+
+      "private RivetFlow workspace? "+
+      "Temporary test records may be created."
+    )
+
+  ){
+
+    return;
+  }
+
+  lock(true);
+
+  by("logs").replaceChildren();
+
+  setStatus(
+    "Running security test...",
+    "warning"
+  );
+
+  const report={
+
+    test:name,
+
+    runId:makeRunId(),
+
+    startedAt:
+      new Date().toISOString(),
+
+    result:null,
+
+    workspace:null,
+
+    selectedSlot:null,
+
+    appointmentIds:[],
+
+    blockIds:[],
+
+    responses:{},
+
+    errors:[]
+
+  };
+
+  try{
+
+    const workspace=
+      await verifyWorkspace();
+
+    report.workspace=
+      workspaceSummary(workspace);
+
+    await testFunction(
+      workspace,
+      report
+    );
+
+    if(!report.result){
+
+      report.result="INCONCLUSIVE";
+    }
+
+  }catch(error){
+
+    report.result="INCONCLUSIVE";
+
+    report.errors.push(
+      error.message
+    );
+
+    log(
+      error.message,
+      "error"
+    );
+
+  }finally{
+
+    report.completedAt=
+      new Date().toISOString();
+
+    lastReport=report;
+
+    by("results").textContent=
+      JSON.stringify(report,null,2);
+
+    const type=
+
+      report.result.startsWith("PASS")
+
+        ?"success"
+
+        :report.result.startsWith("FAIL")
+
+          ?"error"
+
+          :"warning";
+
+    setStatus(
+      report.result,
+      type
+    );
+
+    log(
+      report.result,
+      type
+    );
+
+    lock(false);
+  }
+}
+
+async function testWorkspace(
+  workspace,
+  report
+){
+
+  report.result="PASS";
+
+  report.details=
+    workspaceSummary(workspace);
+}
+
+async function testConcurrency(
+  workspace,
+  report
+){
+
+  const duration=workspace.duration;
+
+  const slot=findAvailableSlot(
+    workspace,
+    duration
+  );
+
+  report.selectedSlot=formatSlot(
+    slot,
+    workspace.settings.timezone
+  );
+
+  log(
+    "Available test slot selected: "+
+    report.selectedSlot.localStart
+  );
+
+  const alpha=makeAppointment(
+
+    "Concurrent Test Alpha",
+
+    report.runId,
+
+    slot.start,
+
+    slot.end
+
+  );
+
+  const bravo=makeAppointment(
+
+    "Concurrent Test Bravo",
+
+    report.runId,
+
+    slot.start,
+
+    slot.end
+
+  );
+
+  report.testCustomers=[
+
+    alpha.customer_name,
+
+    bravo.customer_name
+
+  ];
+
+  report.requests=[
+
+    {
+      label:"Alpha",
+      start_at:alpha.start_at,
+      end_at:alpha.end_at
+    },
+
+    {
+      label:"Bravo",
+      start_at:bravo.start_at,
+      end_at:bravo.end_at
+    }
+
+  ];
+
+  log(
+    "Submitting two concurrent requests."
+  );
+
+  const started=performance.now();
+
+  const results=
+    await Promise.allSettled([
+
+      calendarRequest(alpha),
+
+      calendarRequest(bravo)
+
+    ]);
+
+  report.elapsedMilliseconds=
+
+    Math.round(
+      performance.now()-started
+    );
+
+  const labels=["alpha","bravo"];
+
+  let created=0;
+
+  let conflicts=0;
+
+  let unknown=0;
+
+  results.forEach((result,index)=>{
+
+    const label=labels[index];
+
+    if(result.status==="rejected"){
+
+      unknown++;
+
+      report.responses[label]={
+
+        result:"OUTCOME UNKNOWN",
+
+        error:
+          result.reason?.message||
+          String(result.reason)
+
+      };
+
+      return;
+    }
+
+    const response=result.value;
+
+    report.responses[label]=
+      summarize(response);
+
+    if(isAppointmentCreated(response)){
+
+      created++;
+
+      report.appointmentIds.push(
+        response.data.appointment.id
+      );
+
+      log(
+        label+" appointment created.",
+        "success"
+      );
+
+    }else if(isConflict(response)){
+
+      conflicts++;
+
+      log(
+        label+" correctly rejected.",
+        "success"
+      );
+
+    }else{
+
+      unknown++;
+
+      log(
+        label+" returned an unexpected response.",
+        "warning"
+      );
+    }
+  });
+
+  report.counts={
+
+    successfulAppointments:created,
+
+    rejectedConflicts:conflicts,
+
+    unknownResponses:unknown
+
+  };
+
+  if(created===2){
+
+    report.result=
+      "FAIL - DOUBLE BOOKING CREATED";
+
+  }else if(
+
+    created===1&&
+
+    conflicts===1&&
+
+    unknown===0
+
+  ){
+
+    report.result=
+      "PASS - DATABASE VERIFICATION REQUIRED";
+
+  }else{
+
+    report.result=
+      "INCONCLUSIVE - RESPONSE REVIEW REQUIRED";
+  }
+}
+
+async function testCancellation(
+  workspace,
+  report
+){
+
+  const slot=findAvailableSlot(
+
+    workspace,
+
+    workspace.duration
+
+  );
+
+  report.selectedSlot=formatSlot(
+
+    slot,
+
+    workspace.settings.timezone
+
+  );
+
+  const payload=makeAppointment(
+
+    "Cancellation Security Test",
+
+    report.runId,
+
+    slot.start,
+
+    slot.end
+
+  );
+
+  report.testCustomers=[
+    payload.customer_name
+  ];
+
+  log(
+    "Creating temporary appointment."
+  );
+
+  const created=
+    await calendarRequest(payload);
+
+  report.responses.create=
+    summarize(created);
+
+  if(!isAppointmentCreated(created)){
+
+    throw Error(
+      "Unable to create the test appointment."
+    );
+  }
+
+  const id=
+    created.data.appointment.id;
+
+  report.appointmentIds.push(id);
+
+  log(
+    "Cancelling the appointment."
+  );
+
+  const cancelled=
+
+    await calendarRequest({
+
+      action:"updateAppointmentStatus",
+
+      id,
+
+      status:"cancelled"
+
+    });
+
+  report.responses.cancel=
+    summarize(cancelled);
+
+  if(
+
+    cancelled.httpStatus!==200||
+
+    cancelled.data?.success!==true
+
+  ){
+
+    throw Error(
+      "Cancellation could not be verified."
+    );
+  }
+
+  log(
+    "Attempting prohibited reconfirmation."
+  );
+
+  const reconfirmed=
+
+    await calendarRequest({
+
+      action:"updateAppointmentStatus",
+
+      id,
+
+      status:"confirmed"
+
+    });
+
+  report.responses.reconfirm=
+    summarize(reconfirmed);
+
+  if(reconfirmed.data?.success===true){
+
+    report.result=
+      "FAIL - CANCELLED APPOINTMENT RECONFIRMED";
+
+  }else if(
+
+    reconfirmed.httpStatus===409&&
+
+    reconfirmed.data?.success===false&&
+
+    reconfirmed.data?.error===
+
+      "Appointment not found or status change is not allowed."
+
+  ){
+
+    report.result=
+      "PASS - DATABASE VERIFICATION REQUIRED";
+
+  }else{
+
+    report.result=
+      "INCONCLUSIVE - RESPONSE REVIEW REQUIRED";
+  }
+}
+
+async function testBlockedPeriod(
+  workspace,
+  report
+){
+
+  const slot=findAvailableSlot(
+
+    workspace,
+
+    workspace.duration
+
+  );
+
+  report.selectedSlot=formatSlot(
+
+    slot,
+
+    workspace.settings.timezone
+
+  );
+
+  const title=
+
+    "Security Test Block "+
+    report.runId;
+
+  report.blockTitle=title;
+
+  log(
+    "Creating temporary calendar block."
+  );
+
+  const blocked=
+
+    await calendarRequest({
+
+      action:"createBlock",
+
+      title,
+
+      start_at:
+        new Date(slot.start).toISOString(),
+
+      end_at:
+        new Date(slot.end).toISOString()
+
+    });
+
+  report.responses.createBlock=
+    summarize(blocked);
+
+  if(
+
+    blocked.httpStatus!==201||
+
+    blocked.data?.success!==true||
+
+    !blocked.data?.block?.id
+
+  ){
+
+    throw Error(
+      "Unable to create the test block."
+    );
+  }
+
+  const blockId=
+    blocked.data.block.id;
+
+  report.blockIds.push(blockId);
+
+  const payload=makeAppointment(
+
+    "Blocked Period Security Test",
+
+    report.runId,
+
+    slot.start,
+
+    slot.end
+
+  );
+
+  report.testCustomers=[
+    payload.customer_name
+  ];
+
+  log(
+    "Attempting appointment inside blocked time."
+  );
+
+  const appointment=
+    await calendarRequest(payload);
+
+  report.responses.createAppointment=
+    summarize(appointment);
+
+  if(isAppointmentCreated(appointment)){
+
+    report.appointmentIds.push(
+      appointment.data.appointment.id
+    );
+
+    report.result=
+      "FAIL - APPOINTMENT CREATED INSIDE BLOCK";
+
+  }else if(isConflict(appointment)){
+
+    report.result=
+      "PASS - DATABASE VERIFICATION REQUIRED";
+
+  }else{
+
+    report.result=
+      "INCONCLUSIVE - RESPONSE REVIEW REQUIRED";
+  }
+
+  log(
+    "Test block retained for database verification."
+  );
+}
+
+async function testBuffer(
+  workspace,
+  report
+){
+
+  if(workspace.buffer<2){
+
+    throw Error(
+      "A buffer of at least two minutes "+
+      "is required for this test."
+    );
+  }
+
+  const duration=
+    workspace.duration;
+
+  const gap=Math.floor(
+    workspace.buffer/2
+  );
+
+  const slot=findAvailableSlot(
+
+    workspace,
+
+    duration*2+workspace.buffer
+
+  );
+
+  const alphaStart=slot.start;
+
+  const alphaEnd=
+
+    alphaStart+
+
+    duration*MINUTE;
+
+  const bravoStart=
+
+    alphaEnd+
+
+    gap*MINUTE;
+
+  const bravoEnd=
+
+    bravoStart+
+
+    duration*MINUTE;
+
+  report.selectedSlot=formatSlot(
+
+    {
+      start:alphaStart,
+      end:alphaEnd
+    },
+
+    workspace.settings.timezone
+
+  );
+
+  report.bufferTest={
+
+    requiredBufferMinutes:
+      workspace.buffer,
+
+    proposedGapMinutes:gap,
+
+    directOverlap:false,
+
+    proposedStart:
+      new Date(bravoStart).toISOString(),
+
+    proposedEnd:
+      new Date(bravoEnd).toISOString()
+
+  };
+
+  const alpha=makeAppointment(
+
+    "Buffer Security Test Alpha",
+
+    report.runId,
+
+    alphaStart,
+
+    alphaEnd
+
+  );
+
+  const bravo=makeAppointment(
+
+    "Buffer Security Test Bravo",
+
+    report.runId,
+
+    bravoStart,
+
+    bravoEnd
+
+  );
+
+  report.testCustomers=[
+
+    alpha.customer_name,
+
+    bravo.customer_name
+
+  ];
+
+  log(
+    "Creating baseline appointment."
+  );
+
+  const created=
+    await calendarRequest(alpha);
+
+  report.responses.alpha=
+    summarize(created);
+
+  if(!isAppointmentCreated(created)){
+
+    throw Error(
+      "Unable to create baseline appointment."
+    );
+  }
+
+  report.appointmentIds.push(
+    created.data.appointment.id
+  );
+
+  log(
+
+    "Attempting second appointment "+
+    "with a "+gap+" minute gap."
+
+  );
+
+  const second=
+    await calendarRequest(bravo);
+
+  report.responses.bravo=
+    summarize(second);
+
+  if(isAppointmentCreated(second)){
+
+    report.appointmentIds.push(
+      second.data.appointment.id
+    );
+
+    report.result=
+      "FAIL - BUFFER VIOLATION ACCEPTED";
+
+  }else if(isConflict(second)){
+
+    report.result=
+      "PASS - DATABASE VERIFICATION REQUIRED";
+
+  }else{
+
+    report.result=
+      "INCONCLUSIVE - RESPONSE REVIEW REQUIRED";
+  }
+}
+
+by("verifyButton").onclick=()=>{
+
+  runTest(
+
+    "workspaceVerification",
+
+    testWorkspace,
+
+    false
+
+  );
+};
+
+by("concurrencyButton").onclick=()=>{
+
+  runTest(
+
+    "concurrentManualBooking",
+
+    testConcurrency
+
+  );
+};
+
+by("cancellationButton").onclick=()=>{
+
+  runTest(
+
+    "cancelledAppointmentProtection",
+
+    testCancellation
+
+  );
+};
+
+by("blockButton").onclick=()=>{
+
+  runTest(
+
+    "blockedPeriodProtection",
+
+    testBlockedPeriod
+
+  );
+};
+
+by("bufferButton").onclick=()=>{
+
+  runTest(
+
+    "manualBufferProtection",
+
+    testBuffer
+
+  );
+};
+
+by("copyButton").onclick=async()=>{
+
+  if(!lastReport){
+
+    setStatus(
+      "No test results available.",
+      "warning"
+    );
+
+    return;
+  }
+
+  try{
+
+    await navigator.clipboard.writeText(
+
+      JSON.stringify(
+        lastReport,
+        null,
+        2
+      )
+
+    );
+
+    setStatus(
+      "Results copied.",
+      "success"
+    );
+
+  }catch{
+
+    setStatus(
+
+      "Unable to copy automatically. "+
+      "Select and copy the results manually.",
+
+      "warning"
+
+    );
+  }
+};
+
+by("clearButton").onclick=()=>{
+
+  if(running)return;
+
+  lastReport=null;
+
+  by("logs").replaceChildren();
+
+  by("results").textContent=
+    "No tests completed.";
+
+  setStatus(
+    "Ready to begin."
+  );
+};
+
+lock(false);
+
+</script>
+
+</body>
+</html>
