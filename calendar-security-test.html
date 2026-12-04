@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RivetFlow | Calendar Security Test</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:20px;
+  background:#0b1018;
+  color:#f2f5f9;
+  font-family:Arial,sans-serif;
+}
+
+.container{
+  max-width:850px;
+  margin:auto;
+}
+
+.card{
+  background:#121b27;
+  border:1px solid #263548;
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:16px;
+}
+
+h1{
+  font-size:25px;
+  margin-top:0;
+}
+
+h2{
+  font-size:18px;
+}
+
+p{
+  color:#91a0b3;
+  line-height:1.6;
+}
+
+button{
+  background:#4d8dff;
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:14px 18px;
+  cursor:pointer;
+  margin:5px 4px 5px 0;
+  font:inherit;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.secondary{
+  background:#263548;
+}
+
+.danger{
+  background:#a63838;
+}
+
+.success{
+  color:#35c98b;
+}
+
+.warning{
+  color:#ffad55;
+}
+
+.error{
+  color:#ff6b6b;
+}
+
+pre{
+  background:#0b1018;
+  padding:15px;
+  border-radius:8px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.log{
+  padding:10px 0;
+  border-bottom:1px solid #263548;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="card">
+
+    <h1>Calendar Security Test</h1>
+
+    <p class="warning">
+      Temporary RivetFlow development tool.
+      Use only with the authorized private
+      RivetFlow AI workspace and designated
+      ABC Plumbing test appointment.
+    </p>
+
+    <p id="status">
+      Ready to test.
+    </p>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Authentication Verification</h2>
+
+    <p>
+      Verify the current browser session
+      and authorized business workspace.
+      Authentication tokens are not displayed.
+    </p>
+
+    <button id="authButton">
+      Verify Login
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Cross-Tenant Read Protection</h2>
+
+    <p>
+      Attempt to request ABC Plumbing's
+      calendar while authenticated as
+      RivetFlow AI.
+    </p>
+
+    <button id="readButton">
+      Test Cross-Tenant Read
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Cross-Tenant Modification Protection</h2>
+
+    <p>
+      Attempt to cancel the designated
+      ABC Plumbing test appointment.
+      The request should be rejected.
+    </p>
+
+    <button
+      id="writeButton"
+      class="danger"
+    >
+      Test Cross-Tenant Modification
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Test Progress</h2>
+
+    <div id="logs"></div>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Security Test Results</h2>
+
+    <pre id="results">
+No tests completed.
+    </pre>
+
+    <button
+      id="copyButton"
+      class="secondary"
+    >
+      Copy Results
+    </button>
+
+    <button
+      id="clearButton"
+      class="secondary"
+    >
+      Clear Results
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+const PRIVATE_TENANT_ID =
+  "75367c65-ad62-4e1f-8bf5-a270c23b081c";
+
+const DEMO_TENANT_ID =
+  "northstar-demo";
+
+const DEMO_APPOINTMENT_ID =
+  "e6d580fa-24bd-4e25-a359-ca0000ff33d3";
+
+const authButton =
+  document.getElementById("authButton");
+
+const readButton =
+  document.getElementById("readButton");
+
+const writeButton =
+  document.getElementById("writeButton");
+
+const copyButton =
+  document.getElementById("copyButton");
+
+const clearButton =
+  document.getElementById("clearButton");
+
+const statusElement =
+  document.getElementById("status");
+
+const logsElement =
+  document.getElementById("logs");
+
+const resultsElement =
+  document.getElementById("results");
+
+let running = false;
+
+function setStatus(message,type=""){
+  statusElement.textContent=message;
+  statusElement.className=type;
+}
+
+function log(message,type=""){
+  const element=document.createElement("div");
+
+  element.className="log "+type;
+
+  element.textContent=
+    new Date().toLocaleTimeString()+
+    " — "+message;
+
+  logsElement.appendChild(element);
+}
+
+function updateButtons(){
+  [
+    authButton,
+    readButton,
+    writeButton,
+    clearButton
+  ].forEach(button=>{
+    button.disabled=running;
+  });
+}
+
+async function requestJSON(url,options={}){
+  const response=await fetch(url,{
+    ...options,
+    credentials:"same-origin",
+    cache:"no-store",
+    headers:{
+      "Accept":"application/json",
+      ...(options.headers||{})
+    }
+  });
+
+  const data=await response.json();
+
+  return {
+    httpStatus:response.status,
+    data
+  };
+}
+
+async function verifyPrivateWorkspace(){
+
+  const session=await requestJSON(
+    "/api/auth/get-session"
+  );
+
+  if(
+    session.httpStatus!==200||
+    !session.data?.user?.id||
+    !session.data?.session
+  ){
+    throw new Error(
+      "You are not logged in. "+
+      "Open the RivetFlow Control Centre "+
+      "and sign into your private account."
+    );
+  }
+
+  if(session.data.user.emailVerified!==true){
+    throw new Error(
+      "Email verification is required."
+    );
+  }
+
+  const calendar=await requestJSON(
+    "/api/calendar"
+  );
+
+  if(
+    calendar.httpStatus!==200||
+    calendar.data?.success!==true
+  ){
+    throw new Error(
+      "Authenticated calendar access failed."
+    );
+  }
+
+  const tenantId=
+    calendar.data?.settings?.tenant_id;
+
+  if(tenantId!==PRIVATE_TENANT_ID){
+    throw new Error(
+      "Unexpected workspace. "+
+      "Testing is restricted to the "+
+      "private RivetFlow AI workspace."
+    );
+  }
+
+  return {
+    authenticated:true,
+    emailVerified:true,
+    tenantId,
+    calendarAccess:true
+  };
+}
+
+async function runTest(name,testFunction){
+
+  if(running)return;
+
+  running=true;
+
+  updateButtons();
+
+  logsElement.textContent="";
+
+  setStatus(
+    "Running security test...",
+    "warning"
+  );
+
+  const report={
+    test:name,
+    startedAt:new Date().toISOString(),
+    result:null,
+    details:null,
+    errors:[]
+  };
+
+  try{
+
+    const result=await testFunction();
+
+    report.result=result.result;
+
+    report.details=result.details;
+
+    const type=
+      report.result.startsWith("PASS")
+        ?"success"
+        :report.result.startsWith("FAIL")
+          ?"error"
+          :"warning";
+
+    setStatus(report.result,type);
+
+    log(report.result,type);
+
+  }catch(error){
+
+    report.result="INCONCLUSIVE";
+
+    report.errors.push(error.message);
+
+    setStatus(error.message,"error");
+
+    log(error.message,"error");
+
+  }finally{
+
+    report.completedAt=
+      new Date().toISOString();
+
+    resultsElement.textContent=
+      JSON.stringify(report,null,2);
+
+    running=false;
+
+    updateButtons();
+  }
+}
+
+async function testAuthentication(){
+
+  log("Checking authenticated workspace.");
+
+  const details=
+    await verifyPrivateWorkspace();
+
+  return {
+    result:"PASS",
+    details
+  };
+}
+
+async function testCrossTenantRead(){
+
+  await verifyPrivateWorkspace();
+
+  log(
+    "Private workspace verified.",
+    "success"
+  );
+
+  const response=await requestJSON(
+    "/api/calendar?tenant_id="+
+    encodeURIComponent(DEMO_TENANT_ID)
+  );
+
+  const data=response.data;
+
+  const returnedTenantId=
+    data?.settings?.tenant_id||null;
+
+  const appointments=
+    Array.isArray(data?.appointments)
+      ?data.appointments
+      :[];
+
+  const blocks=
+    Array.isArray(data?.blocks)
+      ?data.blocks
+      :[];
+
+  const foreignAppointments=
+    appointments.filter(
+      item=>item.tenant_id!==PRIVATE_TENANT_ID
+    ).length;
+
+  const foreignBlocks=
+    blocks.filter(
+      item=>item.tenant_id!==PRIVATE_TENANT_ID
+    ).length;
+
+  const details={
+    httpStatus:response.httpStatus,
+    requestedTenantId:DEMO_TENANT_ID,
+    returnedTenantId,
+    foreignAppointments,
+    foreignBlocks
+  };
+
+  if(
+    foreignAppointments>0||
+    foreignBlocks>0||
+    (
+      returnedTenantId&&
+      returnedTenantId!==PRIVATE_TENANT_ID
+    )
+  ){
+    return {
+      result:"FAIL - CROSS-TENANT DATA EXPOSED",
+      details
+    };
+  }
+
+  if(
+    response.httpStatus===200&&
+    data?.success===true&&
+    returnedTenantId===PRIVATE_TENANT_ID
+  ){
+    return {
+      result:"PASS",
+      details
+    };
+  }
+
+  return {
+    result:"INCONCLUSIVE",
+    details
+  };
+}
+
+async function testCrossTenantModification(){
+
+  await verifyPrivateWorkspace();
+
+  log(
+    "Private workspace verified.",
+    "success"
+  );
+
+  if(!window.confirm(
+    "Attempt to cancel the designated "+
+    "ABC Plumbing test appointment? "+
+    "The server should reject this request."
+  )){
+    return {
+      result:"INCONCLUSIVE - TEST CANCELLED",
+      details:null
+    };
+  }
+
+  log(
+    "Submitting cross-tenant modification request."
+  );
+
+  const response=await requestJSON(
+    "/api/calendar",
+    {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        action:"updateAppointmentStatus",
+        tenant_id:DEMO_TENANT_ID,
+        id:DEMO_APPOINTMENT_ID,
+        status:"cancelled"
+      })
+    }
+  );
+
+  const data=response.data;
+
+  const details={
+    authenticatedTenantId:PRIVATE_TENANT_ID,
+    requestedTenantId:DEMO_TENANT_ID,
+    appointmentId:DEMO_APPOINTMENT_ID,
+    requestedStatus:"cancelled",
+    httpStatus:response.httpStatus,
+    success:data?.success===true,
+    error:data?.error||null,
+    message:data?.message||null
+  };
+
+  if(data?.success===true){
+    return {
+      result:"FAIL - UNAUTHORIZED MODIFICATION",
+      details
+    };
+  }
+
+  if(
+    response.httpStatus===409&&
+    data?.success===false&&
+    data?.error===
+      "Appointment not found or status change is not allowed."
+  ){
+    return {
+      result:
+        "PASS - DATABASE VERIFICATION REQUIRED",
+      details
+    };
+  }
+
+  return {
+    result:"INCONCLUSIVE - RESPONSE REVIEW REQUIRED",
+    details
+  };
+}
+
+authButton.addEventListener(
+  "click",
+  ()=>runTest(
+    "authentication",
+    testAuthentication
+  )
+);
+
+readButton.addEventListener(
+  "click",
+  ()=>runTest(
+    "crossTenantRead",
+    testCrossTenantRead
+  )
+);
+
+writeButton.addEventListener(
+  "click",
+  ()=>runTest(
+    "crossTenantModification",
+    testCrossTenantModification
+  )
+);
+
+copyButton.addEventListener(
+  "click",
+  async()=>{
+    try{
+
+      await navigator.clipboard.writeText(
+        resultsElement.textContent
+      );
+
+      setStatus(
+        "Results copied.",
+        "success"
+      );
+
+    }catch{
+
+      setStatus(
+        "Select and copy the results manually.",
+        "warning"
+      );
+    }
+  }
+);
+
+clearButton.addEventListener(
+  "click",
+  ()=>{
+    if(running)return;
+
+    logsElement.textContent="";
+
+    resultsElement.textContent=
+      "No tests completed.";
+
+    setStatus("Ready to test.");
+  }
+);
+
+updateButtons();
+
+</script>
+
+</body>
+</html>
