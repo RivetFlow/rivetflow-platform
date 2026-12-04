@@ -7,615 +7,4679 @@
 <title>RivetFlow AI | Control Centre</title>
 <style>
 :root{--bg:#0b1018;--panel:#121b27;--panel2:#182433;--line:#263548;--text:#f2f5f9;--muted:#91a0b3;--blue:#4d8dff;--green:#35c98b;--red:#ff6b6b;--orange:#ffad55}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}body.auth-checking .app,body.auth-checking .modal{visibility:hidden}
-button,input,textarea,select{font:inherit}.app{display:flex;min-height:100vh}.sidebar{width:230px;background:#0e1621;border-right:1px solid var(--line);padding:25px 16px;flex-shrink:0}.logo{font-size:21px;font-weight:800;margin-bottom:8px}.logo span{color:var(--blue)}.tagline{color:var(--muted);font-size:12px;margin-bottom:35px}.nav button{display:block;width:100%;border:0;color:var(--muted);background:transparent;text-align:left;padding:13px;border-radius:8px;margin-bottom:5px;cursor:pointer}.nav button.active,.nav button:hover{color:white;background:var(--panel2)}.main{flex:1;min-width:0;padding:28px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}.topbar-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}.logout-button{white-space:nowrap}h1{font-size:25px;margin:0 0 7px}.subtitle{color:var(--muted);font-size:13px}.status{color:var(--green);font-size:12px}.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin-bottom:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:28px;font-weight:700;margin-top:12px}.section-title{font-size:17px;margin:0 0 15px}.muted{color:var(--muted);font-size:13px;line-height:1.6}button.primary{background:var(--blue);color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}button.success-button{background:#173d32;color:#8ce2bd;border:1px solid #28654f;border-radius:8px;padding:9px 12px;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}input,textarea,select{width:100%;background:#0c1420;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:12px;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--blue)}textarea{min-height:90px;resize:vertical}select{color-scheme:dark}.field{margin-bottom:15px}label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.chat-box{height:390px;overflow-y:auto;background:#0c1420;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:13px}.message{max-width:90%;padding:12px 14px;border-radius:10px;margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}.message.user{background:#203b60;margin-left:auto}.message.ai{background:var(--panel2)}.message.error{background:#402126;border:1px solid #75404a}.chat-controls{display:flex;gap:9px}.chat-controls input{flex:1;min-width:0}.badge{display:inline-block;background:#203b60;color:#9fc2ff;padding:5px 8px;border-radius:20px;font-size:11px}.profile-status{font-size:12px;color:var(--green);margin-top:10px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;min-width:750px}th,td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted)}.lead-row{cursor:pointer}.lead-row:hover{background:var(--panel2)}.lead-row:focus{outline:2px solid var(--blue);outline-offset:-2px}.priority{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;text-transform:capitalize;background:#263548;color:#d5dfed}.priority.urgent{background:#54262c;color:#ff9696}.priority.high{background:#57391e;color:#ffc078}.priority.normal{background:#203b60;color:#9fc2ff}.priority.low{background:#263548;color:#b5c2d2}a.contact-link{color:#9fc2ff;text-decoration:underline}.empty-state{padding:18px;color:var(--muted)}.modal{position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px}.modal[hidden]{display:none}.modal-panel{width:100%;max-width:760px;max-height:90vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}.modal-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.modal-header h2{font-size:20px;margin:0}.close-button{background:var(--panel2);border:1px solid var(--line);color:white;border-radius:8px;padding:8px 12px;cursor:pointer}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.detail-item{background:#0c1420;border:1px solid var(--line);border-radius:9px;padding:13px;min-width:0}.detail-label{font-size:11px;color:var(--muted);margin-bottom:7px}.detail-value{font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5}.detail-message{margin-top:14px}.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.modal-status{margin-top:12px;color:var(--muted);font-size:13px}.followup-card,.website-card,.email-lead-card,.email-history-item{background:#0c1420;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}.followup-top,.website-card-top,.email-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.followup-name,.email-lead-name{font-weight:700;font-size:15px;margin-bottom:5px}.followup-meta,.website-meta,.email-lead-meta{font-size:12px;color:var(--muted);line-height:1.7}.followup-action{font-size:13px;line-height:1.6;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}.followup-buttons,.ai-followup-buttons,.install-actions,.website-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.followup-date{font-size:12px;color:var(--orange)}.followup-completed{color:var(--green)}.followup-section{margin-bottom:24px}.ai-followup-panel{margin-top:14px;padding:15px;background:#0c1420;border:1px solid #345071;border-radius:10px}.ai-followup-panel h3{margin:0 0 10px;font-size:15px}.ai-followup-panel p{color:var(--muted);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.ai-followup-message{background:#182433;border:1px solid #263548;border-radius:8px;padding:12px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6}.ai-followup-status,.install-status{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.5}.install-code{min-height:105px;font-family:monospace;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.install-key{font-family:monospace;font-size:12px}.connection-lock{background:#302817;border:1px solid #66502a;border-radius:10px;padding:16px;margin-top:15px}.connection-lock h3{margin:0 0 8px;color:#ffc078;font-size:15px}.connection-lock p{margin:0;color:#d2c2a8;font-size:13px;line-height:1.6}.connection-feedback{font-size:13px;line-height:1.6;margin-top:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.connection-feedback.error{color:#ff9696}.connection-feedback.success{color:#8ce2bd}.connection-empty{padding:16px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:13px;line-height:1.6}.connection-form{display:flex;gap:10px;align-items:flex-end}.connection-form .field{flex:1;min-width:0;margin:0}.installation-note{font-size:12px;color:var(--orange);line-height:1.6;margin-top:10px}.connection-badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;background:#263548;color:#d5dfed}.connection-badge.verified{background:#173d32;color:#8ce2bd}.connection-badge.pending{background:#3b301c;color:#ffc078}.connection-badge.failed{background:#54262c;color:#ff9696}.dns-panel{background:#182433;border:1px solid #345071;border-radius:10px;padding:16px;margin-top:14px}.dns-panel h3{font-size:15px;margin:0 0 8px}.dns-value{font-family:monospace;font-size:12px;overflow-wrap:anywhere;background:#0c1420;border:1px solid var(--line);padding:11px;border-radius:7px;margin:7px 0 12px;user-select:text}.dns-instructions{font-size:13px;color:var(--muted);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.email-workspace{margin-top:18px;padding:16px;background:#0c1420;border:1px solid #345071;border-radius:10px}.email-workspace h3{margin:0 0 8px;font-size:16px}.email-history-item{margin:10px 0}.email-history-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.email-history-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;margin-top:10px;color:#d5dfed}.email-status{font-size:12px;line-height:1.6;color:var(--muted);margin-top:10px}.email-status.error{color:#ff9696}.email-status.success{color:#8ce2bd}.email-actions{display:flex;gap:8px;flex-wrap:wrap}.email-settings-status{font-size:13px;line-height:1.6;margin-top:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.email-settings-status.error{color:#ff9696}.email-settings-status.success{color:#8ce2bd}.email-dns-record{background:#0c1420;border:1px solid var(--line);border-radius:9px;padding:13px;margin-top:12px}.email-dns-record-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}.email-dns-record strong{font-size:13px}.email-dns-record p{font-size:12px;color:var(--muted);margin:6px 0}.email-dns-record code{display:block;font-family:monospace;font-size:12px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;background:#182433;padding:10px;border-radius:7px;margin-top:6px}.email-settings-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.inbox-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0}.inbox-toolbar select{max-width:210px}.inbox-message{background:#0c1420;border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}.inbox-message.unread{border-left:3px solid var(--blue)}.inbox-message-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.inbox-subject{font-size:15px;font-weight:700;overflow-wrap:anywhere}.inbox-meta{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px;overflow-wrap:anywhere}.inbox-body{font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border-radius:8px;padding:12px;margin-top:12px;max-height:350px;overflow:auto}.inbox-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.inbox-link{margin-top:15px}.inbox-status{font-size:12px;line-height:1.6;color:var(--muted);margin-top:10px}.inbox-status.error{color:#ff9696}.inbox-status.success{color:#8ce2bd}.inbox-message .badge{text-transform:capitalize}.inbox-count{font-size:13px;color:var(--muted);margin-top:8px}
-@media(max-width:700px){.app{display:block}.sidebar{width:100%;padding:15px;border-right:0;border-bottom:1px solid var(--line)}.tagline{margin-bottom:12px}.nav{display:flex;overflow-x:auto;gap:5px}.nav button{width:auto;white-space:nowrap;margin:0}.main{padding:18px}.topbar{align-items:flex-start}.topbar-actions{flex-direction:column;align-items:flex-end;gap:8px}.chat-box{height:350px}.detail-grid{grid-template-columns:1fr}.modal-panel{padding:16px}.connection-form{display:block}.connection-form .field{margin-bottom:10px}.inbox-toolbar select{max-width:none;flex:1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+body.auth-checking .app,body.auth-checking .modal{visibility:hidden}
+button,input,textarea,select{font:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;background:#0e1621;border-right:1px solid var(--line);padding:25px 16px;flex-shrink:0}
+.logo{font-size:21px;font-weight:800;margin-bottom:8px}
+.logo span{color:var(--blue)}
+.tagline{color:var(--muted);font-size:12px;margin-bottom:35px}
+.nav button{display:block;width:100%;border:0;color:var(--muted);background:transparent;text-align:left;padding:13px;border-radius:8px;margin-bottom:5px;cursor:pointer}
+.nav button.active,.nav button:hover{color:white;background:var(--panel2)}
+.main{flex:1;min-width:0;padding:28px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.topbar-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.logout-button{white-space:nowrap}
+h1{font-size:25px;margin:0 0 7px}
+.subtitle{color:var(--muted);font-size:13px}
+.status{color:var(--green);font-size:12px}
+.page{display:none}
+.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.metric-label{color:var(--muted);font-size:13px}
+.metric{font-size:28px;font-weight:700;margin-top:12px}
+.section-title{font-size:17px;margin:0 0 15px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+button.primary{background:var(--blue);color:white;border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+button.success-button{background:#173d32;color:#8ce2bd;border:1px solid #28654f;border-radius:8px;padding:9px 12px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,textarea,select{width:100%;background:#0c1420;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+textarea{min-height:90px;resize:vertical}
+select{color-scheme:dark}
+.field{margin-bottom:15px}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.chat-box{height:390px;overflow-y:auto;background:#0c1420;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:13px}
+.message{max-width:90%;padding:12px 14px;border-radius:10px;margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
+.message.user{background:#203b60;margin-left:auto}
+.message.ai{background:var(--panel2)}
+.message.error{background:#402126;border:1px solid #75404a}
+.chat-controls{display:flex;gap:9px}
+.chat-controls input{flex:1;min-width:0}
+.badge{display:inline-block;background:#203b60;color:#9fc2ff;padding:5px 8px;border-radius:20px;font-size:11px}
+.profile-status{font-size:12px;color:var(--green);margin-top:10px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;min-width:750px}
+th,td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted)}
+.lead-row{cursor:pointer}
+.lead-row:hover{background:var(--panel2)}
+.lead-row:focus{outline:2px solid var(--blue);outline-offset:-2px}
+.priority{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;text-transform:capitalize;background:#263548;color:#d5dfed}
+.priority.urgent{background:#54262c;color:#ff9696}
+.priority.high{background:#57391e;color:#ffc078}
+.priority.normal{background:#203b60;color:#9fc2ff}
+.priority.low{background:#263548;color:#b5c2d2}
+a.contact-link{color:#9fc2ff;text-decoration:underline}
+.empty-state{padding:18px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal[hidden]{display:none}
+.modal-panel{width:100%;max-width:760px;max-height:90vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.modal-header h2{font-size:20px;margin:0}
+.close-button{background:var(--panel2);border:1px solid var(--line);color:white;border-radius:8px;padding:8px 12px;cursor:pointer}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.detail-item{background:#0c1420;border:1px solid var(--line);border-radius:9px;padding:13px;min-width:0}
+.detail-label{font-size:11px;color:var(--muted);margin-bottom:7px}
+.detail-value{font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5}
+.detail-message{margin-top:14px}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.modal-status{margin-top:12px;color:var(--muted);font-size:13px}
+.followup-card,.website-card,.email-lead-card,.email-history-item{background:#0c1420;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.followup-top,.website-card-top,.email-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.followup-name,.email-lead-name{font-weight:700;font-size:15px;margin-bottom:5px}
+.followup-meta,.website-meta,.email-lead-meta{font-size:12px;color:var(--muted);line-height:1.7}
+.followup-action{font-size:13px;line-height:1.6;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.followup-buttons,.ai-followup-buttons,.install-actions,.website-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.followup-date{font-size:12px;color:var(--orange)}
+.followup-completed{color:var(--green)}
+.followup-section{margin-bottom:24px}
+.ai-followup-panel{margin-top:14px;padding:15px;background:#0c1420;border:1px solid #345071;border-radius:10px}
+.ai-followup-panel h3{margin:0 0 10px;font-size:15px}
+.ai-followup-panel p{color:var(--muted);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-followup-message{background:#182433;border:1px solid #263548;border-radius:8px;padding:12px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6}
+.ai-followup-status,.install-status{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.5}
+.install-code{min-height:105px;font-family:monospace;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.install-key{font-family:monospace;font-size:12px}
+.connection-lock{background:#302817;border:1px solid #66502a;border-radius:10px;padding:16px;margin-top:15px}
+.connection-lock h3{margin:0 0 8px;color:#ffc078;font-size:15px}
+.connection-lock p{margin:0;color:#d2c2a8;font-size:13px;line-height:1.6}
+.connection-feedback{font-size:13px;line-height:1.6;margin-top:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.connection-feedback.error{color:#ff9696}
+.connection-feedback.success{color:#8ce2bd}
+.connection-empty{padding:16px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:13px;line-height:1.6}
+.connection-form{display:flex;gap:10px;align-items:flex-end}
+.connection-form .field{flex:1;min-width:0;margin:0}
+.installation-note{font-size:12px;color:var(--orange);line-height:1.6;margin-top:10px}
+.connection-badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;background:#263548;color:#d5dfed}
+.connection-badge.verified{background:#173d32;color:#8ce2bd}
+.connection-badge.pending{background:#3b301c;color:#ffc078}
+.connection-badge.failed{background:#54262c;color:#ff9696}
+.dns-panel{background:#182433;border:1px solid #345071;border-radius:10px;padding:16px;margin-top:14px}
+.dns-panel h3{font-size:15px;margin:0 0 8px}
+.dns-value{font-family:monospace;font-size:12px;overflow-wrap:anywhere;background:#0c1420;border:1px solid var(--line);padding:11px;border-radius:7px;margin:7px 0 12px;user-select:text}
+.dns-instructions{font-size:13px;color:var(--muted);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.email-workspace{margin-top:18px;padding:16px;background:#0c1420;border:1px solid #345071;border-radius:10px}
+.email-workspace h3{margin:0 0 8px;font-size:16px}
+.email-history-item{margin:10px 0}
+.email-history-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.email-history-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;margin-top:10px;color:#d5dfed}
+.email-status{font-size:12px;line-height:1.6;color:var(--muted);margin-top:10px}
+.email-status.error{color:#ff9696}
+.email-status.success{color:#8ce2bd}
+.email-actions{display:flex;gap:8px;flex-wrap:wrap}
+.email-settings-status{font-size:13px;line-height:1.6;margin-top:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.email-settings-status.error{color:#ff9696}
+.email-settings-status.success{color:#8ce2bd}
+.email-dns-record{background:#0c1420;border:1px solid var(--line);border-radius:9px;padding:13px;margin-top:12px}
+.email-dns-record-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.email-dns-record strong{font-size:13px}
+.email-dns-record p{font-size:12px;color:var(--muted);margin:6px 0}
+.email-dns-record code{display:block;font-family:monospace;font-size:12px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;background:#182433;padding:10px;border-radius:7px;margin-top:6px}
+.email-settings-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.inbox-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0}
+.inbox-toolbar select{max-width:210px}
+.inbox-message{background:#0c1420;border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.inbox-message.unread{border-left:3px solid var(--blue)}
+.inbox-message-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.inbox-subject{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.inbox-meta{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px;overflow-wrap:anywhere}
+.inbox-body{font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border-radius:8px;padding:12px;margin-top:12px;max-height:350px;overflow:auto}
+.inbox-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.inbox-link{margin-top:15px}
+.inbox-status{font-size:12px;line-height:1.6;color:var(--muted);margin-top:10px}
+.inbox-status.error{color:#ff9696}
+.inbox-status.success{color:#8ce2bd}
+.inbox-message .badge{text-transform:capitalize}
+.inbox-count{font-size:13px;color:var(--muted);margin-top:8px}
+
+@media(max-width:700px){
+.app{display:block}
+.sidebar{width:100%;padding:15px;border-right:0;border-bottom:1px solid var(--line)}
+.tagline{margin-bottom:12px}
+.nav{display:flex;overflow-x:auto;gap:5px}
+.nav button{width:auto;white-space:nowrap;margin:0}
+.main{padding:18px}
+.topbar{align-items:flex-start}
+.topbar-actions{flex-direction:column;align-items:flex-end;gap:8px}
+.chat-box{height:350px}
+.detail-grid{grid-template-columns:1fr}
+.modal-panel{padding:16px}
+.connection-form{display:block}
+.connection-form .field{margin-bottom:10px}
+.inbox-toolbar select{max-width:none;flex:1}
+}
 </style>
 </head>
+
 <body class="auth-checking">
+
 <div class="app">
-<aside class="sidebar"><div class="logo">RivetFlow <span>AI</span></div><div class="tagline">Business Control Centre</div>
+
+<aside class="sidebar">
+
+<div class="logo">RivetFlow <span>AI</span></div>
+<div class="tagline">Business Control Centre</div>
+
 <nav class="nav">
-<button class="active" data-page="overview">Overview</button><button data-page="profile">Business Profile</button><button data-page="leads">Leads</button><button data-page="followups">Follow-Up Centre</button><button data-page="website">Website AI</button><button data-page="phone">Phone AI</button><button data-page="settings">Settings</button>
-</nav></aside>
+<button class="active" data-page="overview">Overview</button>
+<button data-page="profile">Business Profile</button>
+<button data-page="leads">Leads</button>
+<button data-page="followups">Follow-Up Centre</button>
+<button data-page="website">Website AI</button>
+<button data-page="phone">Phone AI</button>
+<button data-page="settings">Settings</button>
+</nav>
+
+</aside>
+
 <main class="main">
-<header class="topbar"><div><h1 id="pageTitle">Overview</h1><div class="subtitle" id="workspaceSubtitle">Verifying your account...</div></div><div class="topbar-actions"><div class="status">● System online</div><button class="secondary logout-button" id="logoutButton" type="button" onclick="logout()">Log Out</button></div></header>
+
+<header class="topbar">
+<div>
+<h1 id="pageTitle">Overview</h1>
+<div class="subtitle" id="workspaceSubtitle">Verifying your account...</div>
+</div>
+
+<div class="topbar-actions">
+<div class="status">● System online</div>
+<button class="secondary logout-button" id="logoutButton" type="button" onclick="logout()">Log Out</button>
+</div>
+</header>
+
+<!-- OVERVIEW -->
+
 <section class="page active" id="overview">
-<div class="grid"><div class="card"><div class="metric-label">Total leads</div><div class="metric" id="leadCount">0</div></div><div class="card"><div class="metric-label">Urgent leads</div><div class="metric" id="urgentCount">0</div></div><div class="card"><div class="metric-label">High priority</div><div class="metric" id="highCount">0</div></div><div class="card"><div class="metric-label">Needs follow-up</div><div class="metric" id="followUpCount">0</div></div></div>
-<div class="card"><h2 class="section-title">Welcome to RivetFlow AI</h2><p class="muted">Your business automation control centre. Manage incoming leads, configure your business AI, test your website assistant and explore your AI receptionist.</p><button class="primary" onclick="showPage('profile')">Configure Business Profile</button> <button class="secondary" onclick="showPage('followups')">Open Follow-Up Centre</button></div>
-<div class="card"><h2 class="section-title">Recent activity</h2><p class="muted" id="activity">Dashboard loaded. Ready for testing.</p></div></section>
 
-<section class="page" id="profile">
-<div class="card"><h2 class="section-title">Business Profile Manager</h2><p class="muted">Your business profile is saved in the RivetFlow cloud database.</p>
-<div class="field"><label for="businessName">Business name</label><input id="businessName" placeholder="Enter your business name"></div><div class="field"><label for="industry">Industry</label><select id="industry"><option>Roofing and construction</option><option>Home renovations</option><option>Plumbing</option><option>Electrical</option><option>HVAC and heating</option><option>Real estate</option><option>Healthcare and clinics</option><option>Automotive</option><option>Professional services</option><option>Hospitality</option><option>Retail and ecommerce</option><option>Other</option></select></div>
-<div class="field"><label for="description">Business description</label><textarea id="description"></textarea></div><div class="field"><label for="services">Services offered (one per line)</label><textarea id="services"></textarea></div><div class="field"><label for="serviceArea">Service area</label><input id="serviceArea"></div><div class="field"><label for="tone">AI communication style</label><select id="tone"><option>Friendly and professional</option><option>Professional and formal</option><option>Warm and conversational</option><option>Concise and direct</option></select></div><div class="field"><label for="goals">Business goals</label><textarea id="goals"></textarea></div><div class="field"><label for="policies">Business policies (one per line)</label><textarea id="policies"></textarea></div><button class="primary" id="saveProfileButton" onclick="saveBusinessProfile()">Save Business Profile</button> <button class="secondary" onclick="restoreDefaultProfile()">Reset Form</button><div class="profile-status" id="profileStatus">Loading saved business profile...</div></div>
+<div class="grid">
+<div class="card">
+<div class="metric-label">Total leads</div>
+<div class="metric" id="leadCount">0</div>
+</div>
 
-<div class="card" id="businessEmailSetup">
-<h2 class="section-title">Business Email Setup</h2>
-<p class="muted">Connect your own business email domain so customer follow-ups can come from your business instead of a generic RivetFlow address.</p>
-<p class="muted">This is separate from Website AI verification. These DNS records authorize Resend to send email for your business domain; they do not verify ownership of your website for chatbot installation.</p>
-<div class="field"><label for="businessSenderEmail">Business sending email address</label><input id="businessSenderEmail" type="email" placeholder="you@yourbusiness.com" autocomplete="email"></div>
-<div class="field"><label for="businessSenderName">Sender name customers will see</label><input id="businessSenderName" maxlength="120" placeholder="Your Business Name"></div>
-<div class="email-settings-actions"><button class="primary" id="configureEmailDomainButton" onclick="configureBusinessEmail()">Register / Update Sending Domain</button><button class="secondary" id="refreshEmailStatusButton" onclick="refreshBusinessEmailStatus()">Refresh Status</button><button class="secondary" id="verifyEmailDomainButton" onclick="verifyBusinessEmailDomain()">Request Verification</button></div>
-<div id="businessEmailStatus" class="email-settings-status">Loading business email settings...</div>
-<div id="businessEmailDnsRecords" hidden>
-<div class="dns-panel"><h3>DNS Records Required by Resend</h3><p class="muted">Open your domain provider's DNS settings and add each record below exactly as shown. DNS changes can take time to propagate.</p><div id="businessEmailDnsList"></div></div>
+<div class="card">
+<div class="metric-label">Urgent leads</div>
+<div class="metric" id="urgentCount">0</div>
 </div>
-<p class="muted" style="margin-top:14px">Email sending will only be enabled after Resend confirms that your sending domain is verified. Actual sending also requires an active paid RivetFlow subscription.</p>
+
+<div class="card">
+<div class="metric-label">High priority</div>
+<div class="metric" id="highCount">0</div>
 </div>
+
+<div class="card">
+<div class="metric-label">Needs follow-up</div>
+<div class="metric" id="followUpCount">0</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="section-title">Welcome to RivetFlow AI</h2>
+<p class="muted">Your business automation control centre. Manage incoming leads, configure your business AI, test your website assistant and explore your AI receptionist.</p>
+<button class="primary" onclick="showPage('profile')">Configure Business Profile</button>
+<button class="secondary" onclick="showPage('followups')">Open Follow-Up Centre</button>
+</div>
+
+<div class="card">
+<h2 class="section-title">Recent activity</h2>
+<p class="muted" id="activity">Dashboard loaded. Ready for testing.</p>
+</div>
+
 </section>
 
+<!-- BUSINESS PROFILE -->
+
+<section class="page" id="profile">
+
+<div class="card">
+
+<h2 class="section-title">Business Profile Manager</h2>
+<p class="muted">Your business profile is saved in the RivetFlow cloud database.</p>
+
+<div class="field">
+<label for="businessName">Business name</label>
+<input id="businessName" placeholder="Enter your business name">
+</div>
+
+<div class="field">
+<label for="industry">Industry</label>
+<select id="industry">
+<option>Roofing and construction</option>
+<option>Home renovations</option>
+<option>Plumbing</option>
+<option>Electrical</option>
+<option>HVAC and heating</option>
+<option>Real estate</option>
+<option>Healthcare and clinics</option>
+<option>Automotive</option>
+<option>Professional services</option>
+<option>Hospitality</option>
+<option>Retail and ecommerce</option>
+<option>Other</option>
+</select>
+</div>
+
+<div class="field">
+<label for="description">Business description</label>
+<textarea id="description"></textarea>
+</div>
+
+<div class="field">
+<label for="services">Services offered (one per line)</label>
+<textarea id="services"></textarea>
+</div>
+
+<div class="field">
+<label for="serviceArea">Service area</label>
+<input id="serviceArea">
+</div>
+
+<div class="field">
+<label for="tone">AI communication style</label>
+<select id="tone">
+<option>Friendly and professional</option>
+<option>Professional and formal</option>
+<option>Warm and conversational</option>
+<option>Concise and direct</option>
+</select>
+</div>
+
+<div class="field">
+<label for="goals">Business goals</label>
+<textarea id="goals"></textarea>
+</div>
+
+<div class="field">
+<label for="policies">Business policies (one per line)</label>
+<textarea id="policies"></textarea>
+</div>
+
+<button class="primary" id="saveProfileButton" onclick="saveBusinessProfile()">Save Business Profile</button>
+<button class="secondary" onclick="restoreDefaultProfile()">Reset Form</button>
+
+<div class="profile-status" id="profileStatus">Loading saved business profile...</div>
+
+</div>
+
+<div class="card" id="businessEmailSetup">
+
+<h2 class="section-title">Business Email Setup</h2>
+
+<p class="muted">Connect your own business email domain so customer follow-ups can come from your business instead of a generic RivetFlow address.</p>
+
+<p class="muted">This is separate from Website AI verification. These DNS records authorize Resend to send email for your business domain; they do not verify ownership of your website for chatbot installation.</p>
+
+<div class="field">
+<label for="businessSenderEmail">Business sending email address</label>
+<input id="businessSenderEmail" type="email" placeholder="you@yourbusiness.com" autocomplete="email">
+</div>
+
+<div class="field">
+<label for="businessSenderName">Sender name customers will see</label>
+<input id="businessSenderName" maxlength="120" placeholder="Your Business Name">
+</div>
+
+<div class="email-settings-actions">
+<button class="primary" id="configureEmailDomainButton" onclick="configureBusinessEmail()">Register / Update Sending Domain</button>
+<button class="secondary" id="refreshEmailStatusButton" onclick="refreshBusinessEmailStatus()">Refresh Status</button>
+<button class="secondary" id="verifyEmailDomainButton" onclick="verifyBusinessEmailDomain()">Request Verification</button>
+</div>
+
+<div id="businessEmailStatus" class="email-settings-status">Loading business email settings...</div>
+
+<div id="businessEmailDnsRecords" hidden>
+
+<div class="dns-panel">
+<h3>DNS Records Required by Resend</h3>
+<p class="muted">Open your domain provider's DNS settings and add each record below exactly as shown. DNS changes can take time to propagate.</p>
+<div id="businessEmailDnsList"></div>
+</div>
+
+</div>
+
+<p class="muted" style="margin-top:14px">Email sending will only be enabled after Resend confirms that your sending domain is verified. Actual sending also requires an active paid RivetFlow subscription.</p>
+
+</div>
+
+</section>
+
+<!-- LEADS -->
+
 <section class="page" id="leads">
-<div class="card"><h2 class="section-title">Lead Management</h2><p class="muted">View, add and manage customer enquiries for this business workspace.</p><div class="grid"><div class="field"><label for="leadName">Customer name</label><input id="leadName"></div><div class="field"><label for="leadEmail">Email</label><input id="leadEmail" type="email"></div><div class="field"><label for="leadPhone">Phone</label><input id="leadPhone"></div><div class="field"><label for="leadService">Service</label><input id="leadService"></div></div><div class="field"><label for="leadMessage">Customer message</label><textarea id="leadMessage"></textarea></div><button class="primary" id="addLeadButton" onclick="addLead()">Add Lead</button><p class="muted" id="leadStatus"></p></div>
-<div class="card"><h2 class="section-title">Customer Leads</h2><p class="muted">Select any lead to view its AI analysis, contact details and follow-up recommendations.</p><div class="table-wrap"><table><thead><tr><th>Name</th><th>Service</th><th>Priority</th><th>Category</th><th>Status</th></tr></thead><tbody id="leadsTable"><tr><td colspan="5" class="muted">Loading leads...</td></tr></tbody></table></div></div></section>
+
+<div class="card">
+
+<h2 class="section-title">Lead Management</h2>
+<p class="muted">View, add and manage customer enquiries for this business workspace.</p>
+
+<div class="grid">
+
+<div class="field">
+<label for="leadName">Customer name</label>
+<input id="leadName">
+</div>
+
+<div class="field">
+<label for="leadEmail">Email</label>
+<input id="leadEmail" type="email">
+</div>
+
+<div class="field">
+<label for="leadPhone">Phone</label>
+<input id="leadPhone">
+</div>
+
+<div class="field">
+<label for="leadService">Service</label>
+<input id="leadService">
+</div>
+
+</div>
+
+<div class="field">
+<label for="leadMessage">Customer message</label>
+<textarea id="leadMessage"></textarea>
+</div>
+
+<button class="primary" id="addLeadButton" onclick="addLead()">Add Lead</button>
+<p class="muted" id="leadStatus"></p>
+
+</div>
+
+<div class="card">
+
+<h2 class="section-title">Customer Leads</h2>
+<p class="muted">Select any lead to view its AI analysis, contact details and follow-up recommendations.</p>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Service</th>
+<th>Priority</th>
+<th>Category</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="leadsTable">
+<tr>
+<td colspan="5" class="muted">Loading leads...</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- FOLLOW-UP CENTRE -->
 
 <section class="page" id="followups">
-<div class="grid"><div class="card"><div class="metric-label">Due today</div><div class="metric" id="dueTodayCount">0</div></div><div class="card"><div class="metric-label">Overdue</div><div class="metric" id="overdueCount">0</div></div><div class="card"><div class="metric-label">Upcoming</div><div class="metric" id="upcomingCount">0</div></div><div class="card"><div class="metric-label">Completed</div><div class="metric" id="completedCount">0</div></div></div>
-<div class="card"><h2 class="section-title">Follow-Up Centre</h2><p class="muted">Your follow-up tasks are organized automatically using each lead's follow-up date. Review customer enquiries, manage follow-up dates and open the email workspace to prepare customer follow-ups.</p><p class="muted" id="followupStatus">Loading follow-up tasks...</p></div>
+
+<div class="grid">
+
+<div class="card">
+<div class="metric-label">Due today</div>
+<div class="metric" id="dueTodayCount">0</div>
+</div>
+
+<div class="card">
+<div class="metric-label">Overdue</div>
+<div class="metric" id="overdueCount">0</div>
+</div>
+
+<div class="card">
+<div class="metric-label">Upcoming</div>
+<div class="metric" id="upcomingCount">0</div>
+</div>
+
+<div class="card">
+<div class="metric-label">Completed</div>
+<div class="metric" id="completedCount">0</div>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2 class="section-title">Follow-Up Centre</h2>
+<p class="muted">Your follow-up tasks are organized automatically using each lead's follow-up date. Review customer enquiries, manage follow-up dates and open the email workspace to prepare customer follow-ups.</p>
+<p class="muted" id="followupStatus">Loading follow-up tasks...</p>
+
+</div>
 
 <div class="card" id="unifiedInbox">
+
 <h2 class="section-title">Unified Inbox</h2>
+
 <p class="muted">View incoming customer emails, connect conversations to your CRM leads and manage customer replies from your private business workspace.</p>
+
 <div class="inbox-toolbar">
+
 <select id="inboxFilter" aria-label="Filter inbox messages" onchange="changeInboxFilter()">
 <option value="all">All messages</option>
 <option value="unread">Unread</option>
 <option value="read">Read</option>
 <option value="archived">Archived</option>
 </select>
+
 <button class="primary" id="refreshInboxButton" onclick="loadInbox()">Refresh Inbox</button>
+
 </div>
+
 <div id="inboxCount" class="inbox-count"></div>
 <div id="inboxStatus" class="inbox-status" aria-live="polite">Open Follow-Up Centre to load your inbox.</div>
 <div id="inboxMessages"></div>
+
 </div>
 
-<div class="card followup-section"><h2 class="section-title">Overdue</h2><div id="overdueList"></div></div><div class="card followup-section"><h2 class="section-title">Due Today</h2><div id="dueTodayList"></div></div><div class="card followup-section"><h2 class="section-title">Upcoming</h2><div id="upcomingList"></div></div><div class="card followup-section"><h2 class="section-title">Completed</h2><div id="completedList"></div></div>
-<div class="card"><h2 class="section-title">AI Email Follow-Up</h2><p class="muted">Choose a lead to open its Email Workspace. Generate a personalized AI email, edit it, save it as a draft and review it before sending. AI email generation and sending require an active paid subscription. Drafting, editing and saving drafts remain available without an active subscription.</p><p class="muted" id="emailCentreStatus">Loading leads with email addresses...</p><div id="emailLeadList"><div class="connection-empty">Loading email-ready leads...</div></div></div>
+<div class="card followup-section">
+<h2 class="section-title">Overdue</h2>
+<div id="overdueList"></div>
+</div>
+
+<div class="card followup-section">
+<h2 class="section-title">Due Today</h2>
+<div id="dueTodayList"></div>
+</div>
+
+<div class="card followup-section">
+<h2 class="section-title">Upcoming</h2>
+<div id="upcomingList"></div>
+</div>
+
+<div class="card followup-section">
+<h2 class="section-title">Completed</h2>
+<div id="completedList"></div>
+</div>
+
+<div class="card">
+
+<h2 class="section-title">AI Email Follow-Up</h2>
+
+<p class="muted">Choose a lead to open its Email Workspace. Generate a personalized AI email, edit it, save it as a draft and review it before sending. AI email generation and sending require an active paid subscription. Drafting, editing and saving drafts remain available without an active subscription.</p>
+
+<p class="muted" id="emailCentreStatus">Loading leads with email addresses...</p>
+
+<div id="emailLeadList">
+<div class="connection-empty">Loading email-ready leads...</div>
+</div>
+
+</div>
+
 </section>
+
+<!-- WEBSITE AI -->
 
 <section class="page" id="website">
-<div class="card"><div class="connection-header"><h2 class="section-title">Website Connection Centre</h2><button class="secondary" id="refreshWebsitesButton" onclick="loadWebsiteConnections()">Refresh Connections</button></div><p class="muted">Connect your business website. RivetFlow checks ownership through a DNS verification record.</p><div id="websiteSubscriptionLock" class="connection-lock" hidden><h3>Website connections are locked</h3><p>An active paid RivetFlow package is required before you can add, manage or verify websites.</p></div><div id="websiteConnectionContent"><div class="connection-form"><div class="field"><label for="websiteUrlInput">Your business website address</label><input id="websiteUrlInput" type="url" placeholder="https://www.yourbusiness.com"></div><button class="primary" id="addWebsiteButton" onclick="addWebsiteConnection()">Connect Website</button></div></div><p id="websiteConnectionStatus" class="connection-feedback">Checking website connection access...</p><h3 class="section-title">Connected Websites</h3><div id="websiteConnectionsList"><div class="connection-empty">Your website connections will appear here.</div></div><div id="websiteVerificationDetails" class="dns-panel" hidden><h3>DNS Ownership Verification</h3><p class="muted">Add this TXT record in your domain provider's DNS settings.</p><label>Record type</label><div class="dns-value" id="dnsRecordType">TXT</div><label>Host / Name</label><div class="dns-value" id="dnsRecordHost"></div><button class="secondary" onclick="copyDnsField('dnsRecordHost')">Copy Host</button><label>TXT value</label><div class="dns-value" id="dnsRecordValue"></div><button class="secondary" onclick="copyDnsField('dnsRecordValue')">Copy TXT Value</button><label>Expiry</label><div class="dns-value" id="dnsRecordExpiry"></div><div class="dns-instructions" id="dnsInstructions"></div></div><p class="installation-note">DNS verification confirms domain ownership. It does not confirm chatbot installation.</p></div>
-<div class="card"><h2 class="section-title">Website Chatbot Installation</h2><p class="muted">Copy the unique code below and add it to your business website.</p><div class="field"><label for="widgetPublicKey">Your business public key</label><input id="widgetPublicKey" class="install-key" readonly><button class="secondary" onclick="copyWidgetPublicKey()">Copy Public Key</button></div><div class="field"><label for="widgetInstallCode">Website installation code</label><textarea id="widgetInstallCode" class="install-code" readonly></textarea><button class="primary" onclick="copyWidgetInstallCode()">Copy Installation Code</button></div><p class="install-status" id="widgetInstallStatus">Loading installation details...</p></div>
-<div class="card"><h2 class="section-title">Website AI Assistant</h2><p class="muted">Test how your business AI responds to customer questions.</p><div class="chat-box" id="chatBox"></div><div class="chat-controls"><input id="chatInput" placeholder="Type a customer question..." autocomplete="off"><button class="primary" id="sendButton" onclick="sendChat()">Send</button></div><p class="muted" id="chatMemoryStatus">Conversation memory is initializing...</p><button class="secondary" onclick="resetChat()">Start new conversation</button></div>
-</section>
-<section class="page" id="phone"><div class="card"><h2 class="section-title">Phone AI Receptionist</h2><p class="muted">Live phone integration is not connected yet.</p><span class="badge">SIMULATION</span><p class="muted">Your AI receptionist will eventually answer calls and capture enquiries.</p><button class="primary" onclick="runPhoneDemo()">Test Phone AI</button><p id="phoneResult" class="muted"></p></div></section>
-<section class="page" id="settings"><div class="card"><h2 class="section-title">Workspace Settings</h2><div class="field"><label>Workspace</label><input id="settingsBusiness" readonly></div><div class="field"><label>Connection</label><input value="Connected to your private workspace" readonly></div><div class="field"><label>Database</label><input value="Cloudflare D1" readonly></div><div class="field"><label>AI Model</label><input value="@cf/zai-org/glm-4.7-flash" readonly></div></div></section>
-</main></div>
 
-<div class="modal" id="leadModal" hidden><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
-<div class="modal-header"><h2 id="leadModalTitle">Lead intelligence</h2><button class="close-button" onclick="closeLeadDetails()">Close</button></div>
+<div class="card">
+
+<div class="connection-header">
+
+<h2 class="section-title">Website Connection Centre</h2>
+
+<button class="secondary" id="refreshWebsitesButton" onclick="loadWebsiteConnections()">Refresh Connections</button>
+
+</div>
+
+<p class="muted">Connect your business website. RivetFlow checks ownership through a DNS verification record.</p>
+
+<div id="websiteSubscriptionLock" class="connection-lock" hidden>
+
+<h3>Website connections are locked</h3>
+
+<p>An active paid RivetFlow package is required before you can add, manage or verify websites.</p>
+
+</div>
+
+<div id="websiteConnectionContent">
+
+<div class="connection-form">
+
+<div class="field">
+<label for="websiteUrlInput">Your business website address</label>
+<input id="websiteUrlInput" type="url" placeholder="https://www.yourbusiness.com">
+</div>
+
+<button class="primary" id="addWebsiteButton" onclick="addWebsiteConnection()">Connect Website</button>
+
+</div>
+
+</div>
+
+<p id="websiteConnectionStatus" class="connection-feedback">Checking website connection access...</p>
+
+<h3 class="section-title">Connected Websites</h3>
+
+<div id="websiteConnectionsList">
+<div class="connection-empty">Your website connections will appear here.</div>
+</div>
+
+<div id="websiteVerificationDetails" class="dns-panel" hidden>
+
+<h3>DNS Ownership Verification</h3>
+
+<p class="muted">Add this TXT record in your domain provider's DNS settings.</p>
+
+<label>Record type</label>
+<div class="dns-value" id="dnsRecordType">TXT</div>
+
+<label>Host / Name</label>
+<div class="dns-value" id="dnsRecordHost"></div>
+<button class="secondary" onclick="copyDnsField('dnsRecordHost')">Copy Host</button>
+
+<label>TXT value</label>
+<div class="dns-value" id="dnsRecordValue"></div>
+<button class="secondary" onclick="copyDnsField('dnsRecordValue')">Copy TXT Value</button>
+
+<label>Expiry</label>
+<div class="dns-value" id="dnsRecordExpiry"></div>
+
+<div class="dns-instructions" id="dnsInstructions"></div>
+
+</div>
+
+<p class="installation-note">DNS verification confirms domain ownership. It does not confirm chatbot installation.</p>
+
+</div>
+
+<div class="card">
+
+<h2 class="section-title">Website Chatbot Installation</h2>
+
+<p class="muted">Copy the unique code below and add it to your business website.</p>
+
+<div class="field">
+<label for="widgetPublicKey">Your business public key</label>
+<input id="widgetPublicKey" class="install-key" readonly>
+<button class="secondary" onclick="copyWidgetPublicKey()">Copy Public Key</button>
+</div>
+
+<div class="field">
+<label for="widgetInstallCode">Website installation code</label>
+<textarea id="widgetInstallCode" class="install-code" readonly></textarea>
+<button class="primary" onclick="copyWidgetInstallCode()">Copy Installation Code</button>
+</div>
+
+<p class="install-status" id="widgetInstallStatus">Loading installation details...</p>
+
+</div>
+
+<div class="card">
+
+<h2 class="section-title">Website AI Assistant</h2>
+
+<p class="muted">Test how your business AI responds to customer questions.</p>
+
+<div class="chat-box" id="chatBox"></div>
+
+<div class="chat-controls">
+<input id="chatInput" placeholder="Type a customer question..." autocomplete="off">
+<button class="primary" id="sendButton" onclick="sendChat()">Send</button>
+</div>
+
+<p class="muted" id="chatMemoryStatus">Conversation memory is initializing...</p>
+
+<button class="secondary" onclick="resetChat()">Start new conversation</button>
+
+</div>
+
+</section>
+
+<!-- PHONE AI -->
+
+<section class="page" id="phone">
+
+<div class="card">
+
+<h2 class="section-title">Phone AI Receptionist</h2>
+
+<p class="muted">Live phone integration is not connected yet.</p>
+
+<span class="badge">SIMULATION</span>
+
+<p class="muted">Your AI receptionist will eventually answer calls and capture enquiries.</p>
+
+<button class="primary" onclick="runPhoneDemo()">Test Phone AI</button>
+
+<p id="phoneResult" class="muted"></p>
+
+</div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section class="page" id="settings">
+
+<div class="card">
+
+<h2 class="section-title">Workspace Settings</h2>
+
+<div class="field">
+<label>Workspace</label>
+<input id="settingsBusiness" readonly>
+</div>
+
+<div class="field">
+<label>Connection</label>
+<input value="Connected to your private workspace" readonly>
+</div>
+
+<div class="field">
+<label>Database</label>
+<input value="Cloudflare D1" readonly>
+</div>
+
+<div class="field">
+<label>AI Model</label>
+<input value="@cf/zai-org/glm-4.7-flash" readonly>
+</div>
+
+</div>
+
+</section>
+
+</main>
+</div>
+
+<!-- LEAD INTELLIGENCE MODAL -->
+
+<div class="modal" id="leadModal" hidden>
+
+<div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="leadModalTitle">
+
+<div class="modal-header">
+
+<h2 id="leadModalTitle">Lead intelligence</h2>
+
+<button class="close-button" onclick="closeLeadDetails()">Close</button>
+
+</div>
+
 <div class="detail-grid">
-<div class="detail-item"><div class="detail-label">Customer name</div><div class="detail-value" id="detailName">—</div></div><div class="detail-item"><div class="detail-label">Service requested</div><div class="detail-value" id="detailService">—</div></div><div class="detail-item"><div class="detail-label">Phone number</div><div class="detail-value" id="detailPhone">—</div></div><div class="detail-item"><div class="detail-label">Email address</div><div class="detail-value" id="detailEmail">—</div></div><div class="detail-item"><div class="detail-label">Date received</div><div class="detail-value" id="detailDate">—</div></div><div class="detail-item"><div class="detail-label">Service category</div><div class="detail-value" id="detailCategory">General</div></div><div class="detail-item"><div class="detail-label">AI priority</div><div class="detail-value" id="detailPriority">Normal</div></div><div class="detail-item"><div class="detail-label">Current status</div><div class="detail-value" id="detailCurrentStatus">New</div></div></div>
-<div class="detail-item detail-message"><div class="detail-label">AI enquiry summary</div><div class="detail-value" id="detailSummary"></div></div><div class="detail-item detail-message"><div class="detail-label">Recommended next action</div><div class="detail-value" id="detailNextAction"></div></div>
-<div class="detail-item detail-message"><div class="detail-label">Customer message and service address</div><div class="detail-value" id="detailMessage"></div></div>
-<div class="detail-grid" style="margin-top:15px"><div class="field"><label for="detailStatus">Lead status</label><select id="detailStatus"><option>New</option><option>Contacted</option><option>Booked</option><option>Closed</option></select></div><div class="field"><label for="detailPrioritySelect">Lead priority</label><select id="detailPrioritySelect"><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option></select></div><div class="field"><label for="detailFollowUp">Follow-up date</label><input id="detailFollowUp" type="date"></div></div>
-<div class="detail-actions"><button class="primary" id="saveLeadStatusButton" onclick="saveLeadStatus()">Save Lead Updates</button><a class="secondary" id="callLeadButton" href="#" style="display:none;text-decoration:none">Call customer</a><a class="secondary" id="emailLeadButton" href="#" style="display:none;text-decoration:none">Email externally</a></div><p class="modal-status" id="leadDetailStatus"></p>
-<div class="email-workspace" id="emailWorkspace" hidden><h3>Email Workspace</h3><p class="muted">Prepare customer follow-up emails directly from the Follow-Up Centre. Generate an AI email, edit it, save it as a draft and review it before sending. AI generation and sending require an active paid subscription. Draft creation, editing and saving remain available without an active subscription.</p>
-<div class="field"><label for="emailRecipient">Recipient email</label><input id="emailRecipient" type="email"></div><div class="field"><label for="emailSender">Sending address</label><input id="emailSender" type="email" placeholder="Verify your business email domain first" readonly></div><div class="field"><label for="emailPurpose">Email purpose</label><input id="emailPurpose" value="Follow up on the customer's enquiry"></div><div class="field"><label for="emailSubject">Subject</label><input id="emailSubject" placeholder="Email subject"></div><div class="field"><label for="emailBody">Email message</label><textarea id="emailBody" rows="8" placeholder="Write or generate your email..."></textarea></div>
-<div class="email-actions"><button class="primary" id="generateEmailButton" onclick="generateLeadEmail()">Generate AI Email</button><button class="secondary" id="saveEmailButton" onclick="saveLeadEmailDraft()">Save Draft</button><button class="secondary" id="refreshEmailHistoryButton" onclick="loadLeadEmailHistory()">Refresh History</button></div><div id="emailEditorStatus" class="email-status"></div><h3 style="margin-top:20px">Communication History</h3><div id="emailHistory"><p class="muted">No communication history loaded.</p></div></div>
-</div></div>
+
+<div class="detail-item">
+<div class="detail-label">Customer name</div>
+<div class="detail-value" id="detailName">—</div>
+</div>
+
+<div class="detail-item">
+<div class="detail-label">Service requested</div>
+<div class="detail-value" id="detailService">—</div>
+</div>
+
+<div class="detail-item">
+<div class="detail-label">Phone number</div>
+<div class="detail-value" id="detailPhone">—</div>
+</div>
+
+<div class="detail-item">
+<div class="detail-label">Email address</div>
+<div class="detail-value" id="detailEmail">—</div>
+</div>
+
+<div class="detail-item">
+<div class="detail-label">Date received</div>
+<div class="detail-value" id="detailDate">—</div>
+</div>
+
+<div class="detail-item">
+<div class="detail-label">Service category</div>
+<div class="detail-value" id="detailCategory">General</div>
+</div>
+
+<div class="detail-item">
+<div class="detail-label">AI priority</div>
+<div class="detail-value" id="detailPriority">Normal</div>
+</div>
+
+<div class="detail-item">
+<div class="detail-label">Current status</div>
+<div class="detail-value" id="detailCurrentStatus">New</div>
+</div>
+
+</div>
+
+<div class="detail-item detail-message">
+<div class="detail-label">AI enquiry summary</div>
+<div class="detail-value" id="detailSummary"></div>
+</div>
+
+<div class="detail-item detail-message">
+<div class="detail-label">Recommended next action</div>
+<div class="detail-value" id="detailNextAction"></div>
+</div>
+
+<div class="detail-item detail-message">
+<div class="detail-label">Customer message and service address</div>
+<div class="detail-value" id="detailMessage"></div>
+</div>
+
+<div class="detail-grid" style="margin-top:15px">
+
+<div class="field">
+<label for="detailStatus">Lead status</label>
+<select id="detailStatus">
+<option>New</option>
+<option>Contacted</option>
+<option>Booked</option>
+<option>Closed</option>
+</select>
+</div>
+
+<div class="field">
+<label for="detailPrioritySelect">Lead priority</label>
+<select id="detailPrioritySelect">
+<option value="urgent">Urgent</option>
+<option value="high">High</option>
+<option value="normal">Normal</option>
+<option value="low">Low</option>
+</select>
+</div>
+
+<div class="field">
+<label for="detailFollowUp">Follow-up date</label>
+<input id="detailFollowUp" type="date">
+</div>
+
+</div>
+
+<div class="detail-actions">
+
+<button class="primary" id="saveLeadStatusButton" onclick="saveLeadStatus()">Save Lead Updates</button>
+
+<a class="secondary" id="callLeadButton" href="#" style="display:none;text-decoration:none">Call customer</a>
+
+<a class="secondary" id="emailLeadButton" href="#" style="display:none;text-decoration:none">Email externally</a>
+
+</div>
+
+<p class="modal-status" id="leadDetailStatus"></p>
+
+<div class="email-workspace" id="emailWorkspace" hidden>
+
+<h3>Email Workspace</h3>
+
+<p class="muted">Prepare customer follow-up emails directly from the Follow-Up Centre. Generate an AI email, edit it, save it as a draft and review it before sending. AI generation and sending require an active paid subscription. Draft creation, editing and saving remain available without an active subscription.</p>
+
+<div class="field">
+<label for="emailRecipient">Recipient email</label>
+<input id="emailRecipient" type="email">
+</div>
+
+<div class="field">
+<label for="emailSender">Sending address</label>
+<input id="emailSender" type="email" placeholder="Verify your business email domain first" readonly>
+</div>
+
+<div class="field">
+<label for="emailPurpose">Email purpose</label>
+<input id="emailPurpose" value="Follow up on the customer's enquiry">
+</div>
+
+<div class="field">
+<label for="emailSubject">Subject</label>
+<input id="emailSubject" placeholder="Email subject">
+</div>
+
+<div class="field">
+<label for="emailBody">Email message</label>
+<textarea id="emailBody" rows="8" placeholder="Write or generate your email..."></textarea>
+</div>
+
+<div class="email-actions">
+
+<button class="primary" id="generateEmailButton" onclick="generateLeadEmail()">Generate AI Email</button>
+
+<button class="secondary" id="saveEmailButton" onclick="saveLeadEmailDraft()">Save Draft</button>
+
+<button class="secondary" id="refreshEmailHistoryButton" onclick="loadLeadEmailHistory()">Refresh History</button>
+
+</div>
+
+<div id="emailEditorStatus" class="email-status"></div>
+
+<h3 style="margin-top:20px">Communication History</h3>
+
+<div id="emailHistory">
+<p class="muted">No communication history loaded.</p>
+</div>
+
+</div>
+
+</div>
+
+</div>
 
 <script>
 "use strict";
-const API_ENDPOINT="/api/ai-test",LOGIN_PAGE="/login.html",CONVERSATION_STORAGE_PREFIX="rivetflow_conversation_";
-const DEFAULT_PROFILE={businessName:"My Business",industry:"Other",description:"",services:[],serviceArea:"",tone:"Friendly and professional",goals:"Answer customer questions, understand their needs and help them submit an enquiry.",policies:["Do not invent prices or estimates.","Do not promise appointment times unless confirmed."]};
-let businessProfile={...DEFAULT_PROFILE},businessPublicKey=null,conversationId=null,chatBusy=false,currentLead=null,cachedLeads=[],followupBusy=false,aiFollowupBusy=false;
-let websiteConnections=[],websiteConnectionsLocked=false,websiteConnectionsBusy=false,latestVerificationDetails=null,emailBusy=false,editingCommunicationId=null;
-let businessEmailSettings={configured:false,senderEmail:"",senderName:"",domain:"",verificationStatus:"not_configured",dnsRecords:[],lastCheckedAt:null},businessEmailSettingsBusy=false;
-let inboxMessages=[],inboxBusy=false,inboxLoaded=false,inboxRequestVersion=0,inboxUpdating=false,leadsLoaded=false;
-const $=id=>document.getElementById(id);
-function redirectToLogin(){window.location.replace(LOGIN_PAGE)}
-async function logout(){const b=$("logoutButton");if(!b||b.disabled)return;b.disabled=true;b.textContent="Logging out...";try{const r=await fetch("/api/auth/sign-out",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","Accept":"application/json"},body:"{}"});if(!r.ok)throw Error("Could not log out. Please try again.");window.location.replace(LOGIN_PAGE)}catch(e){b.disabled=false;b.textContent="Log Out";alert("Logout failed: "+e.message)}}
-async function verifyLogin(){try{const r=await fetch("/api/auth/get-session",{credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}});if(r.status===401||!r.ok){redirectToLogin();return false}const d=await r.json();if(!d?.user?.id){redirectToLogin();return false}return true}catch(e){$("workspaceSubtitle").textContent="Unable to verify your login. Please refresh or sign in again.";return false}}
-async function apiRequest(payload){const r=await fetch(API_ENDPOINT,{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(r.status===401){redirectToLogin();throw Error("Your login session has expired. Please sign in again.")}let d;try{d=await r.json()}catch{throw Error("The server returned an unreadable response.")}if(!r.ok||d.success!==true)throw Error(d.error||d.message||"The request failed.");return d}
-async function readLeadResponse(r){if(r.status===401){redirectToLogin();throw Error("Your login session has expired. Please sign in again.")}let d;try{d=await r.json()}catch{throw Error("The server returned an unreadable response.")}if(!r.ok)throw Error(d.error||d.message||"The request failed.");return d}
-function showPage(page){document.querySelectorAll(".page").forEach(s=>s.classList.toggle("active",s.id===page));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));const titles={overview:"Overview",profile:"Business Profile",leads:"Leads",followups:"Follow-Up Centre",website:"Website AI",phone:"Phone AI",settings:"Settings"};$("pageTitle").textContent=titles[page]||"Overview";if(["leads","followups"].includes(page))loadLeads();if(page==="followups")loadInbox();if(page==="website")loadWebsiteConnections();if(page==="profile")loadBusinessEmailSettings()}
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-function toLines(v){return Array.isArray(v)?v.join("\n"):typeof v==="string"?v:""}
-function cleanArray(v){return Array.isArray(v)?v.map(x=>String(x).trim()).filter(Boolean):typeof v==="string"?v.split("\n").map(x=>x.trim()).filter(Boolean):[]}
-function renderWidgetInstallCode(){if(!businessPublicKey){$("widgetPublicKey").value="";$("widgetInstallCode").value="";$("widgetInstallStatus").textContent="Your business public key has not loaded yet.";return}const code='<script src="https://rivetflow-platform.pages.dev/widget.js" data-public-key="'+businessPublicKey+'"><\/script>';$("widgetPublicKey").value=businessPublicKey;$("widgetInstallCode").value=code;$("widgetInstallStatus").textContent="Your website installation code is ready."}
-async function copyWidgetText(v){if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(v);return}const t=document.createElement("textarea");t.value=v;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw Error("Copy was unsuccessful.")}
-async function copyWidgetPublicKey(){try{if(!businessPublicKey)throw Error("Business key has not loaded.");await copyWidgetText(businessPublicKey);$("widgetInstallStatus").textContent="Business public key copied."}catch(e){$("widgetInstallStatus").textContent=e.message}}
-async function copyWidgetInstallCode(){try{if(!businessPublicKey)throw Error("Business key has not loaded.");await copyWidgetText($("widgetInstallCode").value);$("widgetInstallStatus").textContent="Installation code copied."}catch(e){$("widgetInstallStatus").textContent=e.message}}
 
-/* BUSINESS EMAIL SETTINGS */
-async function emailSettingsApiRequest(payload){
-const r=await fetch("/api/email-settings",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(payload)});
-if(r.status===401){redirectToLogin();throw Error("Your login session has expired. Please sign in again.")}
-let d;try{d=await r.json()}catch{throw Error("The email settings service returned an unreadable response.")}
-if(!r.ok||d.success!==true)throw Error(d.error||d.message||"The email settings request failed.");
-return d;
-}
-function setBusinessEmailStatus(message,type=""){const el=$("businessEmailStatus");el.textContent=message;el.className="email-settings-status"+(type?" "+type:"")}
-function normalizeEmailStatus(v){return String(v||"not_configured").toLowerCase().replace(/[\s-]+/g,"_")}
-function isBusinessEmailVerified(){return normalizeEmailStatus(businessEmailSettings.verificationStatus)==="verified"}
-function updateEmailSenderAvailability(){
-const verified=isBusinessEmailVerified();
-const sender=verified?businessEmailSettings.senderEmail:"";
-if($("emailSender"))$("emailSender").value=sender;
-document.querySelectorAll(".email-history-item").forEach(card=>{
-const send=card.querySelector('button[data-send-email="true"]');
-if(send){send.disabled=!verified;send.title=verified?"":"Verify your business sending domain before sending."}
-});
-}
-function getDnsRecordField(record,keys){
-for(const key of keys){const value=record?.[key];if(value!==undefined&&value!==null&&String(value).trim()!=="")return String(value)}
-return"";
-}
-function renderBusinessEmailDnsRecords(records){
-const wrap=$("businessEmailDnsRecords"),list=$("businessEmailDnsList");
-list.innerHTML="";
-if(!Array.isArray(records)||!records.length){wrap.hidden=true;return}
-wrap.hidden=false;
-records.forEach((record,index)=>{
-const card=document.createElement("div");card.className="email-dns-record";
-const head=document.createElement("div");head.className="email-dns-record-head";
-const title=document.createElement("strong");
-const type=getDnsRecordField(record,["type","record","record_type"])||"DNS";
-const status=getDnsRecordField(record,["status"])||"";
-title.textContent=type+(status?" · "+status:"");
-head.append(title);card.append(head);
-const fields=[
-["Name / Host",getDnsRecordField(record,["name","host","hostname"])],
-["Value",getDnsRecordField(record,["value","content","data"])],
-["Priority",getDnsRecordField(record,["priority"])],
-["TTL",getDnsRecordField(record,["ttl"])]
-].filter(x=>x[1]);
-fields.forEach(([label,value])=>{
-const l=document.createElement("p");l.textContent=label;
-const code=document.createElement("code");code.textContent=value;
-card.append(l,code);
-const copy=document.createElement("button");copy.className="secondary";copy.type="button";copy.style.marginTop="8px";copy.textContent="Copy "+label;
-copy.onclick=async()=>{try{await copyWidgetText(value);setBusinessEmailStatus(label+" copied to clipboard.","success")}catch(e){setBusinessEmailStatus(e.message,"error")}};
-card.append(copy);
-});
-if(!fields.length){const raw=document.createElement("code");raw.textContent=JSON.stringify(record,null,2);card.append(raw)}
-list.append(card);
-});
-}
-function displayBusinessEmailSettings(settings){
-const s=settings||{};
-businessEmailSettings={
-configured:Boolean(s.configured),
-senderEmail:s.senderEmail||"",
-senderName:s.senderName||"",
-domain:s.domain||"",
-verificationStatus:normalizeEmailStatus(s.verificationStatus),
-dnsRecords:Array.isArray(s.dnsRecords)?s.dnsRecords:[],
-lastCheckedAt:s.lastCheckedAt||null
+const API_ENDPOINT="/api/ai-test";
+const LOGIN_PAGE="/login.html";
+const CONVERSATION_STORAGE_PREFIX="rivetflow_conversation_";
+
+const DEFAULT_PROFILE={
+businessName:"My Business",
+industry:"Other",
+description:"",
+services:[],
+serviceArea:"",
+tone:"Friendly and professional",
+goals:"Answer customer questions, understand their needs and help them submit an enquiry.",
+policies:[
+"Do not invent prices or estimates.",
+"Do not promise appointment times unless confirmed."
+]
 };
-$("businessSenderEmail").value=businessEmailSettings.senderEmail;
-$("businessSenderName").value=businessEmailSettings.senderName;
-renderBusinessEmailDnsRecords(businessEmailSettings.dnsRecords);
-updateEmailSenderAvailability();
-const status=businessEmailSettings.verificationStatus;
-if(status==="verified"){
-setBusinessEmailStatus("✓ Sending domain verified by Resend. Business sender: "+businessEmailSettings.senderName+" <"+businessEmailSettings.senderEmail+">. Email sending is now eligible, subject to the active paid subscription requirement.","success");
-}else if(businessEmailSettings.configured){
-setBusinessEmailStatus("Sending domain: "+(businessEmailSettings.domain||"Not available")+". Current status: "+status.replace(/_/g," ")+". Add the DNS records below, then request verification or refresh the status.");
-}else{
-setBusinessEmailStatus("No business sending domain has been configured yet. Enter your business email address and sender name to begin.");
-}
-}
-async function loadBusinessEmailSettings(){
-if(businessEmailSettingsBusy)return;
-businessEmailSettingsBusy=true;
-setBusinessEmailStatus("Loading your business email settings...");
-try{
-const d=await emailSettingsApiRequest({action:"getSettings"});
-displayBusinessEmailSettings(d.settings);
-}catch(e){
-setBusinessEmailStatus("Could not load business email settings: "+e.message,"error");
-}finally{businessEmailSettingsBusy=false}
-}
-async function configureBusinessEmail(){
-if(businessEmailSettingsBusy)return;
-const senderEmail=$("businessSenderEmail").value.trim();
-const senderName=$("businessSenderName").value.trim();
-if(!senderEmail||!senderName){setBusinessEmailStatus("Enter your business sending email address and sender name first.","error");return}
-const b=$("configureEmailDomainButton");businessEmailSettingsBusy=true;b.disabled=true;b.textContent="Registering...";
-try{
-const d=await emailSettingsApiRequest({action:"configureDomain",senderEmail,senderName});
-if(d.settings)displayBusinessEmailSettings(d.settings);
-setBusinessEmailStatus(d.message||"Sending domain registered with Resend. Add the DNS records shown below.","success");
-}catch(e){setBusinessEmailStatus("Could not register sending domain: "+e.message,"error")}
-finally{businessEmailSettingsBusy=false;b.disabled=false;b.textContent="Register / Update Sending Domain"}
-}
-async function refreshBusinessEmailStatus(){
-if(businessEmailSettingsBusy)return;
-const b=$("refreshEmailStatusButton");businessEmailSettingsBusy=true;b.disabled=true;b.textContent="Refreshing...";
-try{
-const d=await emailSettingsApiRequest({action:"refreshStatus"});
-if(d.settings)displayBusinessEmailSettings(d.settings);
-setBusinessEmailStatus(d.message||"Latest Resend status retrieved.","success");
-}catch(e){setBusinessEmailStatus("Could not refresh sending domain status: "+e.message,"error")}
-finally{businessEmailSettingsBusy=false;b.disabled=false;b.textContent="Refresh Status"}
-}
-async function verifyBusinessEmailDomain(){
-if(businessEmailSettingsBusy)return;
-if(!businessEmailSettings.configured){setBusinessEmailStatus("Register your sending domain first.","error");return}
-const b=$("verifyEmailDomainButton");businessEmailSettingsBusy=true;b.disabled=true;b.textContent="Requesting...";
-try{
-const d=await emailSettingsApiRequest({action:"verifyDomain"});
-if(d.settings)displayBusinessEmailSettings(d.settings);
-setBusinessEmailStatus(d.message||"Verification request submitted. Resend may need time to detect DNS changes.","success");
-}catch(e){setBusinessEmailStatus("Could not request domain verification: "+e.message,"error")}
-finally{businessEmailSettingsBusy=false;b.disabled=false;b.textContent="Request Verification"}
+
+let businessProfile={...DEFAULT_PROFILE};
+let businessPublicKey=null;
+let conversationId=null;
+let chatBusy=false;
+let currentLead=null;
+let cachedLeads=[];
+let followupBusy=false;
+let aiFollowupBusy=false;
+
+let websiteConnections=[];
+let websiteConnectionsLocked=false;
+let websiteConnectionsBusy=false;
+let latestVerificationDetails=null;
+let emailBusy=false;
+let editingCommunicationId=null;
+
+let businessEmailSettings={
+configured:false,
+senderEmail:"",
+senderName:"",
+domain:"",
+verificationStatus:"not_configured",
+dnsRecords:[],
+lastCheckedAt:null
+};
+
+let businessEmailSettingsBusy=false;
+
+let inboxMessages=[];
+let inboxBusy=false;
+let inboxLoaded=false;
+let inboxRequestVersion=0;
+let inboxUpdating=false;
+let leadsLoaded=false;
+
+const $=id=>document.getElementById(id);
+
+/* AUTHENTICATION */
+
+function redirectToLogin(){
+window.location.replace(LOGIN_PAGE);
 }
 
-/* WEBSITE CONNECTIONS */
-async function websiteApiRequest(url,options={}){const r=await fetch(url,{...options,credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json",...(options.headers||{})}});if(r.status===401){redirectToLogin();throw Error("Your login session has expired.")}let d;try{d=await r.json()}catch{throw Error("The server returned an unreadable response.")}if(r.status===403&&d.code==="SUBSCRIPTION_REQUIRED"){websiteConnectionsLocked=true;showWebsiteSubscriptionLock();const e=Error(d.error||"An active paid subscription is required.");e.code=d.code;throw e}if(!r.ok){const e=Error(d.error||d.message||"Website request failed.");e.status=r.status;e.code=d.code||"";throw e}return d}
-function showWebsiteSubscriptionLock(){$("websiteSubscriptionLock").hidden=false;$("websiteConnectionContent").hidden=true;$("websiteConnectionsList").textContent="Website connections require an active paid subscription.";$("websiteVerificationDetails").hidden=true;$("websiteConnectionStatus").textContent="Website management is locked because this workspace does not have an active paid subscription."}
-function clearWebsiteSubscriptionLock(){websiteConnectionsLocked=false;$("websiteSubscriptionLock").hidden=true;$("websiteConnectionContent").hidden=false}
-function setWebsiteConnectionStatus(m,t=""){$("websiteConnectionStatus").textContent=m;$("websiteConnectionStatus").className="connection-feedback"+(t?" "+t:"")}
-function formatWebsiteDate(v){if(!v)return"Not available";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString()}
-function renderWebsiteConnections(){const c=$("websiteConnectionsList");c.innerHTML="";if(!websiteConnections.length){c.textContent="No websites have been connected to this workspace yet.";c.className="connection-empty";return}c.className="";websiteConnections.forEach(w=>{const card=document.createElement("div");card.className="website-card";const top=document.createElement("div");top.className="website-card-top";const name=document.createElement("strong");name.textContent=w.domain||w.website_url||"Website";const badge=document.createElement("span");const s=String(w.verification_status||"pending").toLowerCase();badge.className="connection-badge "+(s==="verified"?"verified":s==="pending"?"pending":"failed");badge.textContent=s.replace(/_/g," ");top.append(name,badge);card.append(top);const meta=document.createElement("p");meta.className="website-meta";meta.textContent=(w.website_url||"")+" · Installation: "+String(w.installation_status||"not_installed").replace(/_/g," ")+" · Last checked: "+formatWebsiteDate(w.last_checked_at);card.append(meta);if(s!=="verified"){const b=document.createElement("button");b.className="primary";b.textContent="Verify Website";b.onclick=()=>verifyWebsiteConnection(w.id,b);card.append(b)}const show=document.createElement("button");show.className="secondary";show.textContent="Show DNS Instructions";show.style.marginLeft="8px";show.onclick=()=>setWebsiteConnectionStatus("If you need a fresh DNS token, restart verification by reconnecting the domain or contact support.");card.append(show);c.append(card)})}
-async function loadWebsiteConnections(){if(websiteConnectionsBusy)return;websiteConnectionsBusy=true;$("refreshWebsitesButton").disabled=true;setWebsiteConnectionStatus("Checking website connection access...");try{const d=await websiteApiRequest("/api/website-connections");clearWebsiteSubscriptionLock();websiteConnections=Array.isArray(d.websites)?d.websites:[];renderWebsiteConnections();setWebsiteConnectionStatus(websiteConnections.length?"Loaded "+websiteConnections.length+" website connection(s).":"Your workspace is ready for website connections.")}catch(e){if(e.code==="SUBSCRIPTION_REQUIRED"||websiteConnectionsLocked)showWebsiteSubscriptionLock();else setWebsiteConnectionStatus("Could not load website connections: "+e.message,"error")}finally{websiteConnectionsBusy=false;$("refreshWebsitesButton").disabled=false}}
-async function addWebsiteConnection(){if(websiteConnectionsBusy||websiteConnectionsLocked)return;const input=$("websiteUrlInput"),b=$("addWebsiteButton"),url=input.value.trim();if(!url){setWebsiteConnectionStatus("Enter your website address first.","error");return}b.disabled=true;try{const d=await websiteApiRequest("/api/website-connections",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({website_url:url})});input.value="";await loadWebsiteConnections();if(d.verification)showWebsiteVerificationDetails(d.verification);setWebsiteConnectionStatus(d.message||"Website connection created.","success")}catch(e){if(e.code!=="SUBSCRIPTION_REQUIRED")setWebsiteConnectionStatus("Could not connect website: "+e.message,"error")}finally{b.disabled=false}}
-function showWebsiteVerificationDetails(v){latestVerificationDetails=v;$("dnsRecordType").textContent=v.record_type||"TXT";$("dnsRecordHost").textContent=v.host||"_rivetflow-verification";$("dnsRecordValue").textContent=v.value||"";$("dnsRecordExpiry").textContent=formatWebsiteDate(v.expires_at);$("dnsInstructions").textContent=v.instructions||"Add the TXT record to your DNS settings, then verify.";$("websiteVerificationDetails").hidden=false}
-async function copyDnsField(id){try{await copyWidgetText($(id).textContent);setWebsiteConnectionStatus("DNS value copied.","success")}catch(e){setWebsiteConnectionStatus(e.message,"error")}}
-async function verifyWebsiteConnection(id,b){if(!id||websiteConnectionsBusy||websiteConnectionsLocked)return;websiteConnectionsBusy=true;if(b){b.disabled=true;b.textContent="Checking DNS..."}try{const d=await websiteApiRequest("/api/website-connections/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({websiteId:id})});websiteConnectionsBusy=false;await loadWebsiteConnections();setWebsiteConnectionStatus(d.message||(d.verified?"Domain verified.":"DNS record not found yet."),d.verified?"success":"error")}catch(e){if(e.code!=="SUBSCRIPTION_REQUIRED")setWebsiteConnectionStatus("Verification failed: "+e.message,"error")}finally{websiteConnectionsBusy=false;if(b){b.disabled=false;b.textContent="Verify Website"}}}
+async function logout(){
 
-/* BUSINESS PROFILE AND WEBSITE AI */
-function conversationStorageKey(){return businessPublicKey?CONVERSATION_STORAGE_PREFIX+businessPublicKey:null}
-function createConversationId(){if(crypto?.randomUUID)return crypto.randomUUID();throw Error("Your browser cannot create a secure conversation ID. Please update your browser.")}
-function isValidConversationId(v){return typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v)}
-function getOrCreateConversationId(){const k=conversationStorageKey();if(!k)throw Error("Business AI connection is not ready.");try{const old=localStorage.getItem(k);if(isValidConversationId(old)){conversationId=old;return old}conversationId=createConversationId();localStorage.setItem(k,conversationId);return conversationId}catch(e){conversationId=createConversationId();return conversationId}}
-function saveConversationId(v){if(!isValidConversationId(v))throw Error("Server returned an invalid conversation ID.");conversationId=v;try{if(conversationStorageKey())localStorage.setItem(conversationStorageKey(),v)}catch{}}
-function addChatMessage(role,content,extra=""){const m=document.createElement("div");m.className="message "+(role==="user"?"user":"ai")+(extra?" "+extra:"");m.textContent=content;$("chatBox").append(m);$("chatBox").scrollTop=$("chatBox").scrollHeight}
-function initializeChat(){$("chatBox").innerHTML="";try{getOrCreateConversationId();addChatMessage("assistant","Hello! I'm the AI assistant for "+businessProfile.businessName+". How can I help you today?");$("chatMemoryStatus").textContent="Persistent conversation memory is active."}catch(e){addChatMessage("assistant","Conversation memory could not be initialized. "+e.message,"error")}}
-function resetChat(){if(chatBusy)return;try{saveConversationId(createConversationId());$("chatBox").innerHTML="";addChatMessage("assistant","Hello! I'm the AI assistant for "+businessProfile.businessName+". How can I help you today?");$("chatMemoryStatus").textContent="New conversation started. Previous conversations remain saved."}catch(e){$("chatMemoryStatus").textContent=e.message}}
-function displayProfile(p){businessProfile={businessName:p.businessName||p.business_name||DEFAULT_PROFILE.businessName,industry:p.industry||DEFAULT_PROFILE.industry,description:p.description||"",services:cleanArray(p.services),serviceArea:p.serviceArea||p.service_area||"",tone:p.tone||DEFAULT_PROFILE.tone,goals:p.goals||DEFAULT_PROFILE.goals,policies:cleanArray(p.policies)};$("businessName").value=businessProfile.businessName;$("industry").value=businessProfile.industry;$("description").value=businessProfile.description;$("services").value=toLines(businessProfile.services);$("serviceArea").value=businessProfile.serviceArea;$("tone").value=businessProfile.tone;$("goals").value=businessProfile.goals;$("policies").value=toLines(businessProfile.policies);$("workspaceSubtitle").textContent=businessProfile.businessName+" workspace";$("settingsBusiness").value=businessProfile.businessName}
-function getProfileFromForm(){return{businessName:$("businessName").value.trim(),industry:$("industry").value,description:$("description").value.trim(),services:cleanArray($("services").value),serviceArea:$("serviceArea").value.trim(),tone:$("tone").value,goals:$("goals").value.trim(),policies:cleanArray($("policies").value)}}
-async function loadBusinessProfile(){$("profileStatus").textContent="Loading profile from cloud database...";try{const d=await apiRequest({action:"getProfile"}),p=d.profile||d.businessProfile;if(!p)throw Error("Server did not return a business profile.");if(typeof d.publicKey!=="string"||!/^[a-f0-9]{64}$/.test(d.publicKey))throw Error("Business AI connection key was not returned.");businessPublicKey=d.publicKey;renderWidgetInstallCode();displayProfile(p);$("profileStatus").textContent="✓ Business profile loaded from your private workspace.";$("activity").textContent="Your business profile is connected to Cloudflare D1.";initializeChat()}catch(e){businessPublicKey=null;renderWidgetInstallCode();displayProfile(DEFAULT_PROFILE);$("profileStatus").textContent="Could not load cloud profile: "+e.message}}
-async function saveBusinessProfile(){const b=$("saveProfileButton"),p=getProfileFromForm();if(!p.businessName||!p.description){$("profileStatus").textContent="Please enter a business name and description.";return}b.disabled=true;try{const d=await apiRequest({action:"saveProfile",businessProfile:p});const old=businessPublicKey;if(d.publicKey){if(!/^[a-f0-9]{64}$/.test(d.publicKey))throw Error("Invalid business AI key.");businessPublicKey=d.publicKey}renderWidgetInstallCode();displayProfile(d.profile||p);if(old!==businessPublicKey)initializeChat();$("profileStatus").textContent="✓ Business profile saved successfully to Cloudflare D1.";$("activity").textContent="Business profile updated and saved."}catch(e){$("profileStatus").textContent="Save failed: "+e.message}finally{b.disabled=false}}
-function restoreDefaultProfile(){displayProfile(DEFAULT_PROFILE);$("profileStatus").textContent="Form reset. Press Save Business Profile to save changes."}
-async function sendChat(){if(chatBusy)return;if(!businessPublicKey){addChatMessage("assistant","Business AI connection is not ready.","error");return}const input=$("chatInput"),message=input.value.trim();if(!message)return;try{if(!isValidConversationId(conversationId))getOrCreateConversationId()}catch(e){addChatMessage("assistant",e.message,"error");return}chatBusy=true;$("sendButton").disabled=true;input.disabled=true;addChatMessage("user",message);input.value="";try{const d=await apiRequest({publicKey:businessPublicKey,conversationId,message});if(d.conversationId)saveConversationId(d.conversationId);addChatMessage("assistant",d.reply||"I couldn't generate a response.");$("chatMemoryStatus").textContent="Conversation saved.";if(d.leadSaved){$("activity").textContent="A new customer enquiry was saved.";await loadLeads()}}catch(e){addChatMessage("assistant","There was a problem connecting to the AI: "+e.message,"error");$("chatMemoryStatus").textContent="Message could not be confirmed as saved."}finally{chatBusy=false;$("sendButton").disabled=false;input.disabled=false;input.focus()}}
-$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat()}});
-function runPhoneDemo(){$("phoneResult").textContent="Phone AI simulation: "+businessProfile.businessName+" would answer the call and collect the enquiry. Live phone service is not connected yet."}
+const b=$("logoutButton");
 
-/* LEADS AND FOLLOW-UPS */
-function makeCell(v){const c=document.createElement("td");c.textContent=v||"—";return c}
-function formatPriority(p){const v=String(p||"normal").toLowerCase();return["urgent","high","normal","low"].includes(v)?v:"normal"}
-function addPriorityCell(row,p){const c=document.createElement("td"),s=document.createElement("span"),v=formatPriority(p);s.className="priority "+v;s.textContent=v;c.append(s);row.append(c)}
-function formatDate(v){if(!v)return"Not available";const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleString()}
-function localDateKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function isFollowUpCompleted(l){return l.follow_up_completed===true||l.follow_up_completed===1||l.follow_up_completed==="1"}
-function openLeadDetails(l){if(emailBusy)return;currentLead=l;editingCommunicationId=null;$("leadModal").hidden=false;$("saveEmailButton").textContent="Save Draft";$("detailName").textContent=l.customer_name||l.name||"—";$("detailService").textContent=l.service||"—";$("detailDate").textContent=formatDate(l.created_at);$("detailCurrentStatus").textContent=l.status||"New";$("detailCategory").textContent=l.category||"General";$("detailPriority").textContent=formatPriority(l.priority);$("detailSummary").textContent=l.ai_summary||"No AI summary available.";$("detailNextAction").textContent=l.next_action||"No recommendation available.";$("detailMessage").textContent=l.message||"No additional message provided.";$("detailPhone").textContent=l.phone||"Not provided";$("detailEmail").textContent=l.email||"Not provided";$("callLeadButton").style.display=l.phone?"inline-block":"none";$("callLeadButton").href=l.phone?"tel:"+l.phone.replace(/[^\d+]/g,""):"#";$("emailLeadButton").style.display=l.email?"inline-block":"none";$("emailLeadButton").href=l.email?"mailto:"+l.email:"#";$("detailStatus").value=["New","Contacted","Booked","Closed"].find(x=>x.toLowerCase()===String(l.status||"New").toLowerCase())||"New";$("detailPrioritySelect").value=formatPriority(l.priority);$("detailFollowUp").value=l.follow_up_at?l.follow_up_at.slice(0,10):"";$("leadDetailStatus").textContent="";$("emailWorkspace").hidden=true}
-function closeLeadDetails(){if(emailBusy||$("saveLeadStatusButton").disabled)return;$("leadModal").hidden=true;currentLead=null;editingCommunicationId=null}
-$("leadModal").addEventListener("click",e=>{if(e.target===$("leadModal"))closeLeadDetails()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("leadModal").hidden)closeLeadDetails()});
-async function saveLeadStatus(){if(!currentLead?.id){$("leadDetailStatus").textContent="This lead has no record ID.";return}const b=$("saveLeadStatusButton");b.disabled=true;const u={id:currentLead.id,status:$("detailStatus").value,priority:$("detailPrioritySelect").value,follow_up_at:$("detailFollowUp").value||null};try{const d=await readLeadResponse(await fetch("/api/leads",{method:"PATCH",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(u)}));if(!d.success)throw Error(d.error||"Could not update lead.");Object.assign(currentLead,u);$("leadDetailStatus").textContent="✓ Lead updates saved.";await loadLeads();currentLead=cachedLeads.find(x=>x.id===u.id)||currentLead}catch(e){$("leadDetailStatus").textContent=e.message}finally{b.disabled=false}}
-function updateOverview(ls){$("leadCount").textContent=ls.length;$("urgentCount").textContent=ls.filter(l=>formatPriority(l.priority)==="urgent").length;$("highCount").textContent=ls.filter(l=>formatPriority(l.priority)==="high").length;$("followUpCount").textContent=ls.filter(l=>l.follow_up_at&&!isFollowUpCompleted(l)).length}
-function createFollowupCard(l,done=false){const c=document.createElement("div");c.className="followup-card";const top=document.createElement("div");top.className="followup-top";const d=document.createElement("div"),n=document.createElement("div"),m=document.createElement("div"),dt=document.createElement("div");n.className="followup-name";n.textContent=l.customer_name||l.name||"Unnamed customer";m.className="followup-meta";m.textContent=(l.service||"Service not specified")+" · "+(l.status||"New")+" · Priority: "+formatPriority(l.priority);dt.className="followup-date";dt.textContent=done?"✓ Follow-up completed":"Follow-up date: "+l.follow_up_at;d.append(n,m,dt);const p=document.createElement("span");p.className="priority "+formatPriority(l.priority);p.textContent=formatPriority(l.priority);top.append(d,p);c.append(top);const a=document.createElement("div");a.className="followup-action";a.textContent="Recommended next action: "+(l.next_action||"Review enquiry and contact customer.");c.append(a);const btns=document.createElement("div");btns.className="followup-buttons";const view=document.createElement("button");view.className="secondary";view.textContent="View Lead";view.onclick=()=>openLeadDetails(l);btns.append(view);const email=document.createElement("button");email.className="primary";email.textContent=l.email&&String(l.email).trim()?"Open Email Workspace":"No Email Address";email.disabled=!(l.email&&String(l.email).trim());if(!email.disabled)email.onclick=()=>openLeadEmailWorkspace(l);btns.append(email);const toggle=document.createElement("button");toggle.className=done?"secondary":"success-button";toggle.textContent=done?"Reopen Follow-Up":"Mark Complete";toggle.onclick=()=>setFollowUpCompleted(l,!done);btns.append(toggle);c.append(btns);return c}
-function renderFollowupList(id,ls,msg,done=false){const c=$(id);c.innerHTML="";if(!ls.length){const p=document.createElement("p");p.className="empty-state";p.textContent=msg;c.append(p);return}ls.forEach(l=>c.append(createFollowupCard(l,done)))}
-function renderFollowups(ls){const today=localDateKey(),active=ls.filter(l=>l.follow_up_at&&!isFollowUpCompleted(l)),completed=ls.filter(l=>l.follow_up_at&&isFollowUpCompleted(l)),overdue=active.filter(l=>String(l.follow_up_at).slice(0,10)<today),due=active.filter(l=>String(l.follow_up_at).slice(0,10)===today),upcoming=active.filter(l=>String(l.follow_up_at).slice(0,10)>today),sort=(a,b)=>String(a.follow_up_at).localeCompare(String(b.follow_up_at));overdue.sort(sort);due.sort(sort);upcoming.sort(sort);completed.sort((a,b)=>sort(b,a));$("dueTodayCount").textContent=due.length;$("overdueCount").textContent=overdue.length;$("upcomingCount").textContent=upcoming.length;$("completedCount").textContent=completed.length;renderFollowupList("overdueList",overdue,"No overdue follow-ups.");renderFollowupList("dueTodayList",due,"No follow-ups due today.");renderFollowupList("upcomingList",upcoming,"No upcoming follow-ups.");renderFollowupList("completedList",completed,"No completed follow-ups yet.",true);$("followupStatus").textContent="Showing "+active.length+" active and "+completed.length+" completed follow-up task(s)."}
-async function setFollowUpCompleted(l,done){if(followupBusy||aiFollowupBusy||!l?.id)return;followupBusy=true;try{const d=await readLeadResponse(await fetch("/api/leads",{method:"PATCH",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:l.id,follow_up_completed:done?1:0})}));if(!d.success)throw Error(d.error||"Could not update follow-up.");l.follow_up_completed=done?1:0;const c=cachedLeads.find(x=>x.id===l.id);if(c)c.follow_up_completed=l.follow_up_completed;$("activity").textContent=done?"Follow-up marked completed.":"Follow-up reopened.";renderFollowups(cachedLeads)}catch(e){$("followupStatus").textContent="Update failed: "+e.message}finally{followupBusy=false}}
-async function loadLeads(){try{const d=await readLeadResponse(await fetch("/api/leads",{credentials:"same-origin",cache:"no-store"})),ls=Array.isArray(d)?d:(d.leads||[]);cachedLeads=ls;leadsLoaded=true;updateOverview(ls);renderFollowups(ls);$("leadsTable").innerHTML="";if(!ls.length){$("leadsTable").innerHTML='<tr><td colspan="5" class="empty-state">No leads yet.</td></tr>'}else ls.forEach(l=>{const r=document.createElement("tr");r.className="lead-row";r.tabIndex=0;r.setAttribute("role","button");r.append(makeCell(l.customer_name||l.name),makeCell(l.service));addPriorityCell(r,l.priority);r.append(makeCell(l.category||"General"),makeCell(l.status||"New"));r.onclick=()=>openLeadDetails(l);r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openLeadDetails(l)}};$("leadsTable").append(r)});renderEmailLeadList(ls);if(inboxLoaded&&!inboxUpdating)renderInbox()}catch(e){leadsLoaded=false;$("leadsTable").innerHTML='<tr><td colspan="5" class="empty-state">Could not load leads.</td></tr>';$("leadStatus").textContent=e.message;$("followupStatus").textContent="Could not load follow-up tasks: "+e.message;$("emailCentreStatus").textContent="Could not load email leads: "+e.message;if(inboxLoaded&&!inboxUpdating)renderInbox()}}
-async function addLead(){const b=$("addLeadButton"),l={customer_name:$("leadName").value.trim(),email:$("leadEmail").value.trim(),phone:$("leadPhone").value.trim(),service:$("leadService").value.trim(),message:$("leadMessage").value.trim()};if(!l.customer_name||!l.service){$("leadStatus").textContent="Enter the customer's name and requested service.";return}b.disabled=true;try{const d=await readLeadResponse(await fetch("/api/leads",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(l)}));if(!d.success)throw Error(d.error||"Unable to save lead.");["leadName","leadEmail","leadPhone","leadService","leadMessage"].forEach(id=>$(id).value="");$("leadStatus").textContent="Lead saved successfully.";await loadLeads()}catch(e){$("leadStatus").textContent="Could not save lead: "+e.message}finally{b.disabled=false}}
+if(!b||b.disabled)return;
 
-/* UNIFIED INBOX */
-function setInboxStatus(message,type=""){
-const el=$("inboxStatus");
-el.textContent=message;
-el.className="inbox-status"+(type?" "+type:"");
-}
-async function inboxApiRequest(url,options={}){
-const r=await fetch(url,{
-...options,
+b.disabled=true;
+b.textContent="Logging out...";
+
+try{
+
+const r=await fetch("/api/auth/sign-out",{
+method:"POST",
 credentials:"same-origin",
 cache:"no-store",
-headers:{"Accept":"application/json",...(options.headers||{})}
+headers:{
+"Content-Type":"application/json",
+"Accept":"application/json"
+},
+body:"{}"
 });
+
+if(!r.ok){
+throw Error("Could not log out. Please try again.");
+}
+
+window.location.replace(LOGIN_PAGE);
+
+}catch(e){
+
+b.disabled=false;
+b.textContent="Log Out";
+alert("Logout failed: "+e.message);
+
+}
+
+}
+
+async function verifyLogin(){
+
+try{
+
+const r=await fetch("/api/auth/get-session",{
+credentials:"same-origin",
+cache:"no-store",
+headers:{"Accept":"application/json"}
+});
+
+if(r.status===401||!r.ok){
+redirectToLogin();
+return false;
+}
+
+const d=await r.json();
+
+if(!d?.user?.id){
+redirectToLogin();
+return false;
+}
+
+return true;
+
+}catch(e){
+
+$("workspaceSubtitle").textContent=
+"Unable to verify your login. Please refresh or sign in again.";
+
+return false;
+
+}
+
+}
+
+async function apiRequest(payload){
+
+const r=await fetch(API_ENDPOINT,{
+method:"POST",
+credentials:"same-origin",
+cache:"no-store",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(payload)
+});
+
 if(r.status===401){
 redirectToLogin();
 throw Error("Your login session has expired. Please sign in again.");
 }
+
 let d;
-try{d=await r.json()}catch{throw Error("The inbox returned an unreadable response.")}
-if(!r.ok||d.success!==true)throw Error(d.error||d.message||"Inbox request failed.");
-return d;
-}
-function formatInboxAddresses(value){
-if(!value)return"Not available";
-if(Array.isArray(value))return value.map(String).join(", ");
+
 try{
-const parsed=JSON.parse(value);
-if(Array.isArray(parsed))return parsed.map(String).join(", ");
-}catch{}
-return String(value);
+d=await r.json();
+}catch{
+throw Error("The server returned an unreadable response.");
 }
-function createInboxElement(tag,className,text){
-const el=document.createElement(tag);
-if(className)el.className=className;
-if(text!==undefined)el.textContent=text;
-return el;
+
+if(!r.ok||d.success!==true){
+throw Error(d.error||d.message||"The request failed.");
 }
-function createInboxButton(label,className,handler){
-const b=createInboxElement("button",className,label);
-b.type="button";
-b.disabled=inboxUpdating||inboxBusy;
-b.onclick=handler;
-return b;
+
+return d;
+
 }
-function changeInboxFilter(){
-if(inboxUpdating)return;
-loadInbox();
+
+async function readLeadResponse(r){
+
+if(r.status===401){
+redirectToLogin();
+throw Error("Your login session has expired. Please sign in again.");
 }
-function renderInbox(){
-const container=$("inboxMessages");
-container.replaceChildren();
-const unread=inboxMessages.filter(m=>m.status==="unread").length;
-const linked=inboxMessages.filter(m=>Boolean(m.lead_id)).length;
-$("inboxCount").textContent="Showing "+inboxMessages.length+" message(s) · "+unread+" unread · "+linked+" linked to leads";
-if(!inboxMessages.length){
-container.append(createInboxElement("div","connection-empty","No messages found for this filter."));
+
+let d;
+
+try{
+d=await r.json();
+}catch{
+throw Error("The server returned an unreadable response.");
+}
+
+if(!r.ok){
+throw Error(d.error||d.message||"The request failed.");
+}
+
+return d;
+
+}
+
+/* DASHBOARD NAVIGATION */
+
+function showPage(page){
+
+document.querySelectorAll(".page").forEach(s=>
+s.classList.toggle("active",s.id===page)
+);
+
+document.querySelectorAll(".nav button").forEach(b=>
+b.classList.toggle("active",b.dataset.page===page)
+);
+
+const titles={
+overview:"Overview",
+profile:"Business Profile",
+leads:"Leads",
+followups:"Follow-Up Centre",
+website:"Website AI",
+phone:"Phone AI",
+settings:"Settings"
+};
+
+$("pageTitle").textContent=titles[page]||"Overview";
+
+if(["leads","followups"].includes(page))loadLeads();
+if(page==="followups")loadInbox();
+if(page==="website")loadWebsiteConnections();
+if(page==="profile")loadBusinessEmailSettings();
+
+}
+
+document.querySelectorAll(".nav button").forEach(b=>
+b.addEventListener("click",()=>showPage(b.dataset.page))
+);
+
+function toLines(v){
+
+return Array.isArray(v)
+?v.join("\n")
+:typeof v==="string"?v:"";
+
+}
+
+function cleanArray(v){
+
+return Array.isArray(v)
+?v.map(x=>String(x).trim()).filter(Boolean)
+:typeof v==="string"
+?v.split("\n").map(x=>x.trim()).filter(Boolean)
+:[];
+
+}
+
+/* WIDGET INSTALLATION */
+
+function renderWidgetInstallCode(){
+
+if(!businessPublicKey){
+
+$("widgetPublicKey").value="";
+$("widgetInstallCode").value="";
+$("widgetInstallStatus").textContent=
+"Your business public key has not loaded yet.";
+
+return;
+
+}
+
+const code='<script src="https://rivetflow-platform.pages.dev/widget.js" data-public-key="'+businessPublicKey+'"><\/script>';
+
+$("widgetPublicKey").value=businessPublicKey;
+$("widgetInstallCode").value=code;
+$("widgetInstallStatus").textContent=
+"Your website installation code is ready.";
+
+}
+
+async function copyWidgetText(v){
+
+if(navigator.clipboard&&window.isSecureContext){
+await navigator.clipboard.writeText(v);
 return;
 }
-inboxMessages.forEach(message=>{
-const status=["unread","read","archived"].includes(message.status)?message.status:"read";
-const card=createInboxElement("div","inbox-message"+(status==="unread"?" unread":""));
-const head=createInboxElement("div","inbox-message-head");
-const subject=createInboxElement("div","inbox-subject",message.subject||"(No subject)");
-const badge=createInboxElement("span","badge",status);
-head.append(subject,badge);
-const meta=createInboxElement("div","inbox-meta");
-meta.textContent="From: "+(message.from_email||"Unknown sender")+"\nTo: "+formatInboxAddresses(message.to_email)+"\nReceived: "+formatDate(message.received_at||message.created_at);
-meta.style.whiteSpace="pre-wrap";
-const body=createInboxElement("div","inbox-body",message.body_text||"No plain-text message body is available.");
-card.append(head,meta,body);
-let attachments=[];
-try{
-attachments=Array.isArray(message.attachments_json)?message.attachments_json:JSON.parse(message.attachments_json||"[]");
-}catch{}
-if(Array.isArray(attachments)&&attachments.length){
-card.append(createInboxElement("p","muted",attachments.length+" attachment(s) received. Attachment viewing is not available yet."));
+
+const t=document.createElement("textarea");
+
+t.value=v;
+t.style.position="fixed";
+t.style.opacity="0";
+
+document.body.appendChild(t);
+t.select();
+
+const ok=document.execCommand("copy");
+
+t.remove();
+
+if(!ok)throw Error("Copy was unsuccessful.");
+
 }
-const linkedLead=cachedLeads.find(l=>String(l.id)===String(message.lead_id));
-const linkArea=createInboxElement("div","inbox-link");
-const label=createInboxElement("label","","Linked CRM lead");
+
+async function copyWidgetPublicKey(){
+
+try{
+
+if(!businessPublicKey){
+throw Error("Business key has not loaded.");
+}
+
+await copyWidgetText(businessPublicKey);
+
+$("widgetInstallStatus").textContent="Business public key copied.";
+
+}catch(e){
+
+$("widgetInstallStatus").textContent=e.message;
+
+}
+
+}
+
+async function copyWidgetInstallCode(){
+
+try{
+
+if(!businessPublicKey){
+throw Error("Business key has not loaded.");
+}
+
+await copyWidgetText($("widgetInstallCode").value);
+
+$("widgetInstallStatus").textContent="Installation code copied.";
+
+}catch(e){
+
+$("widgetInstallStatus").textContent=e.message;
+
+}
+
+}
+
+/* BUSINESS EMAIL SETTINGS */
+
+async function emailSettingsApiRequest(payload){
+
+const r=await fetch("/api/email-settings",{
+method:"POST",
+credentials:"same-origin",
+cache:"no-store",
+headers:{
+"Content-Type":"application/json",
+"Accept":"application/json"
+},
+body:JSON.stringify(payload)
+});
+
+if(r.status===401){
+redirectToLogin();
+throw Error("Your login session has expired. Please sign in again.");
+}
+
+let d;
+
+try{
+d=await r.json();
+}catch{
+throw Error("The email settings service returned an unreadable response.");
+}
+
+if(!r.ok||d.success!==true){
+throw Error(d.error||d.message||"The email settings request failed.");
+}
+
+return d;
+
+}
+
+function setBusinessEmailStatus(message,type=""){
+
+const el=$("businessEmailStatus");
+
+el.textContent=message;
+el.className="email-settings-status"+(type?" "+type:"");
+
+}
+
+function normalizeEmailStatus(v){
+
+return String(v||"not_configured")
+.toLowerCase()
+.replace(/[\s-]+/g,"_");
+
+}
+
+function isBusinessEmailVerified(){
+
+return normalizeEmailStatus(
+businessEmailSettings.verificationStatus
+)==="verified";
+
+}
+
+function updateEmailSenderAvailability(){
+
+const verified=isBusinessEmailVerified();
+
+const sender=verified
+?businessEmailSettings.senderEmail
+:"";
+
+if($("emailSender")){
+$("emailSender").value=sender;
+}
+
+document.querySelectorAll(".email-history-item").forEach(card=>{
+
+const send=card.querySelector('button[data-send-email="true"]');
+
+if(send){
+
+send.disabled=!verified;
+send.title=verified
+?""
+:"Verify your business sending domain before sending.";
+
+}
+
+});
+
+}
+
+function getDnsRecordField(record,keys){
+
+for(const key of keys){
+
+const value=record?.[key];
+
+if(
+value!==undefined&&
+value!==null&&
+String(value).trim()!==""
+){
+return String(value);
+}
+
+}
+
+return "";
+
+}
+
+function renderBusinessEmailDnsRecords(records){
+
+const wrap=$("businessEmailDnsRecords");
+const list=$("businessEmailDnsList");
+
+list.innerHTML="";
+
+if(!Array.isArray(records)||!records.length){
+wrap.hidden=true;
+return;
+}
+
+wrap.hidden=false;
+
+records.forEach(record=>{
+
+const card=document.createElement("div");
+card.className="email-dns-record";
+
+const head=document.createElement("div");
+head.className="email-dns-record-head";
+
+const title=document.createElement("strong");
+
+const type=getDnsRecordField(
+record,["type","record","record_type"]
+)||"DNS";
+
+const status=getDnsRecordField(record,["status"])||"";
+
+title.textContent=type+(status?" · "+status:"");
+
+head.append(title);
+card.append(head);
+
+const fields=[
+
+["Name / Host",getDnsRecordField(record,["name","host","hostname"])],
+
+["Value",getDnsRecordField(record,["value","content","data"])],
+
+["Priority",getDnsRecordField(record,["priority"])],
+
+["TTL",getDnsRecordField(record,["ttl"])]
+
+].filter(x=>x[1]);
+
+fields.forEach(([label,value])=>{
+
+const l=document.createElement("p");
+l.textContent=label;
+
+const code=document.createElement("code");
+code.textContent=value;
+
+card.append(l,code);
+
+const copy=document.createElement("button");
+
+copy.className="secondary";
+copy.type="button";
+copy.style.marginTop="8px";
+copy.textContent="Copy "+label;
+
+copy.onclick=async()=>{
+
+try{
+
+await copyWidgetText(value);
+
+setBusinessEmailStatus(
+label+" copied to clipboard.",
+"success"
+);
+
+}catch(e){
+
+setBusinessEmailStatus(e.message,"error");
+
+}
+
+};
+
+card.append(copy);
+
+});
+
+if(!fields.length){
+
+const raw=document.createElement("code");
+
+raw.textContent=JSON.stringify(record,null,2);
+
+card.append(raw);
+
+}
+
+list.append(card);
+
+});
+
+}
+
+function displayBusinessEmailSettings(settings){
+
+const s=settings||{};
+
+businessEmailSettings={
+
+configured:Boolean(s.configured),
+
+senderEmail:s.senderEmail||"",
+
+senderName:s.senderName||"",
+
+domain:s.domain||"",
+
+verificationStatus:normalizeEmailStatus(s.verificationStatus),
+
+dnsRecords:Array.isArray(s.dnsRecords)?s.dnsRecords:[],
+
+lastCheckedAt:s.lastCheckedAt||null
+
+};
+
+$("businessSenderEmail").value=businessEmailSettings.senderEmail;
+$("businessSenderName").value=businessEmailSettings.senderName;
+
+renderBusinessEmailDnsRecords(
+businessEmailSettings.dnsRecords
+);
+
+updateEmailSenderAvailability();
+
+const status=businessEmailSettings.verificationStatus;
+
+if(status==="verified"){
+
+setBusinessEmailStatus(
+"✓ Sending domain verified by Resend. Business sender: "+
+businessEmailSettings.senderName+
+" <"+businessEmailSettings.senderEmail+
+">. Email sending is now eligible, subject to the active paid subscription requirement.",
+"success"
+);
+
+}else if(businessEmailSettings.configured){
+
+setBusinessEmailStatus(
+"Sending domain: "+
+(businessEmailSettings.domain||"Not available")+
+". Current status: "+
+status.replace(/_/g," ")+
+". Add the DNS records below, then request verification or refresh the status."
+);
+
+}else{
+
+setBusinessEmailStatus(
+"No business sending domain has been configured yet. Enter your business email address and sender name to begin."
+);
+
+}
+
+}
+
+async function loadBusinessEmailSettings(){
+
+if(businessEmailSettingsBusy)return;
+
+businessEmailSettingsBusy=true;
+
+setBusinessEmailStatus("Loading your business email settings...");
+
+try{
+
+const d=await emailSettingsApiRequest({
+action:"getSettings"
+});
+
+displayBusinessEmailSettings(d.settings);
+
+}catch(e){
+
+setBusinessEmailStatus(
+"Could not load business email settings: "+e.message,
+"error"
+);
+
+}finally{
+
+businessEmailSettingsBusy=false;
+
+}
+
+}
+
+async function configureBusinessEmail(){
+
+if(businessEmailSettingsBusy)return;
+
+const senderEmail=$("businessSenderEmail").value.trim();
+const senderName=$("businessSenderName").value.trim();
+
+if(!senderEmail||!senderName){
+
+setBusinessEmailStatus(
+"Enter your business sending email address and sender name first.",
+"error"
+);
+
+return;
+
+}
+
+const b=$("configureEmailDomainButton");
+
+businessEmailSettingsBusy=true;
+b.disabled=true;
+b.textContent="Registering...";
+
+try{
+
+const d=await emailSettingsApiRequest({
+action:"configureDomain",
+senderEmail,
+senderName
+});
+
+if(d.settings)displayBusinessEmailSettings(d.settings);
+
+setBusinessEmailStatus(
+d.message||"Sending domain registered with Resend. Add the DNS records shown below.",
+"success"
+);
+
+}catch(e){
+
+setBusinessEmailStatus(
+"Could not register sending domain: "+e.message,
+"error"
+);
+
+}finally{
+
+businessEmailSettingsBusy=false;
+b.disabled=false;
+b.textContent="Register / Update Sending Domain";
+
+}
+
+}
+
+async function refreshBusinessEmailStatus(){
+
+if(businessEmailSettingsBusy)return;
+
+const b=$("refreshEmailStatusButton");
+
+businessEmailSettingsBusy=true;
+b.disabled=true;
+b.textContent="Refreshing...";
+
+try{
+
+const d=await emailSettingsApiRequest({
+action:"refreshStatus"
+});
+
+if(d.settings)displayBusinessEmailSettings(d.settings);
+
+setBusinessEmailStatus(
+d.message||"Latest Resend status retrieved.",
+"success"
+);
+
+}catch(e){
+
+setBusinessEmailStatus(
+"Could not refresh sending domain status: "+e.message,
+"error"
+);
+
+}finally{
+
+businessEmailSettingsBusy=false;
+b.disabled=false;
+b.textContent="Refresh Status";
+
+}
+
+}
+
+async function verifyBusinessEmailDomain(){
+
+if(businessEmailSettingsBusy)return;
+
+if(!businessEmailSettings.configured){
+
+setBusinessEmailStatus(
+"Register your sending domain first.",
+"error"
+);
+
+return;
+
+}
+
+const b=$("verifyEmailDomainButton");
+
+businessEmailSettingsBusy=true;
+b.disabled=true;
+b.textContent="Requesting...";
+
+try{
+
+const d=await emailSettingsApiRequest({
+action:"verifyDomain"
+});
+
+if(d.settings)displayBusinessEmailSettings(d.settings);
+
+setBusinessEmailStatus(
+d.message||"Verification request submitted. Resend may need time to detect DNS changes.",
+"success"
+);
+
+}catch(e){
+
+setBusinessEmailStatus(
+"Could not request domain verification: "+e.message,
+"error"
+);
+
+}finally{
+
+businessEmailSettingsBusy=false;
+b.disabled=false;
+b.textContent="Request Verification";
+
+}
+
+}
+
+/* WEBSITE CONNECTIONS */
+
+async function websiteApiRequest(url,options={}){
+
+const r=await fetch(url,{
+
+...options,
+
+credentials:"same-origin",
+
+cache:"no-store",
+
+headers:{
+"Accept":"application/json",
+...(options.headers||{})
+}
+
+});
+
+if(r.status===401){
+
+redirectToLogin();
+
+throw Error("Your login session has expired.");
+
+}
+
+let d;
+
+try{
+d=await r.json();
+}catch{
+throw Error("The server returned an unreadable response.");
+}
+
+if(r.status===403&&d.code==="SUBSCRIPTION_REQUIRED"){
+
+websiteConnectionsLocked=true;
+
+showWebsiteSubscriptionLock();
+
+const e=Error(
+d.error||"An active paid subscription is required."
+);
+
+e.code=d.code;
+
+throw e;
+
+}
+
+if(!r.ok){
+
+const e=Error(d.error||d.message||"Website request failed.");
+
+e.status=r.status;
+e.code=d.code||"";
+
+throw e;
+
+}
+
+return d;
+
+}
+
+function showWebsiteSubscriptionLock(){
+
+$("websiteSubscriptionLock").hidden=false;
+$("websiteConnectionContent").hidden=true;
+
+$("websiteConnectionsList").textContent=
+"Website connections require an active paid subscription.";
+
+$("websiteVerificationDetails").hidden=true;
+
+$("websiteConnectionStatus").textContent=
+"Website management is locked because this workspace does not have an active paid subscription.";
+
+}
+
+function clearWebsiteSubscriptionLock(){
+
+websiteConnectionsLocked=false;
+
+$("websiteSubscriptionLock").hidden=true;
+$("websiteConnectionContent").hidden=false;
+
+}
+
+function setWebsiteConnectionStatus(m,t=""){
+
+$("websiteConnectionStatus").textContent=m;
+
+$("websiteConnectionStatus").className=
+"connection-feedback"+(t?" "+t:"");
+
+}
+
+function formatWebsiteDate(v){
+
+if(!v)return "Not available";
+
+const d=new Date(v);
+
+return Number.isNaN(d.getTime())
+?String(v)
+:d.toLocaleString();
+
+}
+
+function renderWebsiteConnections(){
+
+const c=$("websiteConnectionsList");
+
+c.innerHTML="";
+
+if(!websiteConnections.length){
+
+c.textContent=
+"No websites have been connected to this workspace yet.";
+
+c.className="connection-empty";
+
+return;
+
+}
+
+c.className="";
+
+websiteConnections.forEach(w=>{
+
+const card=document.createElement("div");
+card.className="website-card";
+
+const top=document.createElement("div");
+top.className="website-card-top";
+
+const name=document.createElement("strong");
+name.textContent=w.domain||w.website_url||"Website";
+
+const badge=document.createElement("span");
+
+const s=String(
+w.verification_status||"pending"
+).toLowerCase();
+
+badge.className="connection-badge "+(
+s==="verified"?"verified":
+s==="pending"?"pending":"failed"
+);
+
+badge.textContent=s.replace(/_/g," ");
+
+top.append(name,badge);
+card.append(top);
+
+const meta=document.createElement("p");
+meta.className="website-meta";
+
+meta.textContent=
+(w.website_url||"")+
+" · Installation: "+
+String(w.installation_status||"not_installed").replace(/_/g," ")+
+" · Last checked: "+
+formatWebsiteDate(w.last_checked_at);
+
+card.append(meta);
+
+if(s!=="verified"){
+
+const b=document.createElement("button");
+
+b.className="primary";
+b.textContent="Verify Website";
+b.onclick=()=>verifyWebsiteConnection(w.id,b);
+
+card.append(b);
+
+}
+
+const show=document.createElement("button");
+
+show.className="secondary";
+show.textContent="Show DNS Instructions";
+show.style.marginLeft="8px";
+
+show.onclick=()=>setWebsiteConnectionStatus(
+"If you need a fresh DNS token, restart verification by reconnecting the domain or contact support."
+);
+
+card.append(show);
+c.append(card);
+
+});
+
+}
+
+async function loadWebsiteConnections(){
+
+if(websiteConnectionsBusy)return;
+
+websiteConnectionsBusy=true;
+
+$("refreshWebsitesButton").disabled=true;
+
+setWebsiteConnectionStatus("Checking website connection access...");
+
+try{
+
+const d=await websiteApiRequest("/api/website-connections");
+
+clearWebsiteSubscriptionLock();
+
+websiteConnections=Array.isArray(d.websites)
+?d.websites
+:[];
+
+renderWebsiteConnections();
+
+setWebsiteConnectionStatus(
+
+websiteConnections.length
+
+?"Loaded "+websiteConnections.length+" website connection(s)."
+
+:"Your workspace is ready for website connections."
+
+);
+
+}catch(e){
+
+if(
+e.code==="SUBSCRIPTION_REQUIRED"||
+websiteConnectionsLocked
+){
+
+showWebsiteSubscriptionLock();
+
+}else{
+
+setWebsiteConnectionStatus(
+"Could not load website connections: "+e.message,
+"error"
+);
+
+}
+
+}finally{
+
+websiteConnectionsBusy=false;
+
+$("refreshWebsitesButton").disabled=false;
+
+}
+
+}
+
+async function addWebsiteConnection(){
+
+if(websiteConnectionsBusy||websiteConnectionsLocked)return;
+
+const input=$("websiteUrlInput");
+const b=$("addWebsiteButton");
+const url=input.value.trim();
+
+if(!url){
+
+setWebsiteConnectionStatus(
+"Enter your website address first.",
+"error"
+);
+
+return;
+
+}
+
+b.disabled=true;
+
+try{
+
+const d=await websiteApiRequest(
+"/api/website-connections",
+{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({website_url:url})
+}
+);
+
+input.value="";
+
+await loadWebsiteConnections();
+
+if(d.verification){
+showWebsiteVerificationDetails(d.verification);
+}
+
+setWebsiteConnectionStatus(
+d.message||"Website connection created.",
+"success"
+);
+
+}catch(e){
+
+if(e.code!=="SUBSCRIPTION_REQUIRED"){
+
+setWebsiteConnectionStatus(
+"Could not connect website: "+e.message,
+"error"
+);
+
+}
+
+}finally{
+
+b.disabled=false;
+
+}
+
+}
+
+function showWebsiteVerificationDetails(v){
+
+latestVerificationDetails=v;
+
+$("dnsRecordType").textContent=v.record_type||"TXT";
+
+$("dnsRecordHost").textContent=v.host||"_rivetflow-verification";
+
+$("dnsRecordValue").textContent=v.value||"";
+
+$("dnsRecordExpiry").textContent=formatWebsiteDate(v.expires_at);
+
+$("dnsInstructions").textContent=
+v.instructions||"Add the TXT record to your DNS settings, then verify.";
+
+$("websiteVerificationDetails").hidden=false;
+
+}
+
+async function copyDnsField(id){
+
+try{
+
+await copyWidgetText($(id).textContent);
+
+setWebsiteConnectionStatus("DNS value copied.","success");
+
+}catch(e){
+
+setWebsiteConnectionStatus(e.message,"error");
+
+}
+
+}
+
+async function verifyWebsiteConnection(id,b){
+
+if(!id||websiteConnectionsBusy||websiteConnectionsLocked)return;
+
+websiteConnectionsBusy=true;
+
+if(b){
+b.disabled=true;
+b.textContent="Checking DNS...";
+}
+
+try{
+
+const d=await websiteApiRequest(
+"/api/website-connections/verify",
+{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({websiteId:id})
+}
+);
+
+websiteConnectionsBusy=false;
+
+await loadWebsiteConnections();
+
+setWebsiteConnectionStatus(
+d.message||(d.verified?"Domain verified.":"DNS record not found yet."),
+d.verified?"success":"error"
+);
+
+}catch(e){
+
+if(e.code!=="SUBSCRIPTION_REQUIRED"){
+
+setWebsiteConnectionStatus(
+"Verification failed: "+e.message,
+"error"
+);
+
+}
+
+}finally{
+
+websiteConnectionsBusy=false;
+
+if(b){
+b.disabled=false;
+b.textContent="Verify Website";
+}
+
+}
+
+}
+
+/* BUSINESS PROFILE AND WEBSITE AI */
+
+function conversationStorageKey(){
+
+return businessPublicKey
+?CONVERSATION_STORAGE_PREFIX+businessPublicKey
+:null;
+
+}
+
+function createConversationId(){
+
+if(crypto?.randomUUID){
+return crypto.randomUUID();
+}
+
+throw Error(
+"Your browser cannot create a secure conversation ID. Please update your browser."
+);
+
+}
+
+function isValidConversationId(v){
+
+return typeof v==="string"&&
+/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
+
+}
+
+function getOrCreateConversationId(){
+
+const k=conversationStorageKey();
+
+if(!k)throw Error("Business AI connection is not ready.");
+
+try{
+
+const old=localStorage.getItem(k);
+
+if(isValidConversationId(old)){
+
+conversationId=old;
+return old;
+
+}
+
+conversationId=createConversationId();
+
+localStorage.setItem(k,conversationId);
+
+return conversationId;
+
+}catch(e){
+
+conversationId=createConversationId();
+
+return conversationId;
+
+}
+
+}
+
+function saveConversationId(v){
+
+if(!isValidConversationId(v)){
+throw Error("Server returned an invalid conversation ID.");
+}
+
+conversationId=v;
+
+try{
+
+if(conversationStorageKey()){
+localStorage.setItem(conversationStorageKey(),v);
+}
+
+}catch{}
+
+}
+
+function addChatMessage(role,content,extra=""){
+
+const m=document.createElement("div");
+
+m.className="message "+
+(role==="user"?"user":"ai")+
+(extra?" "+extra:"");
+
+m.textContent=content;
+
+$("chatBox").append(m);
+
+$("chatBox").scrollTop=$("chatBox").scrollHeight;
+
+}
+
+function initializeChat(){
+
+$("chatBox").innerHTML="";
+
+try{
+
+getOrCreateConversationId();
+
+addChatMessage(
+"assistant",
+"Hello! I'm the AI assistant for "+
+businessProfile.businessName+
+". How can I help you today?"
+);
+
+$("chatMemoryStatus").textContent=
+"Persistent conversation memory is active.";
+
+}catch(e){
+
+addChatMessage(
+"assistant",
+"Conversation memory could not be initialized. "+e.message,
+"error"
+);
+
+}
+
+}
+
+function resetChat(){
+
+if(chatBusy)return;
+
+try{
+
+saveConversationId(createConversationId());
+
+$("chatBox").innerHTML="";
+
+addChatMessage(
+"assistant",
+"Hello! I'm the AI assistant for "+
+businessProfile.businessName+
+". How can I help you today?"
+);
+
+$("chatMemoryStatus").textContent=
+"New conversation started. Previous conversations remain saved.";
+
+}catch(e){
+
+$("chatMemoryStatus").textContent=e.message;
+
+}
+
+}
+
+function displayProfile(p){
+
+businessProfile={
+
+businessName:p.businessName||p.business_name||DEFAULT_PROFILE.businessName,
+
+industry:p.industry||DEFAULT_PROFILE.industry,
+
+description:p.description||"",
+
+services:cleanArray(p.services),
+
+serviceArea:p.serviceArea||p.service_area||"",
+
+tone:p.tone||DEFAULT_PROFILE.tone,
+
+goals:p.goals||DEFAULT_PROFILE.goals,
+
+policies:cleanArray(p.policies)
+
+};
+
+$("businessName").value=businessProfile.businessName;
+$("industry").value=businessProfile.industry;
+$("description").value=businessProfile.description;
+$("services").value=toLines(businessProfile.services);
+$("serviceArea").value=businessProfile.serviceArea;
+$("tone").value=businessProfile.tone;
+$("goals").value=businessProfile.goals;
+$("policies").value=toLines(businessProfile.policies);
+
+$("workspaceSubtitle").textContent=
+businessProfile.businessName+" workspace";
+
+$("settingsBusiness").value=businessProfile.businessName;
+
+}
+
+function getProfileFromForm(){
+
+return{
+
+businessName:$("businessName").value.trim(),
+
+industry:$("industry").value,
+
+description:$("description").value.trim(),
+
+services:cleanArray($("services").value),
+
+serviceArea:$("serviceArea").value.trim(),
+
+tone:$("tone").value,
+
+goals:$("goals").value.trim(),
+
+policies:cleanArray($("policies").value)
+
+};
+
+}
+
+async function loadBusinessProfile(){
+
+$("profileStatus").textContent=
+"Loading profile from cloud database...";
+
+try{
+
+const d=await apiRequest({action:"getProfile"});
+
+const p=d.profile||d.businessProfile;
+
+if(!p){
+throw Error("Server did not return a business profile.");
+}
+
+if(
+typeof d.publicKey!=="string"||
+!/^[a-f0-9]{64}$/.test(d.publicKey)
+){
+throw Error("Business AI connection key was not returned.");
+}
+
+businessPublicKey=d.publicKey;
+
+renderWidgetInstallCode();
+displayProfile(p);
+
+$("profileStatus").textContent=
+"✓ Business profile loaded from your private workspace.";
+
+$("activity").textContent=
+"Your business profile is connected to Cloudflare D1.";
+
+initializeChat();
+
+}catch(e){
+
+businessPublicKey=null;
+
+renderWidgetInstallCode();
+
+displayProfile(DEFAULT_PROFILE);
+
+$("profileStatus").textContent=
+"Could not load cloud profile: "+e.message;
+
+}
+
+}
+
+async function saveBusinessProfile(){
+
+const b=$("saveProfileButton");
+const p=getProfileFromForm();
+
+if(!p.businessName||!p.description){
+
+$("profileStatus").textContent=
+"Please enter a business name and description.";
+
+return;
+
+}
+
+b.disabled=true;
+
+try{
+
+const d=await apiRequest({
+action:"saveProfile",
+businessProfile:p
+});
+
+const old=businessPublicKey;
+
+if(d.publicKey){
+
+if(!/^[a-f0-9]{64}$/.test(d.publicKey)){
+throw Error("Invalid business AI key.");
+}
+
+businessPublicKey=d.publicKey;
+
+}
+
+renderWidgetInstallCode();
+
+displayProfile(d.profile||p);
+
+if(old!==businessPublicKey){
+initializeChat();
+}
+
+$("profileStatus").textContent=
+"✓ Business profile saved successfully to Cloudflare D1.";
+
+$("activity").textContent=
+"Business profile updated and saved.";
+
+}catch(e){
+
+$("profileStatus").textContent="Save failed: "+e.message;
+
+}finally{
+
+b.disabled=false;
+
+}
+
+}
+
+function restoreDefaultProfile(){
+
+displayProfile(DEFAULT_PROFILE);
+
+$("profileStatus").textContent=
+"Form reset. Press Save Business Profile to save changes.";
+
+}
+
+async function sendChat(){
+
+if(chatBusy)return;
+
+if(!businessPublicKey){
+
+addChatMessage(
+"assistant",
+"Business AI connection is not ready.",
+"error"
+);
+
+return;
+
+}
+
+const input=$("chatInput");
+const message=input.value.trim();
+
+if(!message)return;
+
+try{
+
+if(!isValidConversationId(conversationId)){
+getOrCreateConversationId();
+}
+
+}catch(e){
+
+addChatMessage("assistant",e.message,"error");
+
+return;
+
+}
+
+chatBusy=true;
+
+$("sendButton").disabled=true;
+
+input.disabled=true;
+
+addChatMessage("user",message);
+
+input.value="";
+
+try{
+
+const d=await apiRequest({
+publicKey:businessPublicKey,
+conversationId,
+message
+});
+
+if(d.conversationId){
+saveConversationId(d.conversationId);
+}
+
+addChatMessage(
+"assistant",
+d.reply||"I couldn't generate a response."
+);
+
+$("chatMemoryStatus").textContent="Conversation saved.";
+
+if(d.leadSaved){
+
+$("activity").textContent=
+"A new customer enquiry was saved.";
+
+await loadLeads();
+
+}
+
+}catch(e){
+
+addChatMessage(
+"assistant",
+"There was a problem connecting to the AI: "+e.message,
+"error"
+);
+
+$("chatMemoryStatus").textContent=
+"Message could not be confirmed as saved.";
+
+}finally{
+
+chatBusy=false;
+
+$("sendButton").disabled=false;
+
+input.disabled=false;
+input.focus();
+
+}
+
+}
+
+$("chatInput").addEventListener("keydown",e=>{
+
+if(e.key==="Enter"&&!e.shiftKey){
+
+e.preventDefault();
+
+sendChat();
+
+}
+
+});
+
+function runPhoneDemo(){
+
+$("phoneResult").textContent=
+"Phone AI simulation: "+
+businessProfile.businessName+
+" would answer the call and collect the enquiry. Live phone service is not connected yet.";
+
+}
+
+/* LEADS AND FOLLOW-UPS */
+
+function makeCell(v){
+
+const c=document.createElement("td");
+
+c.textContent=v||"—";
+
+return c;
+
+}
+
+function formatPriority(p){
+
+const v=String(p||"normal").toLowerCase();
+
+return ["urgent","high","normal","low"].includes(v)
+?v
+:"normal";
+
+}
+
+function addPriorityCell(row,p){
+
+const c=document.createElement("td");
+
+const s=document.createElement("span");
+
+const v=formatPriority(p);
+
+s.className="priority "+v;
+s.textContent=v;
+
+c.append(s);
+row.append(c);
+
+}
+
+function formatDate(v){
+
+if(!v)return "Not available";
+
+const d=new Date(v);
+
+return Number.isNaN(d.getTime())
+?v
+:d.toLocaleString();
+
+}
+
+function localDateKey(d=new Date()){
+
+return d.getFullYear()+
+"-"+
+String(d.getMonth()+1).padStart(2,"0")+
+"-"+
+String(d.getDate()).padStart(2,"0");
+
+}
+
+function isFollowUpCompleted(l){
+
+return l.follow_up_completed===true||
+l.follow_up_completed===1||
+l.follow_up_completed==="1";
+
+}
+
+function openLeadDetails(l){
+
+if(emailBusy)return;
+
+currentLead=l;
+editingCommunicationId=null;
+
+$("leadModal").hidden=false;
+
+$("saveEmailButton").textContent="Save Draft";
+
+$("detailName").textContent=l.customer_name||l.name||"—";
+$("detailService").textContent=l.service||"—";
+$("detailDate").textContent=formatDate(l.created_at);
+$("detailCurrentStatus").textContent=l.status||"New";
+$("detailCategory").textContent=l.category||"General";
+$("detailPriority").textContent=formatPriority(l.priority);
+
+$("detailSummary").textContent=
+l.ai_summary||"No AI summary available.";
+
+$("detailNextAction").textContent=
+l.next_action||"No recommendation available.";
+
+$("detailMessage").textContent=
+l.message||"No additional message provided.";
+
+$("detailPhone").textContent=l.phone||"Not provided";
+
+$("detailEmail").textContent=l.email||"Not provided";
+
+$("callLeadButton").style.display=l.phone?"inline-block":"none";
+
+$("callLeadButton").href=l.phone
+?"tel:"+l.phone.replace(/[^\d+]/g,"")
+:"#";
+
+$("emailLeadButton").style.display=l.email?"inline-block":"none";
+
+$("emailLeadButton").href=l.email?"mailto:"+l.email:"#";
+
+$("detailStatus").value=
+
+["New","Contacted","Booked","Closed"].find(
+x=>x.toLowerCase()===String(l.status||"New").toLowerCase()
+)||"New";
+
+$("detailPrioritySelect").value=formatPriority(l.priority);
+
+$("detailFollowUp").value=l.follow_up_at
+?l.follow_up_at.slice(0,10)
+:"";
+
+$("leadDetailStatus").textContent="";
+
+$("emailWorkspace").hidden=true;
+
+}
+
+function closeLeadDetails(){
+
+if(emailBusy||$("saveLeadStatusButton").disabled)return;
+
+$("leadModal").hidden=true;
+
+currentLead=null;
+editingCommunicationId=null;
+
+}
+
+$("leadModal").addEventListener("click",e=>{
+
+if(e.target===$("leadModal")){
+closeLeadDetails();
+}
+
+});
+
+document.addEventListener("keydown",e=>{
+
+if(e.key==="Escape"&&!$("leadModal").hidden){
+closeLeadDetails();
+}
+
+});
+
+async function saveLeadStatus(){
+
+if(!currentLead?.id){
+
+$("leadDetailStatus").textContent=
+"This lead has no record ID.";
+
+return;
+
+}
+
+const b=$("saveLeadStatusButton");
+
+b.disabled=true;
+
+const u={
+
+id:currentLead.id,
+
+status:$("detailStatus").value,
+
+priority:$("detailPrioritySelect").value,
+
+follow_up_at:$("detailFollowUp").value||null
+
+};
+
+try{
+
+const d=await readLeadResponse(
+await fetch("/api/leads",{
+
+method:"PATCH",
+
+credentials:"same-origin",
+
+cache:"no-store",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify(u)
+
+})
+);
+
+if(!d.success){
+
+throw Error(d.error||"Could not update lead.");
+
+}
+
+Object.assign(currentLead,u);
+
+$("leadDetailStatus").textContent="✓ Lead updates saved.";
+
+await loadLeads();
+
+currentLead=cachedLeads.find(x=>x.id===u.id)||currentLead;
+
+}catch(e){
+
+$("leadDetailStatus").textContent=e.message;
+
+}finally{
+
+b.disabled=false;
+
+}
+
+}
+
+function updateOverview(ls){
+
+$("leadCount").textContent=ls.length;
+
+$("urgentCount").textContent=
+ls.filter(l=>formatPriority(l.priority)==="urgent").length;
+
+$("highCount").textContent=
+ls.filter(l=>formatPriority(l.priority)==="high").length;
+
+$("followUpCount").textContent=
+ls.filter(l=>l.follow_up_at&&!isFollowUpCompleted(l)).length;
+
+}
+
+function createFollowupCard(l,done=false){
+
+const c=document.createElement("div");
+c.className="followup-card";
+
+const top=document.createElement("div");
+top.className="followup-top";
+
+const d=document.createElement("div");
+const n=document.createElement("div");
+const m=document.createElement("div");
+const dt=document.createElement("div");
+
+n.className="followup-name";
+n.textContent=l.customer_name||l.name||"Unnamed customer";
+
+m.className="followup-meta";
+
+m.textContent=
+(l.service||"Service not specified")+
+" · "+
+(l.status||"New")+
+" · Priority: "+
+formatPriority(l.priority);
+
+dt.className="followup-date";
+
+dt.textContent=done
+?"✓ Follow-up completed"
+:"Follow-up date: "+l.follow_up_at;
+
+d.append(n,m,dt);
+
+const p=document.createElement("span");
+
+p.className="priority "+formatPriority(l.priority);
+
+p.textContent=formatPriority(l.priority);
+
+top.append(d,p);
+c.append(top);
+
+const a=document.createElement("div");
+
+a.className="followup-action";
+
+a.textContent=
+"Recommended next action: "+
+(l.next_action||"Review enquiry and contact customer.");
+
+c.append(a);
+
+const btns=document.createElement("div");
+
+btns.className="followup-buttons";
+
+const view=document.createElement("button");
+
+view.className="secondary";
+view.textContent="View Lead";
+view.onclick=()=>openLeadDetails(l);
+
+btns.append(view);
+
+const email=document.createElement("button");
+
+email.className="primary";
+
+email.textContent=l.email&&String(l.email).trim()
+?"Open Email Workspace"
+:"No Email Address";
+
+email.disabled=!(l.email&&String(l.email).trim());
+
+if(!email.disabled){
+email.onclick=()=>openLeadEmailWorkspace(l);
+}
+
+btns.append(email);
+
+const toggle=document.createElement("button");
+
+toggle.className=done?"secondary":"success-button";
+
+toggle.textContent=done?"Reopen Follow-Up":"Mark Complete";
+
+toggle.onclick=()=>setFollowUpCompleted(l,!done);
+
+btns.append(toggle);
+
+c.append(btns);
+
+return c;
+
+}
+
+function renderFollowupList(id,ls,msg,done=false){
+
+const c=$(id);
+
+c.innerHTML="";
+
+if(!ls.length){
+
+const p=document.createElement("p");
+
+p.className="empty-state";
+
+p.textContent=msg;
+
+c.append(p);
+
+return;
+
+}
+
+ls.forEach(l=>c.append(createFollowupCard(l,done)));
+
+}
+
+function renderFollowups(ls){
+
+const today=localDateKey();
+
+const active=ls.filter(
+l=>l.follow_up_at&&!isFollowUpCompleted(l)
+);
+
+const completed=ls.filter(
+l=>l.follow_up_at&&isFollowUpCompleted(l)
+);
+
+const overdue=active.filter(
+l=>String(l.follow_up_at).slice(0,10)<today
+);
+
+const due=active.filter(
+l=>String(l.follow_up_at).slice(0,10)===today
+);
+
+const upcoming=active.filter(
+l=>String(l.follow_up_at).slice(0,10)>today
+);
+
+const sort=(a,b)=>
+String(a.follow_up_at).localeCompare(String(b.follow_up_at));
+
+overdue.sort(sort);
+due.sort(sort);
+upcoming.sort(sort);
+completed.sort((a,b)=>sort(b,a));
+
+$("dueTodayCount").textContent=due.length;
+$("overdueCount").textContent=overdue.length;
+$("upcomingCount").textContent=upcoming.length;
+$("completedCount").textContent=completed.length;
+
+renderFollowupList("overdueList",overdue,"No overdue follow-ups.");
+
+renderFollowupList("dueTodayList",due,"No follow-ups due today.");
+
+renderFollowupList("upcomingList",upcoming,"No upcoming follow-ups.");
+
+renderFollowupList(
+"completedList",
+completed,
+"No completed follow-ups yet.",
+true
+);
+
+$("followupStatus").textContent=
+"Showing "+active.length+
+" active and "+completed.length+
+" completed follow-up task(s).";
+
+}
+
+async function setFollowUpCompleted(l,done){
+
+if(followupBusy||aiFollowupBusy||!l?.id)return;
+
+followupBusy=true;
+
+try{
+
+const d=await readLeadResponse(
+
+await fetch("/api/leads",{
+
+method:"PATCH",
+
+credentials:"same-origin",
+
+cache:"no-store",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+id:l.id,
+follow_up_completed:done?1:0
+})
+
+})
+
+);
+
+if(!d.success){
+
+throw Error(d.error||"Could not update follow-up.");
+
+}
+
+l.follow_up_completed=done?1:0;
+
+const c=cachedLeads.find(x=>x.id===l.id);
+
+if(c)c.follow_up_completed=l.follow_up_completed;
+
+$("activity").textContent=done
+?"Follow-up marked completed."
+:"Follow-up reopened.";
+
+renderFollowups(cachedLeads);
+
+}catch(e){
+
+$("followupStatus").textContent=
+"Update failed: "+e.message;
+
+}finally{
+
+followupBusy=false;
+
+}
+
+}
+
+async function loadLeads(){
+
+try{
+
+const d=await readLeadResponse(
+
+await fetch("/api/leads",{
+
+credentials:"same-origin",
+
+cache:"no-store"
+
+})
+
+);
+
+const ls=Array.isArray(d)?d:(d.leads||[]);
+
+cachedLeads=ls;
+
+leadsLoaded=true;
+
+updateOverview(ls);
+
+renderFollowups(ls);
+
+$("leadsTable").innerHTML="";
+
+if(!ls.length){
+
+$("leadsTable").innerHTML=
+'<tr><td colspan="5" class="empty-state">No leads yet.</td></tr>';
+
+}else{
+
+ls.forEach(l=>{
+
+const r=document.createElement("tr");
+
+r.className="lead-row";
+r.tabIndex=0;
+
+r.setAttribute("role","button");
+
+r.append(
+makeCell(l.customer_name||l.name),
+makeCell(l.service)
+);
+
+addPriorityCell(r,l.priority);
+
+r.append(
+makeCell(l.category||"General"),
+makeCell(l.status||"New")
+);
+
+r.onclick=()=>openLeadDetails(l);
+
+r.onkeydown=e=>{
+
+if(e.key==="Enter"||e.key===" "){
+
+e.preventDefault();
+
+openLeadDetails(l);
+
+}
+
+};
+
+$("leadsTable").append(r);
+
+});
+
+}
+
+renderEmailLeadList(ls);
+
+if(inboxLoaded&&!inboxUpdating){
+renderInbox();
+}
+
+}catch(e){
+
+leadsLoaded=false;
+
+$("leadsTable").innerHTML=
+'<tr><td colspan="5" class="empty-state">Could not load leads.</td></tr>';
+
+$("leadStatus").textContent=e.message;
+
+$("followupStatus").textContent=
+"Could not load follow-up tasks: "+e.message;
+
+$("emailCentreStatus").textContent=
+"Could not load email leads: "+e.message;
+
+if(inboxLoaded&&!inboxUpdating){
+renderInbox();
+}
+
+}
+
+}
+
+async function addLead(){
+
+const b=$("addLeadButton");
+
+const l={
+
+customer_name:$("leadName").value.trim(),
+
+email:$("leadEmail").value.trim(),
+
+phone:$("leadPhone").value.trim(),
+
+service:$("leadService").value.trim(),
+
+message:$("leadMessage").value.trim()
+
+};
+
+if(!l.customer_name||!l.service){
+
+$("leadStatus").textContent=
+"Enter the customer's name and requested service.";
+
+return;
+
+}
+
+b.disabled=true;
+
+try{
+
+const d=await readLeadResponse(
+
+await fetch("/api/leads",{
+
+method:"POST",
+
+credentials:"same-origin",
+
+cache:"no-store",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify(l)
+
+})
+
+);
+
+if(!d.success){
+throw Error(d.error||"Unable to save lead.");
+}
+
+[
+"leadName",
+"leadEmail",
+"leadPhone",
+"leadService",
+"leadMessage"
+].forEach(id=>$(id).value="");
+
+$("leadStatus").textContent="Lead saved successfully.";
+
+await loadLeads();
+
+}catch(e){
+
+$("leadStatus").textContent=
+"Could not save lead: "+e.message;
+
+}finally{
+
+b.disabled=false;
+
+}
+
+}
+
+/* UNIFIED INBOX */
+
+function setInboxStatus(message,type=""){
+
+const el=$("inboxStatus");
+
+el.textContent=message;
+
+el.className="inbox-status"+(type?" "+type:"");
+
+}
+
+async function inboxApiRequest(url,options={}){
+
+const r=await fetch(url,{
+
+...options,
+
+credentials:"same-origin",
+
+cache:"no-store",
+
+headers:{
+"Accept":"application/json",
+...(options.headers||{})
+}
+
+});
+
+if(r.status===401){
+
+redirectToLogin();
+
+throw Error("Your login session has expired. Please sign in again.");
+
+}
+
+let d;
+
+try{
+d=await r.json();
+}catch{
+throw Error("The inbox returned an unreadable response.");
+}
+
+if(!r.ok||d.success!==true){
+
+throw Error(d.error||d.message||"Inbox request failed.");
+
+}
+
+return d;
+
+}
+
+function formatInboxAddresses(value){
+
+if(!value)return "Not available";
+
+if(Array.isArray(value)){
+return value.map(String).join(", ");
+}
+
+try{
+
+const parsed=JSON.parse(value);
+
+if(Array.isArray(parsed)){
+return parsed.map(String).join(", ");
+}
+
+}catch{}
+
+return String(value);
+
+}
+
+function createInboxElement(tag,className,text){
+
+const el=document.createElement(tag);
+
+if(className)el.className=className;
+
+if(text!==undefined)el.textContent=text;
+
+return el;
+
+}
+
+function createInboxButton(label,className,handler){
+
+const b=createInboxElement("button",className,label);
+
+b.type="button";
+
+b.disabled=inboxUpdating||inboxBusy;
+
+b.onclick=handler;
+
+return b;
+
+}
+
+function changeInboxFilter(){
+
+if(inboxUpdating)return;
+
+loadInbox();
+
+}
+
+function renderInbox(){
+
+const container=$("inboxMessages");
+
+container.replaceChildren();
+
+const unread=inboxMessages.filter(
+m=>m.status==="unread"
+).length;
+
+const linked=inboxMessages.filter(
+m=>Boolean(m.lead_id)
+).length;
+
+$("inboxCount").textContent=
+
+"Showing "+inboxMessages.length+
+" message(s) · "+unread+
+" unread · "+linked+
+" linked to leads";
+
+if(!inboxMessages.length){
+
+container.append(
+
+createInboxElement(
+"div",
+"connection-empty",
+"No messages found for this filter."
+)
+
+);
+
+return;
+
+}
+
+inboxMessages.forEach(message=>{
+
+const status=
+
+["unread","read","archived"].includes(message.status)
+
+?message.status
+
+:"read";
+
+const card=createInboxElement(
+"div",
+"inbox-message"+(status==="unread"?" unread":"")
+);
+
+const head=createInboxElement(
+"div",
+"inbox-message-head"
+);
+
+const subject=createInboxElement(
+"div",
+"inbox-subject",
+message.subject||"(No subject)"
+);
+
+const badge=createInboxElement(
+"span",
+"badge",
+status
+);
+
+head.append(subject,badge);
+
+const meta=createInboxElement(
+"div",
+"inbox-meta"
+);
+
+meta.textContent=
+
+"From: "+(message.from_email||"Unknown sender")+
+"\nTo: "+formatInboxAddresses(message.to_email)+
+"\nReceived: "+formatDate(
+message.received_at||message.created_at
+);
+
+meta.style.whiteSpace="pre-wrap";
+
+const body=createInboxElement(
+
+"div",
+
+"inbox-body",
+
+message.body_text||"No plain-text message body is available."
+
+);
+
+card.append(head,meta,body);
+
+let attachments=[];
+
+try{
+
+attachments=Array.isArray(message.attachments_json)
+
+?message.attachments_json
+
+:JSON.parse(message.attachments_json||"[]");
+
+}catch{}
+
+if(Array.isArray(attachments)&&attachments.length){
+
+card.append(
+
+createInboxElement(
+"p",
+"muted",
+attachments.length+
+" attachment(s) received. Attachment viewing is not available yet."
+)
+
+);
+
+}
+
+const linkedLead=cachedLeads.find(
+l=>String(l.id)===String(message.lead_id)
+);
+
+const linkArea=createInboxElement(
+"div",
+"inbox-link"
+);
+
+const label=createInboxElement(
+"label",
+"",
+"Linked CRM lead"
+);
+
 const select=document.createElement("select");
+
 select.setAttribute("aria-label","Linked CRM lead");
+
 const none=document.createElement("option");
+
 none.value="";
 none.textContent="No linked lead";
+
 select.append(none);
+
 cachedLeads.forEach(lead=>{
+
 if(!lead.id)return;
+
 const option=document.createElement("option");
+
 option.value=String(lead.id);
-option.textContent=(lead.customer_name||lead.name||"Unnamed customer")+(lead.email?" — "+lead.email:"");
+
+option.textContent=
+
+(lead.customer_name||lead.name||"Unnamed customer")+
+
+(lead.email?" — "+lead.email:"");
+
 select.append(option);
+
 });
+
 if(message.lead_id&&!linkedLead){
+
 const existing=document.createElement("option");
+
 existing.value=String(message.lead_id);
-existing.textContent=message.matched_lead_name||"Currently linked lead";
+
+existing.textContent=
+message.matched_lead_name||"Currently linked lead";
+
 select.append(existing);
+
 }
-select.value=message.lead_id?String(message.lead_id):"";
-select.disabled=!leadsLoaded||inboxUpdating||inboxBusy;
-select.onchange=()=>updateInboxMessage(message.id,{lead_id:select.value||null});
+
+select.value=message.lead_id
+?String(message.lead_id)
+:"";
+
+select.disabled=
+!leadsLoaded||inboxUpdating||inboxBusy;
+
+select.onchange=()=>updateInboxMessage(
+
+message.id,
+
+{lead_id:select.value||null}
+
+);
+
 linkArea.append(label,select);
+
 if(message.lead_id){
-linkArea.append(createInboxElement("p","muted","Linked to: "+(linkedLead?.customer_name||linkedLead?.name||message.matched_lead_name||"CRM lead")));
+
+linkArea.append(
+
+createInboxElement(
+
+"p",
+
+"muted",
+
+"Linked to: "+
+
+(
+linkedLead?.customer_name||
+linkedLead?.name||
+message.matched_lead_name||
+"CRM lead"
+)
+
+)
+
+);
+
 }else{
-linkArea.append(createInboxElement("p","muted","This message is not linked to a CRM lead."));
+
+linkArea.append(
+
+createInboxElement(
+"p",
+"muted",
+"This message is not linked to a CRM lead."
+)
+
+);
+
 }
+
 card.append(linkArea);
-const actions=createInboxElement("div","inbox-actions");
+
+const actions=createInboxElement(
+"div",
+"inbox-actions"
+);
+
 if(status==="archived"){
-actions.append(createInboxButton("Restore to Inbox","secondary",()=>updateInboxMessage(message.id,{status:"read"})));
+
+actions.append(
+
+createInboxButton(
+
+"Restore to Inbox",
+
+"secondary",
+
+()=>updateInboxMessage(
+message.id,
+{status:"read"}
+)
+
+)
+
+);
+
 }else{
-actions.append(createInboxButton(status==="unread"?"Mark as Read":"Mark as Unread","secondary",()=>updateInboxMessage(message.id,{status:status==="unread"?"read":"unread"})));
-actions.append(createInboxButton("Archive","secondary",()=>updateInboxMessage(message.id,{status:"archived"})));
+
+actions.append(
+
+createInboxButton(
+
+status==="unread"?"Mark as Read":"Mark as Unread",
+
+"secondary",
+
+()=>updateInboxMessage(
+message.id,
+{status:status==="unread"?"read":"unread"}
+)
+
+)
+
+);
+
+actions.append(
+
+createInboxButton(
+
+"Archive",
+
+"secondary",
+
+()=>updateInboxMessage(
+message.id,
+{status:"archived"}
+)
+
+)
+
+);
+
 }
+
 if(linkedLead){
-actions.append(createInboxButton("View Linked Lead","secondary",()=>openLeadDetails(linkedLead)));
+
+actions.append(
+
+createInboxButton(
+
+"View Linked Lead",
+
+"secondary",
+
+()=>openLeadDetails(linkedLead)
+
+)
+
+);
+
 if(linkedLead.email){
-actions.append(createInboxButton("Open Email Workspace","primary",()=>openLeadEmailWorkspace(linkedLead)));
+
+actions.append(
+
+createInboxButton(
+
+"Open Email Workspace",
+
+"primary",
+
+()=>openLeadEmailWorkspace(linkedLead)
+
+)
+
+);
+
 }
+
 }
+
 card.append(actions);
+
 container.append(card);
+
 });
+
 }
+
 async function loadInbox(){
+
 if(inboxUpdating)return false;
+
 const version=++inboxRequestVersion;
+
 const filter=$("inboxFilter").value;
-const url="/api/inbox"+(["unread","read","archived"].includes(filter)?"?status="+encodeURIComponent(filter):"");
+
+const url="/api/inbox"+
+
+(
+["unread","read","archived"].includes(filter)
+
+?"?status="+encodeURIComponent(filter)
+
+:""
+);
+
 inboxBusy=true;
+
 $("refreshInboxButton").disabled=true;
+
 $("refreshInboxButton").textContent="Loading...";
+
 setInboxStatus("Loading incoming emails...");
+
 $("inboxMessages").replaceChildren();
+
 $("inboxCount").textContent="";
+
 try{
+
 const d=await inboxApiRequest(url);
+
 if(version!==inboxRequestVersion)return false;
-if(!Array.isArray(d.messages))throw Error("The server did not return a message list.");
+
+if(!Array.isArray(d.messages)){
+
+throw Error("The server did not return a message list.");
+
+}
+
 inboxMessages=d.messages;
+
 inboxLoaded=true;
+
 inboxBusy=false;
+
 renderInbox();
-setInboxStatus("✓ Inbox loaded from your private workspace.","success");
+
+setInboxStatus(
+
+"✓ Inbox loaded from your private workspace.",
+
+"success"
+
+);
+
 return true;
+
 }catch(e){
+
 if(version!==inboxRequestVersion)return false;
+
 inboxLoaded=false;
+
 inboxMessages=[];
+
 $("inboxMessages").replaceChildren();
+
 $("inboxCount").textContent="";
-setInboxStatus("Could not load inbox: "+e.message,"error");
+
+setInboxStatus(
+
+"Could not load inbox: "+e.message,
+
+"error"
+
+);
+
 return false;
+
 }finally{
+
 if(version===inboxRequestVersion){
+
 inboxBusy=false;
+
 $("refreshInboxButton").disabled=false;
+
 $("refreshInboxButton").textContent="Refresh Inbox";
+
 }
+
 }
+
 }
+
 async function updateInboxMessage(id,patch){
+
 if(!id||inboxUpdating||inboxBusy)return;
+
 inboxUpdating=true;
+
 $("inboxFilter").disabled=true;
+
 $("refreshInboxButton").disabled=true;
+
 renderInbox();
+
 setInboxStatus("Saving message update...");
+
 let saved=false;
+
 try{
+
 await inboxApiRequest("/api/inbox",{
+
 method:"PATCH",
+
 headers:{"Content-Type":"application/json"},
+
 body:JSON.stringify({id,...patch})
+
 });
+
 saved=true;
+
 }catch(e){
-setInboxStatus("Could not update message: "+e.message,"error");
+
+setInboxStatus(
+
+"Could not update message: "+e.message,
+
+"error"
+
+);
+
 }finally{
+
 inboxUpdating=false;
+
 $("inboxFilter").disabled=false;
+
 $("refreshInboxButton").disabled=false;
+
 }
+
 if(saved){
+
 const refreshed=await loadInbox();
+
 if(refreshed){
-setInboxStatus("✓ Message updated successfully.","success");
-$("activity").textContent="Customer inbox message updated.";
+
+setInboxStatus(
+
+"✓ Message updated successfully.",
+
+"success"
+
+);
+
+$("activity").textContent=
+"Customer inbox message updated.";
+
 }else{
-setInboxStatus("Message update was accepted, but the inbox could not refresh. Please refresh manually.","error");
+
+setInboxStatus(
+
+"Message update was accepted, but the inbox could not refresh. Please refresh manually.",
+
+"error"
+
+);
+
 }
+
 }else{
+
 renderInbox();
+
 }
+
 }
 
 /* EMAIL CENTRE */
-function renderEmailLeadList(ls){const c=$("emailLeadList");if(!c)return;c.innerHTML="";const eligible=ls.filter(l=>typeof l.email==="string"&&l.email.trim());$("emailCentreStatus").textContent=eligible.length+" lead(s) have an email address and can be followed up.";if(!eligible.length){const e=document.createElement("div");e.className="connection-empty";e.textContent="No leads with email addresses yet. Add an email address when creating a lead, or update an existing lead.";c.append(e);return}eligible.forEach(l=>{const card=document.createElement("div");card.className="email-lead-card";const top=document.createElement("div");top.className="email-card-top";const info=document.createElement("div"),name=document.createElement("div"),meta=document.createElement("div");name.className="email-lead-name";name.textContent=l.customer_name||l.name||"Unnamed customer";meta.className="email-lead-meta";meta.textContent=l.email+" · "+(l.service||"Service not specified")+" · "+(l.status||"New");info.append(name,meta);const p=document.createElement("span");p.className="priority "+formatPriority(l.priority);p.textContent=formatPriority(l.priority);top.append(info,p);card.append(top);const b=document.createElement("button");b.className="primary";b.style.marginTop="12px";b.textContent="Open Email Workspace";b.onclick=()=>openLeadEmailWorkspace(l);card.append(b);c.append(card)})}
-function setEmailStatus(message,type=""){const e=$("emailEditorStatus");e.textContent=message;e.className="email-status"+(type?" "+type:"")}
-function resetEmailDraftEditor(){editingCommunicationId=null;$("saveEmailButton").textContent="Save Draft"}
-async function emailApiRequest(url,options={}){const r=await fetch(url,{...options,credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json",...(options.headers||{})}});if(r.status===401){redirectToLogin();throw Error("Your login session has expired. Please sign in again.")}let d;try{d=await r.json()}catch{throw Error("The server returned an unreadable response.")}if(!r.ok){const e=Error(d.error||d.message||(d.code==="SUBSCRIPTION_REQUIRED"?"An active paid subscription is required to generate AI emails.":"Email request failed."));e.status=r.status;e.code=d.code||"";throw e}return d}
-function openLeadEmailWorkspace(l){if(emailBusy)return;openLeadDetails(l);resetEmailDraftEditor();$("emailWorkspace").hidden=false;$("emailRecipient").value=l.email||"";$("emailSender").value=isBusinessEmailVerified()?businessEmailSettings.senderEmail:"";$("emailPurpose").value="Follow up on the customer's "+(l.service||"")+" enquiry";$("emailSubject").value="";$("emailBody").value="";if(isBusinessEmailVerified())setEmailStatus("Verified sender: "+businessEmailSettings.senderName+" <"+businessEmailSettings.senderEmail+">. Generate or write your email, then save and review it before sending.");else setEmailStatus("Your business sending domain is not verified yet. You can prepare and save drafts, but sending is disabled. Configure it under Business Profile → Business Email Setup.","error");loadLeadEmailHistory();$("emailWorkspace").scrollIntoView({behavior:"smooth",block:"start"})}
-function editLeadEmailDraft(item){if(emailBusy||!currentLead?.id||!item?.id||item.status!=="draft")return;editingCommunicationId=item.id;$("emailRecipient").value=item.recipient_email||"";$("emailSubject").value=item.subject||"";$("emailBody").value=item.body||"";$("saveEmailButton").textContent="Update Draft";setEmailStatus("Editing saved draft. Your changes will update this draft, not create a new one.");$("emailRecipient").focus();$("emailWorkspace").scrollIntoView({behavior:"smooth",block:"start"})}
-async function generateLeadEmail(){if(emailBusy||!currentLead?.id)return;const b=$("generateEmailButton");emailBusy=true;b.disabled=true;b.textContent="Generating...";resetEmailDraftEditor();setEmailStatus("Generating a personalized email draft...");try{const d=await emailApiRequest("/api/lead-email-generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({leadId:currentLead.id,purpose:$("emailPurpose").value.trim()||"Follow up on the customer's enquiry"})});const c=d.communication||{};$("emailRecipient").value=c.recipientEmail||currentLead.email||"";$("emailSubject").value=c.subject||"";$("emailBody").value=c.body||"";if(c.id){editingCommunicationId=c.id;$("saveEmailButton").textContent="Update Draft"}setEmailStatus(d.message||"AI email generated and saved as a draft.","success");await loadLeadEmailHistory()}catch(e){setEmailStatus(e.code==="SUBSCRIPTION_REQUIRED"?"AI email generation requires an active paid subscription. Your existing drafts remain available.":"Could not generate email: "+e.message,"error")}finally{emailBusy=false;b.disabled=false;b.textContent="Generate AI Email"}}
-async function saveLeadEmailDraft(){if(emailBusy||!currentLead?.id)return;const recipient=$("emailRecipient").value.trim(),subject=$("emailSubject").value.trim(),body=$("emailBody").value.trim();if(!recipient||!subject||!body){setEmailStatus("Enter a recipient email, subject and message before saving.","error");return}const b=$("saveEmailButton"),wasEditing=Boolean(editingCommunicationId),communicationId=editingCommunicationId;emailBusy=true;b.disabled=true;b.textContent=wasEditing?"Updating...":"Saving...";try{let d;if(wasEditing){d=await emailApiRequest("/api/lead-communications",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({communicationId,recipientEmail:recipient,subject,body})});resetEmailDraftEditor();setEmailStatus(d.message||"Email draft updated successfully.","success")}else{d=await emailApiRequest("/api/lead-communications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({leadId:currentLead.id,recipientEmail:recipient,subject,body})});if(d.communication?.id)editingCommunicationId=d.communication.id;setEmailStatus(d.message||"Email draft saved successfully.","success")}await loadLeadEmailHistory()}catch(e){setEmailStatus((wasEditing?"Could not update draft: ":"Could not save draft: ")+e.message,"error")}finally{emailBusy=false;b.disabled=false;b.textContent=editingCommunicationId?"Update Draft":"Save Draft"}}
-async function sendLeadEmail(communicationId,b){
-if(emailBusy||!currentLead?.id||!communicationId)return;
-if(!isBusinessEmailVerified()){setEmailStatus("Sending is disabled until your business sending domain is verified under Business Profile → Business Email Setup.","error");return}
-const confirmed=window.confirm("Send this email to the customer now from "+businessEmailSettings.senderEmail+"? This will submit the saved message to the email provider.");
-if(!confirmed)return;
-emailBusy=true;
-if(b){b.disabled=true;b.textContent="Sending..."}
-setEmailStatus("Submitting your approved email to the email provider...");
-try{
-const d=await emailApiRequest("/api/lead-email-send",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({communicationId})
-});
-if(editingCommunicationId===communicationId)resetEmailDraftEditor();
-setEmailStatus(d.message||"Email accepted by the provider.","success");
-await loadLeadEmailHistory();
-}catch(e){
-setEmailStatus("Email was not confirmed as sent: "+e.message,"error");
-await loadLeadEmailHistory();
-}finally{
-emailBusy=false;
-}
-}
-async function loadLeadEmailHistory(){
-if(!currentLead?.id)return;
-const leadId=currentLead.id;
-const c=$("emailHistory");
-c.innerHTML='<p class="muted">Loading communication history...</p>';
-try{
-const d=await emailApiRequest("/api/lead-communications?leadId="+encodeURIComponent(leadId));
-if(currentLead?.id!==leadId)return;
-const items=Array.isArray(d.communications)?d.communications:[];
+
+function renderEmailLeadList(ls){
+
+const c=$("emailLeadList");
+
+if(!c)return;
+
 c.innerHTML="";
-if(!items.length){
-const p=document.createElement("p");
-p.className="muted";
-p.textContent="No email drafts or communication history for this lead yet.";
-c.append(p);
+
+const eligible=ls.filter(
+
+l=>typeof l.email==="string"&&l.email.trim()
+
+);
+
+$("emailCentreStatus").textContent=
+
+eligible.length+
+
+" lead(s) have an email address and can be followed up.";
+
+if(!eligible.length){
+
+const e=document.createElement("div");
+
+e.className="connection-empty";
+
+e.textContent=
+"No leads with email addresses yet. Add an email address when creating a lead, or update an existing lead.";
+
+c.append(e);
+
 return;
+
 }
-items.forEach(item=>{
+
+eligible.forEach(l=>{
+
 const card=document.createElement("div");
-card.className="email-history-item";
-const head=document.createElement("div");
-head.className="email-history-head";
-const subject=document.createElement("strong");
-subject.textContent=item.subject||"(No subject)";
-const status=document.createElement("span");
-status.className="badge";
-status.textContent=String(item.status||"draft").toUpperCase();
-head.append(subject,status);
+
+card.className="email-lead-card";
+
+const top=document.createElement("div");
+
+top.className="email-card-top";
+
+const info=document.createElement("div");
+
+const name=document.createElement("div");
+
 const meta=document.createElement("div");
+
+name.className="email-lead-name";
+
+name.textContent=
+l.customer_name||l.name||"Unnamed customer";
+
 meta.className="email-lead-meta";
-meta.textContent="To: "+(item.recipient_email||"—")+(item.sender_email?" · From: "+item.sender_email:"")+" · "+formatDate(item.sent_at||item.created_at);
-const body=document.createElement("div");
-body.className="email-history-body";
-body.textContent=item.body||"";
-card.append(head,meta,body);
-if(item.status==="draft"&&item.id){
-const actions=document.createElement("div");
-actions.className="email-actions";
-actions.style.marginTop="12px";
-const edit=document.createElement("button");
-edit.className="secondary";
-edit.textContent="Edit Draft";
-edit.onclick=()=>editLeadEmailDraft(item);
-const send=document.createElement("button");
-send.className="primary";
-send.textContent="Send Email";
-send.dataset.sendEmail="true";
-send.disabled=!isBusinessEmailVerified();
-send.title=isBusinessEmailVerified()?"":"Verify your business sending domain before sending.";
-send.onclick=()=>sendLeadEmail(item.id,send);
-actions.append(edit,send);
-card.append(actions);
-}else if(item.status==="sending"){
-const pending=document.createElement("p");
-pending.className="email-status";
-pending.textContent="This email is currently being processed. Refresh the history to check its status.";
-card.append(pending);
-}else if(item.status==="sent"){
-const sent=document.createElement("p");
-sent.className="email-status success";
-sent.textContent="✓ Email sent successfully.";
-card.append(sent);
-}else if(item.status==="failed"){
-const failed=document.createElement("p");
-failed.className="email-status error";
-failed.textContent="Email sending failed. The saved message remains in your history.";
-card.append(failed);
-}
+
+meta.textContent=
+
+l.email+
+
+" · "+
+
+(l.service||"Service not specified")+
+
+" · "+
+
+(l.status||"New");
+
+info.append(name,meta);
+
+const p=document.createElement("span");
+
+p.className="priority "+formatPriority(l.priority);
+
+p.textContent=formatPriority(l.priority);
+
+top.append(info,p);
+
+card.append(top);
+
+const b=document.createElement("button");
+
+b.className="primary";
+
+b.style.marginTop="12px";
+
+b.textContent="Open Email Workspace";
+
+b.onclick=()=>openLeadEmailWorkspace(l);
+
+card.append(b);
+
 c.append(card);
+
 });
+
+}
+
+function setEmailStatus(message,type=""){
+
+const e=$("emailEditorStatus");
+
+e.textContent=message;
+
+e.className="email-status"+(type?" "+type:"");
+
+}
+
+function resetEmailDraftEditor(){
+
+editingCommunicationId=null;
+
+$("saveEmailButton").textContent="Save Draft";
+
+}
+
+async function emailApiRequest(url,options={}){
+
+const r=await fetch(url,{
+
+...options,
+
+credentials:"same-origin",
+
+cache:"no-store",
+
+headers:{
+
+"Accept":"application/json",
+
+...(options.headers||{})
+
+}
+
+});
+
+if(r.status===401){
+
+redirectToLogin();
+
+throw Error("Your login session has expired. Please sign in again.");
+
+}
+
+let d;
+
+try{
+
+d=await r.json();
+
+}catch{
+
+throw Error("The server returned an unreadable response.");
+
+}
+
+if(!r.ok){
+
+const e=Error(
+
+d.error||
+
+d.message||
+
+(
+
+d.code==="SUBSCRIPTION_REQUIRED"
+
+?"An active paid subscription is required to generate AI emails."
+
+:"Email request failed."
+
+)
+
+);
+
+e.status=r.status;
+
+e.code=d.code||"";
+
+throw e;
+
+}
+
+return d;
+
+}
+
+function openLeadEmailWorkspace(l){
+
+if(emailBusy)return;
+
+openLeadDetails(l);
+
+resetEmailDraftEditor();
+
+$("emailWorkspace").hidden=false;
+
+$("emailRecipient").value=l.email||"";
+
+$("emailSender").value=isBusinessEmailVerified()
+
+?businessEmailSettings.senderEmail
+
+:"";
+
+$("emailPurpose").value=
+
+"Follow up on the customer's "+(l.service||"")+" enquiry";
+
+$("emailSubject").value="";
+
+$("emailBody").value="";
+
+if(isBusinessEmailVerified()){
+
+setEmailStatus(
+
+"Verified sender: "+
+
+businessEmailSettings.senderName+
+
+" <"+businessEmailSettings.senderEmail+
+
+">. Generate or write your email, then save and review it before sending."
+
+);
+
+}else{
+
+setEmailStatus(
+
+"Your business sending domain is not verified yet. You can prepare and save drafts, but sending is disabled. Configure it under Business Profile → Business Email Setup.",
+
+"error"
+
+);
+
+}
+
+loadLeadEmailHistory();
+
+$("emailWorkspace").scrollIntoView({
+
+behavior:"smooth",
+
+block:"start"
+
+});
+
+}
+
+function editLeadEmailDraft(item){
+
+if(
+emailBusy||
+!currentLead?.id||
+!item?.id||
+item.status!=="draft"
+)return;
+
+editingCommunicationId=item.id;
+
+$("emailRecipient").value=item.recipient_email||"";
+
+$("emailSubject").value=item.subject||"";
+
+$("emailBody").value=item.body||"";
+
+$("saveEmailButton").textContent="Update Draft";
+
+setEmailStatus(
+
+"Editing saved draft. Your changes will update this draft, not create a new one."
+
+);
+
+$("emailRecipient").focus();
+
+$("emailWorkspace").scrollIntoView({
+
+behavior:"smooth",
+
+block:"start"
+
+});
+
+}
+
+async function generateLeadEmail(){
+
+if(emailBusy||!currentLead?.id)return;
+
+const b=$("generateEmailButton");
+
+emailBusy=true;
+
+b.disabled=true;
+
+b.textContent="Generating...";
+
+resetEmailDraftEditor();
+
+setEmailStatus("Generating a personalized email draft...");
+
+try{
+
+const d=await emailApiRequest(
+
+"/api/lead-email-generate",
+
+{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+
+leadId:currentLead.id,
+
+purpose:$("emailPurpose").value.trim()||
+
+"Follow up on the customer's enquiry"
+
+})
+
+}
+
+);
+
+const c=d.communication||{};
+
+$("emailRecipient").value=
+c.recipientEmail||currentLead.email||"";
+
+$("emailSubject").value=c.subject||"";
+
+$("emailBody").value=c.body||"";
+
+if(c.id){
+
+editingCommunicationId=c.id;
+
+$("saveEmailButton").textContent="Update Draft";
+
+}
+
+setEmailStatus(
+
+d.message||"AI email generated and saved as a draft.",
+
+"success"
+
+);
+
+await loadLeadEmailHistory();
+
 }catch(e){
+
+setEmailStatus(
+
+e.code==="SUBSCRIPTION_REQUIRED"
+
+?"AI email generation requires an active paid subscription. Your existing drafts remain available."
+
+:"Could not generate email: "+e.message,
+
+"error"
+
+);
+
+}finally{
+
+emailBusy=false;
+
+b.disabled=false;
+
+b.textContent="Generate AI Email";
+
+}
+
+}
+
+async function saveLeadEmailDraft(){
+
+if(emailBusy||!currentLead?.id)return;
+
+const recipient=$("emailRecipient").value.trim();
+
+const subject=$("emailSubject").value.trim();
+
+const body=$("emailBody").value.trim();
+
+if(!recipient||!subject||!body){
+
+setEmailStatus(
+
+"Enter a recipient email, subject and message before saving.",
+
+"error"
+
+);
+
+return;
+
+}
+
+const b=$("saveEmailButton");
+
+const wasEditing=Boolean(editingCommunicationId);
+
+const communicationId=editingCommunicationId;
+
+emailBusy=true;
+
+b.disabled=true;
+
+b.textContent=wasEditing?"Updating...":"Saving...";
+
+try{
+
+let d;
+
+if(wasEditing){
+
+d=await emailApiRequest(
+
+"/api/lead-communications",
+
+{
+
+method:"PATCH",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+
+communicationId,
+
+recipientEmail:recipient,
+
+subject,
+
+body
+
+})
+
+}
+
+);
+
+resetEmailDraftEditor();
+
+setEmailStatus(
+
+d.message||"Email draft updated successfully.",
+
+"success"
+
+);
+
+}else{
+
+d=await emailApiRequest(
+
+"/api/lead-communications",
+
+{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+
+leadId:currentLead.id,
+
+recipientEmail:recipient,
+
+subject,
+
+body
+
+})
+
+}
+
+);
+
+if(d.communication?.id){
+
+editingCommunicationId=d.communication.id;
+
+}
+
+setEmailStatus(
+
+d.message||"Email draft saved successfully.",
+
+"success"
+
+);
+
+}
+
+await loadLeadEmailHistory();
+
+}catch(e){
+
+setEmailStatus(
+
+(wasEditing?"Could not update draft: ":"Could not save draft: ")+
+
+e.message,
+
+"error"
+
+);
+
+}finally{
+
+emailBusy=false;
+
+b.disabled=false;
+
+b.textContent=editingCommunicationId
+
+?"Update Draft"
+
+:"Save Draft";
+
+}
+
+}
+
+async function sendLeadEmail(communicationId,b){
+
+if(emailBusy||!currentLead?.id||!communicationId)return;
+
+if(!isBusinessEmailVerified()){
+
+setEmailStatus(
+
+"Sending is disabled until your business sending domain is verified under Business Profile → Business Email Setup.",
+
+"error"
+
+);
+
+return;
+
+}
+
+const confirmed=window.confirm(
+
+"Send this email to the customer now from "+
+
+businessEmailSettings.senderEmail+
+
+"? This will submit the saved message to the email provider."
+
+);
+
+if(!confirmed)return;
+
+emailBusy=true;
+
+if(b){
+
+b.disabled=true;
+
+b.textContent="Sending...";
+
+}
+
+setEmailStatus(
+
+"Submitting your approved email to the email provider..."
+
+);
+
+try{
+
+const d=await emailApiRequest(
+
+"/api/lead-email-send",
+
+{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({communicationId})
+
+}
+
+);
+
+if(editingCommunicationId===communicationId){
+
+resetEmailDraftEditor();
+
+}
+
+setEmailStatus(
+
+d.message||"Email accepted by the provider.",
+
+"success"
+
+);
+
+await loadLeadEmailHistory();
+
+}catch(e){
+
+setEmailStatus(
+
+"Email was not confirmed as sent: "+e.message,
+
+"error"
+
+);
+
+await loadLeadEmailHistory();
+
+}finally{
+
+emailBusy=false;
+
+}
+
+}
+
+async function loadLeadEmailHistory(){
+
+if(!currentLead?.id)return;
+
+const leadId=currentLead.id;
+
+const c=$("emailHistory");
+
+c.innerHTML=
+'<p class="muted">Loading communication history...</p>';
+
+try{
+
+const d=await emailApiRequest(
+
+"/api/lead-communications?leadId="+
+
+encodeURIComponent(leadId)
+
+);
+
 if(currentLead?.id!==leadId)return;
+
+const items=Array.isArray(d.communications)
+
+?d.communications
+
+:[];
+
 c.innerHTML="";
+
+if(!items.length){
+
 const p=document.createElement("p");
-p.className="email-status error";
-p.textContent="Could not load communication history: "+e.message;
+
+p.className="muted";
+
+p.textContent=
+"No email drafts or communication history for this lead yet.";
+
 c.append(p);
+
+return;
+
 }
+
+items.forEach(item=>{
+
+const card=document.createElement("div");
+
+card.className="email-history-item";
+
+const head=document.createElement("div");
+
+head.className="email-history-head";
+
+const subject=document.createElement("strong");
+
+subject.textContent=item.subject||"(No subject)";
+
+const status=document.createElement("span");
+
+status.className="badge";
+
+status.textContent=String(
+item.status||"draft"
+).toUpperCase();
+
+head.append(subject,status);
+
+const meta=document.createElement("div");
+
+meta.className="email-lead-meta";
+
+meta.textContent=
+
+"To: "+(item.recipient_email||"—")+
+
+(item.sender_email?" · From: "+item.sender_email:"")+
+
+" · "+formatDate(item.sent_at||item.created_at);
+
+const body=document.createElement("div");
+
+body.className="email-history-body";
+
+body.textContent=item.body||"";
+
+card.append(head,meta,body);
+
+if(item.status==="draft"&&item.id){
+
+const actions=document.createElement("div");
+
+actions.className="email-actions";
+
+actions.style.marginTop="12px";
+
+const edit=document.createElement("button");
+
+edit.className="secondary";
+
+edit.textContent="Edit Draft";
+
+edit.onclick=()=>editLeadEmailDraft(item);
+
+const send=document.createElement("button");
+
+send.className="primary";
+
+send.textContent="Send Email";
+
+send.dataset.sendEmail="true";
+
+send.disabled=!isBusinessEmailVerified();
+
+send.title=isBusinessEmailVerified()
+
+?""
+
+:"Verify your business sending domain before sending.";
+
+send.onclick=()=>sendLeadEmail(item.id,send);
+
+actions.append(edit,send);
+
+card.append(actions);
+
+}else if(item.status==="sending"){
+
+const pending=document.createElement("p");
+
+pending.className="email-status";
+
+pending.textContent=
+
+"This email is currently being processed. Refresh the history to check its status.";
+
+card.append(pending);
+
+}else if(item.status==="sent"){
+
+const sent=document.createElement("p");
+
+sent.className="email-status success";
+
+sent.textContent="✓ Email sent successfully.";
+
+card.append(sent);
+
+}else if(item.status==="failed"){
+
+const failed=document.createElement("p");
+
+failed.className="email-status error";
+
+failed.textContent=
+
+"Email sending failed. The saved message remains in your history.";
+
+card.append(failed);
+
 }
+
+c.append(card);
+
+});
+
+}catch(e){
+
+if(currentLead?.id!==leadId)return;
+
+c.innerHTML="";
+
+const p=document.createElement("p");
+
+p.className="email-status error";
+
+p.textContent=
+"Could not load communication history: "+e.message;
+
+c.append(p);
+
+}
+
+}
+
+/* INITIALIZE DASHBOARD */
+
 async function initializeDashboard(){
+
 const ok=await verifyLogin();
+
 if(!ok)return;
+
 document.body.classList.remove("auth-checking");
+
 displayProfile(DEFAULT_PROFILE);
+
 await loadBusinessProfile();
+
 await loadBusinessEmailSettings();
+
 await loadLeads();
+
 await loadWebsiteConnections();
+
 }
+
 initializeDashboard();
+
 </script>
+
+<!-- RIVETFLOW CALENDAR MODULE -->
+
+<script src="/calendar-ui.js"></script>
+
 </body>
 </html>
