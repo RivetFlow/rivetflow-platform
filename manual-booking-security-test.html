@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>RivetFlow | Manual Booking Security Tests</title>
 
 <style>
@@ -43,15 +42,8 @@ body{
   margin-bottom:16px;
 }
 
-h1{
-  font-size:25px;
-  margin-top:0;
-}
-
-h2{
-  font-size:18px;
-  margin-top:0;
-}
+h1{font-size:25px;margin-top:0}
+h2{font-size:18px;margin-top:0}
 
 p{
   color:var(--muted);
@@ -59,9 +51,7 @@ p{
   line-height:1.7;
 }
 
-button,input{
-  font:inherit;
-}
+button,input{font:inherit}
 
 button{
   background:var(--blue);
@@ -73,26 +63,12 @@ button{
   margin:5px 4px 5px 0;
 }
 
-button.secondary{
-  background:#263548;
-}
+button.secondary{background:#263548}
+button:disabled{opacity:.5;cursor:not-allowed}
 
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
-
-.success{
-  color:var(--green);
-}
-
-.error{
-  color:var(--red);
-}
-
-.warning{
-  color:var(--orange);
-}
+.success{color:var(--green)}
+.error{color:var(--red)}
+.warning{color:var(--orange)}
 
 pre{
   background:var(--bg);
@@ -122,6 +98,10 @@ pre{
   font-size:11px;
 }
 
+.new-test{
+  border-color:var(--blue);
+}
+
 </style>
 </head>
 
@@ -132,12 +112,10 @@ pre{
   <div class="card">
 
     <span class="badge">
-      DEVELOPMENT TOOL
+      DEVELOPMENT TOOL — V2
     </span>
 
-    <h1>
-      Manual Booking Security Tests
-    </h1>
+    <h1>Manual Booking Security Tests</h1>
 
     <p>
       Automated testing of RivetFlow's
@@ -147,13 +125,44 @@ pre{
     <p class="warning">
       Restricted to the authorized private
       RivetFlow AI workspace.
-      Tests create temporary calendar records.
+      Tests may create temporary calendar records
+      or temporarily change booking settings.
       Do not use with customer workspaces.
     </p>
 
-    <p id="status">
-      Ready to begin.
+    <p id="status">Ready to begin.</p>
+
+  </div>
+
+  <div class="card new-test">
+
+    <span class="badge">NEW TEST</span>
+
+    <h2>Booking Settings Persistence</h2>
+
+    <p>
+      Read the original settings, temporarily
+      change the appointment buffer, verify
+      the save response and make an independent
+      GET request to confirm persistence.
     </p>
+
+    <p>
+      The test attempts to restore the original
+      buffer and verifies that restoration.
+      All other booking settings should remain
+      unchanged.
+    </p>
+
+    <p class="warning">
+      Automatic website booking must be disabled.
+      Do not close this page or edit Calendar
+      settings while this test is running.
+    </p>
+
+    <button id="settingsButton">
+      Run Booking Settings Test
+    </button>
 
   </div>
 
@@ -253,13 +262,11 @@ pre{
 
     <pre id="results">No tests completed.</pre>
 
-    <button id="copyButton"
-            class="secondary">
+    <button id="copyButton" class="secondary">
       Copy Results
     </button>
 
-    <button id="clearButton"
-            class="secondary">
+    <button id="clearButton" class="secondary">
       Clear Results
     </button>
 
@@ -273,18 +280,26 @@ pre{
 const PRIVATE_TENANT_ID =
   "75367c65-ad62-4e1f-8bf5-a270c23b081c";
 
-const MINUTE = 60000;
+const MINUTE=60000;
+const DAY=86400000;
 
-const DAY = 86400000;
+const DAYS=[
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday"
+];
 
-const by = id =>
-  document.getElementById(id);
+const by=id=>document.getElementById(id);
 
-let running = false;
+let running=false;
+let lastReport=null;
 
-let lastReport = null;
-
-const testButtons = [
+const testButtons=[
+  by("settingsButton"),
   by("verifyButton"),
   by("concurrencyButton"),
   by("cancellationButton"),
@@ -296,8 +311,8 @@ const testButtons = [
 function setStatus(message,type=""){
 
   by("status").textContent=message;
-
   by("status").className=type;
+
 }
 
 function log(message,type=""){
@@ -311,6 +326,7 @@ function log(message,type=""){
     " — "+message;
 
   by("logs").append(line);
+
 }
 
 function lock(value){
@@ -322,7 +338,20 @@ function lock(value){
     button.disabled=value;
 
   });
+
 }
+
+window.addEventListener("beforeunload",event=>{
+
+  if(running){
+
+    event.preventDefault();
+
+    event.returnValue="";
+
+  }
+
+});
 
 async function requestJSON(url,options={}){
 
@@ -365,6 +394,7 @@ async function requestJSON(url,options={}){
     data
 
   };
+
 }
 
 async function calendarRequest(payload){
@@ -381,6 +411,7 @@ async function calendarRequest(payload){
       body:JSON.stringify(payload)
     }
   );
+
 }
 
 function summarize(response){
@@ -404,6 +435,7 @@ function summarize(response){
       response.data?.error||null
 
   };
+
 }
 
 function isAppointmentCreated(response){
@@ -418,6 +450,7 @@ function isAppointmentCreated(response){
       ==="string"
 
   );
+
 }
 
 function isConflict(response){
@@ -435,6 +468,7 @@ function isConflict(response){
     )
 
   );
+
 }
 
 async function verifyWorkspace(){
@@ -459,6 +493,7 @@ async function verifyWorkspace(){
       "You are not logged in. Sign into "+
       "your private RivetFlow workspace."
     );
+
   }
 
   if(session.data.user.emailVerified!==true){
@@ -466,6 +501,7 @@ async function verifyWorkspace(){
     throw Error(
       "Email verification is required."
     );
+
   }
 
   const calendar=await requestJSON(
@@ -485,6 +521,7 @@ async function verifyWorkspace(){
     throw Error(
       "Calendar access could not be verified."
     );
+
   }
 
   const settings=calendar.data.settings;
@@ -496,6 +533,7 @@ async function verifyWorkspace(){
       "This test is restricted to the "+
       "authorized private RivetFlow AI workspace."
     );
+
   }
 
   if(
@@ -509,6 +547,7 @@ async function verifyWorkspace(){
     throw Error(
       "Invalid calendar response."
     );
+
   }
 
   const duration=Number(
@@ -538,6 +577,7 @@ async function verifyWorkspace(){
     throw Error(
       "Saved duration or buffer is invalid."
     );
+
   }
 
   log(
@@ -560,6 +600,7 @@ async function verifyWorkspace(){
     buffer
 
   };
+
 }
 
 function workspaceSummary(workspace){
@@ -599,6 +640,558 @@ function workspaceSummary(workspace){
       workspace.blocks.length
 
   };
+
+}
+
+function normalizeSettings(settings){
+
+  if(
+
+    !settings||
+
+    settings.tenant_id!==PRIVATE_TENANT_ID
+
+  ){
+
+    throw Error(
+      "Settings belong to an unexpected workspace."
+    );
+
+  }
+
+  let hours=settings.working_hours;
+
+  if(!hours||typeof hours!=="object"){
+
+    try{
+
+      hours=JSON.parse(
+        settings.working_hours_json||"{}"
+      );
+
+    }catch{
+
+      throw Error(
+        "Saved working hours could not be read."
+      );
+
+    }
+
+  }
+
+  const orderedHours={};
+
+  for(const day of DAYS){
+
+    orderedHours[day]=
+      Array.isArray(hours[day])
+
+        ?hours[day].map(period=>({
+
+          start:period.start,
+
+          end:period.end
+
+        }))
+
+        :[];
+
+  }
+
+  return {
+
+    timezone:settings.timezone,
+
+    booking_enabled:
+      Number(settings.booking_enabled),
+
+    appointment_duration_minutes:
+      Number(
+        settings.appointment_duration_minutes
+      ),
+
+    buffer_minutes:
+      Number(settings.buffer_minutes),
+
+    minimum_notice_minutes:
+      Number(
+        settings.minimum_notice_minutes
+      ),
+
+    maximum_booking_days:
+      Number(settings.maximum_booking_days),
+
+    working_hours:orderedHours
+
+  };
+
+}
+
+function settingsEqual(a,b){
+
+  return JSON.stringify(a)===JSON.stringify(b);
+
+}
+
+function settingsWithoutBuffer(settings){
+
+  const copy={...settings};
+
+  delete copy.buffer_minutes;
+
+  return copy;
+
+}
+
+function summarizeSettingsResponse(response){
+
+  let settings=null;
+
+  if(response.data?.settings){
+
+    settings=normalizeSettings(
+      response.data.settings
+    );
+
+  }
+
+  return {
+
+    httpStatus:response.httpStatus,
+
+    success:response.data?.success===true,
+
+    message:response.data?.message||null,
+
+    error:response.data?.error||null,
+
+    settings,
+
+    updatedAt:
+      response.data?.settings?.updated_at||null
+
+  };
+
+}
+
+async function readSavedSettings(){
+
+  const response=await requestJSON(
+    "/api/calendar"
+  );
+
+  if(
+
+    response.httpStatus!==200||
+
+    response.data?.success!==true||
+
+    !response.data?.settings
+
+  ){
+
+    throw Error(
+      "Independent settings retrieval failed."
+    );
+
+  }
+
+  return summarizeSettingsResponse(response);
+
+}
+
+async function testSettingsPersistence(
+  workspace,
+  report
+){
+
+  const original=normalizeSettings(
+    workspace.settings
+  );
+
+  if(original.booking_enabled!==0){
+
+    throw Error(
+      "Disable automatic website booking "+
+      "before running this settings test."
+    );
+
+  }
+
+  const temporaryBuffer=
+
+    original.buffer_minutes<=1435
+
+      ?original.buffer_minutes+5
+
+      :original.buffer_minutes-5;
+
+  const expected={
+
+    ...original,
+
+    buffer_minutes:temporaryBuffer
+
+  };
+
+  report.settingsTest={
+
+    originalSettings:original,
+
+    originalUpdatedAt:
+      workspace.settings.updated_at||null,
+
+    temporaryBufferMinutes:temporaryBuffer,
+
+    expectedTemporarySettings:expected,
+
+    saveResponseVerified:false,
+
+    independentReadVerified:false,
+
+    otherSettingsUnchanged:false,
+
+    restorationAttempted:false,
+
+    restorationVerified:false,
+
+    manualReviewRequired:false
+
+  };
+
+  const test=report.settingsTest;
+
+  let attempted=false;
+
+  let testPassed=false;
+
+  let explicitFailure=false;
+
+  try{
+
+    log(
+      "Original buffer: "+
+      original.buffer_minutes+
+      " minutes."
+    );
+
+    log(
+      "Temporary buffer: "+
+      temporaryBuffer+
+      " minutes."
+    );
+
+    const payload={
+
+      action:"saveSettings",
+
+      buffer_minutes:temporaryBuffer
+
+    };
+
+    report.requests={
+
+      saveTemporaryBuffer:payload
+
+    };
+
+    attempted=true;
+
+    log(
+      "Submitting temporary buffer directly "+
+      "to the Calendar API."
+    );
+
+    const saved=await calendarRequest(payload);
+
+    report.responses.saveTemporaryBuffer=
+      summarizeSettingsResponse(saved);
+
+    test.saveResponseVerified=
+
+      saved.httpStatus===200&&
+
+      saved.data?.success===true&&
+
+      report.responses.saveTemporaryBuffer
+        .settings!==null&&
+
+      settingsEqual(
+
+        report.responses.saveTemporaryBuffer
+          .settings,
+
+        expected
+
+      );
+
+    log(
+
+      test.saveResponseVerified
+
+        ?"Save response matches expected settings."
+
+        :"Save response does not match expected settings.",
+
+      test.saveResponseVerified
+        ?"success"
+        :"error"
+
+    );
+
+    const persisted=await readSavedSettings();
+
+    report.responses.independentRead=persisted;
+
+    test.independentReadVerified=
+
+      settingsEqual(
+        persisted.settings,
+        expected
+      );
+
+    test.otherSettingsUnchanged=
+
+      settingsEqual(
+
+        settingsWithoutBuffer(
+          persisted.settings
+        ),
+
+        settingsWithoutBuffer(
+          original
+        )
+
+      );
+
+    log(
+
+      "Independent GET returned buffer: "+
+      persisted.settings.buffer_minutes+
+      " minutes.",
+
+      test.independentReadVerified
+        ?"success"
+        :"error"
+
+    );
+
+    testPassed=
+
+      test.saveResponseVerified&&
+
+      test.independentReadVerified&&
+
+      test.otherSettingsUnchanged;
+
+    explicitFailure=!testPassed;
+
+  }catch(error){
+
+    report.errors.push(error.message);
+
+    log(error.message,"error");
+
+  }finally{
+
+    if(attempted){
+
+      test.restorationAttempted=true;
+
+      try{
+
+        log(
+          "Checking current settings before restoration."
+        );
+
+        const current=await readSavedSettings();
+
+        report.responses.beforeRestoration=current;
+
+        if(
+
+          !settingsEqual(
+
+            settingsWithoutBuffer(
+              current.settings
+            ),
+
+            settingsWithoutBuffer(
+              original
+            )
+
+          )
+
+        ){
+
+          test.manualReviewRequired=true;
+
+          throw Error(
+            "Other settings changed unexpectedly. "+
+            "Automatic restoration stopped to avoid "+
+            "overwriting unrelated changes."
+          );
+
+        }
+
+        if(
+
+          current.settings.buffer_minutes!==
+            original.buffer_minutes&&
+
+          current.settings.buffer_minutes!==
+            temporaryBuffer
+
+        ){
+
+          test.manualReviewRequired=true;
+
+          throw Error(
+            "Buffer changed to an unexpected value. "+
+            "Automatic restoration stopped."
+          );
+
+        }
+
+        if(
+
+          current.settings.buffer_minutes===
+            original.buffer_minutes
+
+        ){
+
+          log(
+            "Original buffer is already present.",
+            "success"
+          );
+
+          report.responses.restore={
+
+            skipped:true,
+
+            reason:
+              "Original buffer already present."
+
+          };
+
+        }else{
+
+          const restorePayload={
+
+            action:"saveSettings",
+
+            buffer_minutes:
+              original.buffer_minutes
+
+          };
+
+          report.requests.restoreOriginalBuffer=
+            restorePayload;
+
+          log(
+            "Restoring original buffer of "+
+            original.buffer_minutes+
+            " minutes."
+          );
+
+          const restored=await calendarRequest(
+            restorePayload
+          );
+
+          report.responses.restore=
+            summarizeSettingsResponse(restored);
+
+          if(
+
+            restored.httpStatus!==200||
+
+            restored.data?.success!==true
+
+          ){
+
+            report.errors.push(
+              "Restore request did not return success."
+            );
+
+          }
+
+        }
+
+        const finalSettings=
+          await readSavedSettings();
+
+        report.responses.finalRead=
+          finalSettings;
+
+        test.restorationVerified=
+
+          settingsEqual(
+
+            finalSettings.settings,
+
+            original
+
+          );
+
+        test.manualReviewRequired=
+          !test.restorationVerified;
+
+        log(
+
+          test.restorationVerified
+
+            ?"Original settings restored and verified."
+
+            :"Original settings could not be verified.",
+
+          test.restorationVerified
+            ?"success"
+            :"error"
+
+        );
+
+      }catch(error){
+
+        test.restorationVerified=false;
+
+        test.manualReviewRequired=true;
+
+        report.errors.push(error.message);
+
+        log(
+          "Restoration requires manual review: "+
+          error.message,
+          "error"
+        );
+
+      }
+
+    }
+
+  }
+
+  if(!test.restorationVerified){
+
+    report.result=
+      "FAIL - ORIGINAL SETTINGS NOT VERIFIED";
+
+  }else if(testPassed){
+
+    report.result=
+      "PASS - DATABASE VERIFICATION REQUIRED";
+
+  }else if(explicitFailure){
+
+    report.result=
+      "FAIL - SETTINGS PERSISTENCE MISMATCH";
+
+  }else{
+
+    report.result=
+      "INCONCLUSIVE - RESPONSE REVIEW REQUIRED";
+
+  }
+
 }
 
 function formatSlot(slot,timezone){
@@ -634,11 +1227,13 @@ function formatSlot(slot,timezone){
     timezone
 
   };
+
 }
 
 function overlaps(aStart,aEnd,bStart,bEnd){
 
   return aStart<bEnd&&aEnd>bStart;
+
 }
 
 function findAvailableSlot(
@@ -653,6 +1248,7 @@ function findAvailableSlot(
         ["pending","confirmed"].includes(
           appointment.status
         )
+
     );
 
   const bufferMs=
@@ -688,11 +1284,7 @@ function findAvailableSlot(
   const limit=
     Date.now()+14*DAY;
 
-  while(
-
-    candidate+durationMs<=limit
-
-  ){
+  while(candidate+durationMs<=limit){
 
     const end=candidate+durationMs;
 
@@ -732,13 +1324,7 @@ function findAvailableSlot(
 
       );
 
-    if(
-
-      !appointmentConflict&&
-
-      !blockConflict
-
-    ){
+    if(!appointmentConflict&&!blockConflict){
 
       return {
 
@@ -747,19 +1333,23 @@ function findAvailableSlot(
         end
 
       };
+
     }
 
     candidate+=30*MINUTE;
+
   }
 
   throw Error(
     "No suitable test slot found."
   );
+
 }
 
 function makeRunId(){
 
   return crypto.randomUUID().slice(0,8);
+
 }
 
 function makeAppointment(
@@ -779,7 +1369,6 @@ function makeAppointment(
     customer_email:
 
       name.toLowerCase()
-
         .replace(/[^a-z0-9]+/g,"-")
 
       +"-"+runId+"@example.com",
@@ -798,29 +1387,35 @@ function makeAppointment(
       new Date(end).toISOString()
 
   };
+
 }
 
 async function runTest(
   name,
   testFunction,
-  createsRecords=true
+  mutatesData=true
 ){
 
   if(running)return;
 
   if(
 
-    createsRecords&&
+    mutatesData&&
 
     !window.confirm(
+
       "Run this test in the authorized "+
       "private RivetFlow workspace? "+
-      "Temporary test records may be created."
+      "Temporary records or settings changes "+
+      "may be created. Do not close this "+
+      "page while the test runs."
+
     )
 
   ){
 
     return;
+
   }
 
   lock(true);
@@ -859,34 +1454,26 @@ async function runTest(
 
   try{
 
-    const workspace=
-      await verifyWorkspace();
+    const workspace=await verifyWorkspace();
 
     report.workspace=
       workspaceSummary(workspace);
 
-    await testFunction(
-      workspace,
-      report
-    );
+    await testFunction(workspace,report);
 
     if(!report.result){
 
       report.result="INCONCLUSIVE";
+
     }
 
   }catch(error){
 
     report.result="INCONCLUSIVE";
 
-    report.errors.push(
-      error.message
-    );
+    report.errors.push(error.message);
 
-    log(
-      error.message,
-      "error"
-    );
+    log(error.message,"error");
 
   }finally{
 
@@ -910,18 +1497,14 @@ async function runTest(
 
           :"warning";
 
-    setStatus(
-      report.result,
-      type
-    );
+    setStatus(report.result,type);
 
-    log(
-      report.result,
-      type
-    );
+    log(report.result,type);
 
     lock(false);
+
   }
+
 }
 
 async function testWorkspace(
@@ -933,6 +1516,7 @@ async function testWorkspace(
 
   report.details=
     workspaceSummary(workspace);
+
 }
 
 async function testConcurrency(
@@ -992,22 +1576,28 @@ async function testConcurrency(
   report.requests=[
 
     {
+
       label:"Alpha",
+
       start_at:alpha.start_at,
+
       end_at:alpha.end_at
+
     },
 
     {
+
       label:"Bravo",
+
       start_at:bravo.start_at,
+
       end_at:bravo.end_at
+
     }
 
   ];
 
-  log(
-    "Submitting two concurrent requests."
-  );
+  log("Submitting two concurrent requests.");
 
   const started=performance.now();
 
@@ -1053,12 +1643,12 @@ async function testConcurrency(
       };
 
       return;
+
     }
 
     const response=result.value;
 
-    report.responses[label]=
-      summarize(response);
+    report.responses[label]=summarize(response);
 
     if(isAppointmentCreated(response)){
 
@@ -1090,7 +1680,9 @@ async function testConcurrency(
         label+" returned an unexpected response.",
         "warning"
       );
+
     }
+
   });
 
   report.counts={
@@ -1125,7 +1717,9 @@ async function testConcurrency(
 
     report.result=
       "INCONCLUSIVE - RESPONSE REVIEW REQUIRED";
+
   }
+
 }
 
 async function testCancellation(
@@ -1134,19 +1728,13 @@ async function testCancellation(
 ){
 
   const slot=findAvailableSlot(
-
     workspace,
-
     workspace.duration
-
   );
 
   report.selectedSlot=formatSlot(
-
     slot,
-
     workspace.settings.timezone
-
   );
 
   const payload=makeAppointment(
@@ -1165,46 +1753,37 @@ async function testCancellation(
     payload.customer_name
   ];
 
-  log(
-    "Creating temporary appointment."
-  );
+  log("Creating temporary appointment.");
 
-  const created=
-    await calendarRequest(payload);
+  const created=await calendarRequest(payload);
 
-  report.responses.create=
-    summarize(created);
+  report.responses.create=summarize(created);
 
   if(!isAppointmentCreated(created)){
 
     throw Error(
       "Unable to create the test appointment."
     );
+
   }
 
-  const id=
-    created.data.appointment.id;
+  const id=created.data.appointment.id;
 
   report.appointmentIds.push(id);
 
-  log(
-    "Cancelling the appointment."
-  );
+  log("Cancelling the appointment.");
 
-  const cancelled=
+  const cancelled=await calendarRequest({
 
-    await calendarRequest({
+    action:"updateAppointmentStatus",
 
-      action:"updateAppointmentStatus",
+    id,
 
-      id,
+    status:"cancelled"
 
-      status:"cancelled"
+  });
 
-    });
-
-  report.responses.cancel=
-    summarize(cancelled);
+  report.responses.cancel=summarize(cancelled);
 
   if(
 
@@ -1217,23 +1796,20 @@ async function testCancellation(
     throw Error(
       "Cancellation could not be verified."
     );
+
   }
 
-  log(
-    "Attempting prohibited reconfirmation."
-  );
+  log("Attempting prohibited reconfirmation.");
 
-  const reconfirmed=
+  const reconfirmed=await calendarRequest({
 
-    await calendarRequest({
+    action:"updateAppointmentStatus",
 
-      action:"updateAppointmentStatus",
+    id,
 
-      id,
+    status:"confirmed"
 
-      status:"confirmed"
-
-    });
+  });
 
   report.responses.reconfirm=
     summarize(reconfirmed);
@@ -1262,7 +1838,9 @@ async function testCancellation(
 
     report.result=
       "INCONCLUSIVE - RESPONSE REVIEW REQUIRED";
+
   }
+
 }
 
 async function testBlockedPeriod(
@@ -1271,47 +1849,35 @@ async function testBlockedPeriod(
 ){
 
   const slot=findAvailableSlot(
-
     workspace,
-
     workspace.duration
-
   );
 
   report.selectedSlot=formatSlot(
-
     slot,
-
     workspace.settings.timezone
-
   );
 
   const title=
-
-    "Security Test Block "+
-    report.runId;
+    "Security Test Block "+report.runId;
 
   report.blockTitle=title;
 
-  log(
-    "Creating temporary calendar block."
-  );
+  log("Creating temporary calendar block.");
 
-  const blocked=
+  const blocked=await calendarRequest({
 
-    await calendarRequest({
+    action:"createBlock",
 
-      action:"createBlock",
+    title,
 
-      title,
+    start_at:
+      new Date(slot.start).toISOString(),
 
-      start_at:
-        new Date(slot.start).toISOString(),
+    end_at:
+      new Date(slot.end).toISOString()
 
-      end_at:
-        new Date(slot.end).toISOString()
-
-    });
+  });
 
   report.responses.createBlock=
     summarize(blocked);
@@ -1329,12 +1895,12 @@ async function testBlockedPeriod(
     throw Error(
       "Unable to create the test block."
     );
+
   }
 
-  const blockId=
-    blocked.data.block.id;
-
-  report.blockIds.push(blockId);
+  report.blockIds.push(
+    blocked.data.block.id
+  );
 
   const payload=makeAppointment(
 
@@ -1380,11 +1946,13 @@ async function testBlockedPeriod(
 
     report.result=
       "INCONCLUSIVE - RESPONSE REVIEW REQUIRED";
+
   }
 
   log(
     "Test block retained for database verification."
   );
+
 }
 
 async function testBuffer(
@@ -1398,10 +1966,10 @@ async function testBuffer(
       "A buffer of at least two minutes "+
       "is required for this test."
     );
+
   }
 
-  const duration=
-    workspace.duration;
+  const duration=workspace.duration;
 
   const gap=Math.floor(
     workspace.buffer/2
@@ -1418,28 +1986,22 @@ async function testBuffer(
   const alphaStart=slot.start;
 
   const alphaEnd=
-
-    alphaStart+
-
-    duration*MINUTE;
+    alphaStart+duration*MINUTE;
 
   const bravoStart=
-
-    alphaEnd+
-
-    gap*MINUTE;
+    alphaEnd+gap*MINUTE;
 
   const bravoEnd=
-
-    bravoStart+
-
-    duration*MINUTE;
+    bravoStart+duration*MINUTE;
 
   report.selectedSlot=formatSlot(
 
     {
+
       start:alphaStart,
+
       end:alphaEnd
+
     },
 
     workspace.settings.timezone
@@ -1495,21 +2057,18 @@ async function testBuffer(
 
   ];
 
-  log(
-    "Creating baseline appointment."
-  );
+  log("Creating baseline appointment.");
 
-  const created=
-    await calendarRequest(alpha);
+  const created=await calendarRequest(alpha);
 
-  report.responses.alpha=
-    summarize(created);
+  report.responses.alpha=summarize(created);
 
   if(!isAppointmentCreated(created)){
 
     throw Error(
       "Unable to create baseline appointment."
     );
+
   }
 
   report.appointmentIds.push(
@@ -1523,11 +2082,9 @@ async function testBuffer(
 
   );
 
-  const second=
-    await calendarRequest(bravo);
+  const second=await calendarRequest(bravo);
 
-  report.responses.bravo=
-    summarize(second);
+  report.responses.bravo=summarize(second);
 
   if(isAppointmentCreated(second)){
 
@@ -1547,8 +2104,22 @@ async function testBuffer(
 
     report.result=
       "INCONCLUSIVE - RESPONSE REVIEW REQUIRED";
+
   }
+
 }
+
+by("settingsButton").onclick=()=>{
+
+  runTest(
+
+    "bookingSettingsPersistence",
+
+    testSettingsPersistence
+
+  );
+
+};
 
 by("verifyButton").onclick=()=>{
 
@@ -1561,6 +2132,7 @@ by("verifyButton").onclick=()=>{
     false
 
   );
+
 };
 
 by("concurrencyButton").onclick=()=>{
@@ -1572,6 +2144,7 @@ by("concurrencyButton").onclick=()=>{
     testConcurrency
 
   );
+
 };
 
 by("cancellationButton").onclick=()=>{
@@ -1583,6 +2156,7 @@ by("cancellationButton").onclick=()=>{
     testCancellation
 
   );
+
 };
 
 by("blockButton").onclick=()=>{
@@ -1594,6 +2168,7 @@ by("blockButton").onclick=()=>{
     testBlockedPeriod
 
   );
+
 };
 
 by("bufferButton").onclick=()=>{
@@ -1605,6 +2180,7 @@ by("bufferButton").onclick=()=>{
     testBuffer
 
   );
+
 };
 
 by("copyButton").onclick=async()=>{
@@ -1617,17 +2193,14 @@ by("copyButton").onclick=async()=>{
     );
 
     return;
+
   }
 
   try{
 
     await navigator.clipboard.writeText(
 
-      JSON.stringify(
-        lastReport,
-        null,
-        2
-      )
+      JSON.stringify(lastReport,null,2)
 
     );
 
@@ -1646,7 +2219,9 @@ by("copyButton").onclick=async()=>{
       "warning"
 
     );
+
   }
+
 };
 
 by("clearButton").onclick=()=>{
@@ -1660,9 +2235,8 @@ by("clearButton").onclick=()=>{
   by("results").textContent=
     "No tests completed.";
 
-  setStatus(
-    "Ready to begin."
-  );
+  setStatus("Ready to begin.");
+
 };
 
 lock(false);
