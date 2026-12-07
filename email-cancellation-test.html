@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+
+<title>RivetFlow AI | Cancellation Testing Centre</title>
+
+<style>
+
+:root {
+  --bg: #0b1018;
+  --panel: #121b27;
+  --panel2: #182433;
+  --line: #263548;
+  --text: #f2f5f9;
+  --muted: #91a0b3;
+  --blue: #4d8dff;
+  --green: #35c98b;
+  --red: #ff6b6b;
+  --orange: #ffad55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 24px 16px 60px;
+}
+
+.brand {
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 10px 0;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 0 0 14px;
+}
+
+p {
+  color: var(--muted);
+  margin: 8px 0 16px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.warning {
+  background: rgba(255,173,85,.08);
+  border: 1px solid rgba(255,173,85,.35);
+  color: var(--orange);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 20px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+input[type="password"] {
+  width: 100%;
+  padding: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+button {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel2);
+  color: var(--text);
+  padding: 13px 16px;
+  cursor: pointer;
+  min-height: 48px;
+  font-weight: bold;
+}
+
+button:hover {
+  border-color: var(--blue);
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+  width: 100%;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--bg);
+  padding: 15px;
+  border-radius: 9px;
+  margin: 16px 0;
+}
+
+.checkbox-row input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.checkbox-row label {
+  margin: 0;
+}
+
+.test-list {
+  padding-left: 22px;
+  color: var(--muted);
+}
+
+.test-list li {
+  margin: 8px 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.stat {
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.green {
+  color: var(--green);
+}
+
+.red {
+  color: var(--red);
+}
+
+.orange {
+  color: var(--orange);
+}
+
+#status {
+  padding: 12px;
+  margin-top: 14px;
+  border-radius: 8px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+
+pre {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 650px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+a {
+  color: var(--blue);
+}
+
+@media (max-width: 600px) {
+
+  .buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 23px;
+  }
+
+  .stat {
+    padding: 10px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+<div class="brand">RIVETFLOW AI</div>
+
+<h1>Cancellation Testing Centre</h1>
+
+<p>Version 1 — Automated Email Cancellation Safety</p>
+
+<div class="warning">
+
+<strong>Development testing only</strong>
+
+<br><br>
+
+Both EMAIL_PROCESSOR_ENABLED and
+EMAIL_DELIVERY_ENABLED must be set to false.
+
+<br><br>
+
+These tests create and remove synthetic records.
+No real email delivery is permitted.
+
+Run only one test suite at a time.
+
+</div>
+
+
+<!-- AUTHENTICATION -->
+
+<section class="panel">
+
+<h2>Authentication</h2>
+
+<p>
+You must be logged into your private RivetFlow
+workspace as the business owner.
+</p>
+
+<p>
+<a href="/" target="_blank" rel="noopener">
+Open RivetFlow Control Centre
+</a>
+</p>
+
+<label for="secret">
+Email Delivery Secret
+</label>
+
+<input
+  type="password"
+  id="secret"
+  autocomplete="off"
+  autocapitalize="none"
+  spellcheck="false"
+  placeholder="Enter your current delivery secret"
+>
+
+<p class="small">
+
+The secret is not included in test reports.
+The field is cleared after each authenticated
+request.
+
+</p>
+
+</section>
+
+
+<!-- SECURITY TESTS -->
+
+<section class="panel">
+
+<h2>Endpoint Security Tests</h2>
+
+<p>
+Verify that unauthorized and malformed
+requests cannot execute cancellation tests.
+</p>
+
+<div class="buttons">
+
+<button data-action="missingAuthorization">
+Test Missing Authorization
+</button>
+
+<button data-action="incorrectSecret">
+Test Incorrect Secret
+</button>
+
+<button data-action="invalidHttpMethod">
+Test Invalid HTTP Method
+</button>
+
+<button data-action="missingConfirmation">
+Test Missing Confirmation
+</button>
+
+<button data-action="tenantOverrideProtection">
+Test Tenant Override Protection
+</button>
+
+<button data-action="invalidJson">
+Test Invalid JSON
+</button>
+
+<button data-action="invalidContentType">
+Test Invalid Content Type
+</button>
+
+</div>
+
+</section>
+
+
+<!-- CANCELLATION SUITE -->
+
+<section class="panel">
+
+<h2>Cancellation Safety Suite</h2>
+
+<p>
+Seven automated scenarios using the actual
+authenticated email approval API.
+</p>
+
+<ol class="test-list">
+
+<li>Cancel approved email</li>
+
+<li>Cancel processing email before provider request</li>
+
+<li>Cancel processing email after provider request</li>
+
+<li>Cancel uncertain delivery</li>
+
+<li>Cancel future follow-ups</li>
+
+<li>Duplicate cancellation protection</li>
+
+<li>Reject reclaiming a cancelled email</li>
+
+</ol>
+
+<div class="warning">
+
+Cross-tenant cancellation is deferred until
+a second independently verified tenant
+is available.
+
+</div>
+
+<div class="checkbox-row">
+
+<input type="checkbox" id="confirmation">
+
+<label for="confirmation">
+
+I confirm that both automation switches are
+disabled, I am logged into the private
+RivetFlow workspace, and I authorize creation
+and cleanup of synthetic test records.
+
+</label>
+
+</div>
+
+<button
+  class="primary"
+  data-action="runSuite"
+>
+
+Run All Seven Cancellation Tests
+
+</button>
+
+<div id="status" role="status" aria-live="polite">
+Ready for testing.
+</div>
+
+</section>
+
+
+<!-- RESULTS -->
+
+<section class="panel">
+
+<h2>Test Results</h2>
+
+<div class="stats">
+
+<div class="stat">
+
+<div class="stat-value green" id="passed">
+0
+</div>
+
+<div class="stat-label">
+Passed reports
+</div>
+
+</div>
+
+<div class="stat">
+
+<div class="stat-value red" id="failed">
+0
+</div>
+
+<div class="stat-label">
+Failed reports
+</div>
+
+</div>
+
+<div class="stat">
+
+<div class="stat-value" id="emailsSent">
+0
+</div>
+
+<div class="stat-label">
+Emails sent
+</div>
+
+</div>
+
+</div>
+
+<div class="toolbar">
+
+<button id="copyResults">
+Copy Results
+</button>
+
+<button id="clearResults">
+Clear Results
+</button>
+
+</div>
+
+<pre id="results">[]</pre>
+
+</section>
+
+</main>
+
+
+<script>
+"use strict";
+
+
+// ========================================
+// CONFIGURATION
+// ========================================
+
+const ENDPOINT =
+  "/api/internal-email-cancellation";
+
+const EXPECTED_CASES = [
+
+  {
+    name: "cancelApprovedEmail",
+    status: "cancelled"
+  },
+
+  {
+    name: "cancelBeforeProviderRequest",
+    status: "cancelled"
+  },
+
+  {
+    name: "cancelAfterProviderRequest",
+    status: "processing"
+  },
+
+  {
+    name: "cancelUncertainDelivery",
+    status: "delivery_unknown"
+  },
+
+  {
+    name: "cancelFutureFollowUps",
+    status: "cancelled"
+  },
+
+  {
+    name: "duplicateCancellation",
+    status: "cancelled"
+  },
+
+  {
+    name: "reclaimCancelledEmail",
+    status: "cancelled"
+  }
+
+];
+
+const reports = [];
+
+let busy = false;
+
+let suiteRequiresReview = false;
+
+const secretInput =
+  document.getElementById("secret");
+
+const confirmation =
+  document.getElementById("confirmation");
+
+const statusElement =
+  document.getElementById("status");
+
+const resultsElement =
+  document.getElementById("results");
+
+
+// ========================================
+// USER INTERFACE
+// ========================================
+
+function setStatus(message, type = "") {
+
+  statusElement.textContent = message;
+
+  statusElement.className = type;
+
+}
+
+function setBusy(value) {
+
+  busy = value;
+
+  document.querySelectorAll("button")
+    .forEach(button => {
+
+      button.disabled = value;
+
+    });
+
+  secretInput.disabled = value;
+
+  confirmation.disabled = value;
+
+  if (!value && suiteRequiresReview) {
+
+    document.querySelector(
+      '[data-action="runSuite"]'
+    ).disabled = true;
+
+  }
+
+}
+
+function updateResults() {
+
+  resultsElement.textContent =
+    JSON.stringify(reports, null, 2);
+
+  document.getElementById("passed")
+    .textContent = reports.filter(
+      item => item.outcome.startsWith("PASS")
+    ).length;
+
+  document.getElementById("failed")
+    .textContent = reports.filter(
+      item => !item.outcome.startsWith("PASS")
+    ).length;
+
+  document.getElementById("emailsSent")
+    .textContent = reports.reduce(
+      (total, item) => total +
+        Number(item.response?.emailsSent || 0),
+      0
+    );
+
+}
+
+function addReport(report) {
+
+  reports.push(report);
+
+  updateResults();
+
+}
+
+
+// ========================================
+// SECRET HANDLING
+// ========================================
+
+function getSecret() {
+
+  const value = secretInput.value.trim();
+
+  if (
+
+    value.length < 32 ||
+
+    value.length > 512 ||
+
+    !/^[\x21-\x7E]+$/.test(value)
+
+  ) {
+
+    throw new Error(
+      "Enter a valid delivery secret first."
+    );
+
+  }
+
+  return value;
+
+}
+
+function generateIncorrectSecret() {
+
+  const bytes = crypto.getRandomValues(
+    new Uint8Array(32)
+  );
+
+  return Array.from(bytes)
+    .map(value =>
+      value.toString(16).padStart(2, "0")
+    )
+    .join("");
+
+}
+
+
+// ========================================
+// SAFE RESPONSE FILTERING
+// ========================================
+
+function safeString(value, max = 150) {
+
+  return typeof value === "string"
+    ? value.slice(0, max)
+    : null;
+
+}
+
+function safeNumber(value) {
+
+  return Number.isFinite(value)
+    ? value
+    : null;
+
+}
+
+function safeBoolean(value) {
+
+  return typeof value === "boolean"
+    ? value
+    : null;
+
+}
+
+function sanitizeActionResponse(data) {
+
+  if (!data || typeof data !== "object") {
+
+    return null;
+
+  }
+
+  return {
+
+    httpStatus: safeNumber(data.httpStatus),
+
+    success: safeBoolean(data.success),
+
+    code: safeString(data.code),
+
+    status: safeString(data.status),
+
+    sequenceStopped:
+      safeBoolean(data.sequenceStopped),
+
+    reconciliationRequired:
+      safeBoolean(data.reconciliationRequired),
+
+    cancelledEmails:
+      safeNumber(data.cancelledEmails),
+
+    emailSent:
+      safeBoolean(data.emailSent)
+
+  };
+
+}
+
+function sanitizeVerification(data) {
+
+  if (!data || typeof data !== "object") {
+
+    return null;
+
+  }
+
+  return {
+
+    success: safeBoolean(data.success),
+
+    testName: safeString(data.testName),
+
+    queueId: safeString(data.queueId),
+
+    expectedStatus:
+      safeString(data.expectedStatus),
+
+    actualStatus:
+      safeString(data.actualStatus),
+
+    sequenceStatus:
+      safeString(data.sequenceStatus),
+
+    fixtureVerified:
+      safeBoolean(data.fixtureVerified),
+
+    statusVerified:
+      safeBoolean(data.statusVerified),
+
+    sequenceStateVerified:
+      safeBoolean(data.sequenceStateVerified),
+
+    claimStateVerified:
+      safeBoolean(data.claimStateVerified),
+
+    cancellationMetadataVerified:
+      safeBoolean(data.cancellationMetadataVerified),
+
+    deliveryEvidencePreserved:
+      safeBoolean(data.deliveryEvidencePreserved),
+
+    futureEmailsVerified:
+      safeBoolean(data.futureEmailsVerified),
+
+    zeroActualDeliveryActivity:
+      safeBoolean(data.zeroActualDeliveryActivity),
+
+    emailsSent:
+      safeNumber(data.emailsSent)
+
+  };
+
+}
+
+function sanitizeCase(data) {
+
+  if (!data || typeof data !== "object") {
+
+    return null;
+
+  }
+
+  return {
+
+    name: safeString(data.name),
+
+    queueId: safeString(data.queueId),
+
+    leadId: safeString(data.leadId),
+
+    sequenceId: safeString(data.sequenceId),
+
+    success: safeBoolean(data.success),
+
+    expectedStatus:
+      safeString(data.expectedStatus),
+
+    actualStatus:
+      safeString(data.actualStatus),
+
+    initialStateVerified:
+      safeBoolean(data.initialStateVerified),
+
+    apiResponseVerified:
+      safeBoolean(data.apiResponseVerified),
+
+    databaseStateVerified:
+      safeBoolean(data.databaseStateVerified),
+
+    duplicateCancellationVerified:
+      safeBoolean(data.duplicateCancellationVerified),
+
+    reclaimRejected:
+      safeBoolean(data.reclaimRejected),
+
+    cleanupSuccessful:
+      safeBoolean(data.cleanupSuccessful),
+
+    cleanupCode:
+      safeString(data.cleanupCode),
+
+    response:
+      sanitizeActionResponse(data.response),
+
+    repeatResponse:
+      sanitizeActionResponse(data.repeatResponse),
+
+    verification:
+      sanitizeVerification(data.verification),
+
+    emailsSent:
+      safeNumber(data.emailsSent),
+
+    error:
+      data.error ? "CANCELLATION_CASE_FAILED" : null
+
+  };
+
+}
+
+function sanitizeResponse(data) {
+
+  if (!data || typeof data !== "object") {
+
+    return {};
+
+  }
+
+  const output = {};
+
+  const stringFields = [
+
+    "code",
+    "startedAt",
+    "completedAt"
+
+  ];
+
+  const booleanFields = [
+
+    "success",
+    "testMode",
+    "cancellationTestExecuted",
+    "processorEnabled",
+    "deliveryEnabled",
+    "tenantVerified",
+    "manualReviewRequired"
+
+  ];
+
+  const numberFields = [
+
+    "expectedTests",
+    "totalPlannedTests",
+    "testsExecuted",
+    "passedTests",
+    "failedTests",
+    "cleanupFailures",
+    "emailsSent"
+
+  ];
+
+  for (const key of stringFields) {
+
+    if (Object.hasOwn(data, key)) {
+
+      output[key] = safeString(data[key]);
+
+    }
+
+  }
+
+  for (const key of booleanFields) {
+
+    if (Object.hasOwn(data, key)) {
+
+      output[key] = safeBoolean(data[key]);
+
+    }
+
+  }
+
+  for (const key of numberFields) {
+
+    if (Object.hasOwn(data, key)) {
+
+      output[key] = safeNumber(data[key]);
+
+    }
+
+  }
+
+  if (Array.isArray(data.results)) {
+
+    output.results = data.results
+      .slice(0, 8)
+      .map(sanitizeCase);
+
+  }
+
+  if (Array.isArray(data.deferredTests)) {
+
+    output.deferredTests =
+      data.deferredTests.slice(0, 8).map(item => ({
+
+        name: safeString(item?.name),
+
+        status: safeString(item?.status),
+
+        reason: safeString(item?.reason, 250)
+
+      }));
+
+  }
+
+  return output;
+
+}
+
+
+// ========================================
+// SECURE SAME-ORIGIN REQUEST
+// ========================================
+
+async function apiRequest(options = {}) {
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    90000
+  );
+
+  const started = performance.now();
+
+  const method = options.method || "POST";
+
+  const headers = new Headers();
+
+  headers.set(
+    "Content-Type",
+    options.contentType || "application/json"
+  );
+
+  if (options.secret) {
+
+    headers.set(
+      "Authorization",
+      "Bearer " + options.secret
+    );
+
+  }
+
+  const requestOptions = {
+
+    method,
+
+    headers,
+
+    credentials: "same-origin",
+
+    cache: "no-store",
+
+    redirect: "error",
+
+    signal: controller.signal
+
+  };
+
+  if (method !== "GET") {
+
+    requestOptions.body =
+
+      typeof options.rawBody === "string"
+
+        ? options.rawBody
+
+        : JSON.stringify(
+            options.body || {}
+          );
+
+  }
+
+  try {
+
+    const response = await fetch(
+      ENDPOINT,
+      requestOptions
+    );
+
+    let data = {};
+
+    try {
+
+      data = await response.json();
+
+    } catch {
+
+      data = {};
+
+    }
+
+    return {
+
+      httpStatus: response.status,
+
+      durationMs: Math.round(
+        performance.now() - started
+      ),
+
+      response: sanitizeResponse(data)
+
+    };
+
+  } finally {
+
+    clearTimeout(timeout);
+
+    if (options.clearSecret) {
+
+      secretInput.value = "";
+
+    }
+
+  }
+
+}
+
+
+// ========================================
+// ENDPOINT SECURITY TESTS
+// ========================================
+
+async function runSecurityTest(name) {
+
+  let expectedHttp;
+
+  let expectedCode;
+
+  let options = {
+
+    body: {
+      testMode: true,
+      confirmCancellationTest: false
+    }
+
+  };
+
+  switch (name) {
+
+    case "missingAuthorization":
+
+      expectedHttp = 401;
+
+      expectedCode = "UNAUTHORIZED";
+
+      break;
+
+    case "incorrectSecret":
+
+      expectedHttp = 401;
+
+      expectedCode = "UNAUTHORIZED";
+
+      options.secret =
+        generateIncorrectSecret();
+
+      break;
+
+    case "invalidHttpMethod":
+
+      expectedHttp = 405;
+
+      expectedCode = "METHOD_NOT_ALLOWED";
+
+      options.method = "GET";
+
+      break;
+
+    case "missingConfirmation":
+
+      expectedHttp = 400;
+
+      expectedCode =
+        "TEST_CONFIRMATION_REQUIRED";
+
+      options.secret = getSecret();
+
+      options.clearSecret = true;
+
+      options.body = {
+        testMode: true
+      };
+
+      break;
+
+    case "tenantOverrideProtection":
+
+      expectedHttp = 400;
+
+      expectedCode =
+        "UNSUPPORTED_REQUEST_FIELD";
+
+      options.secret = getSecret();
+
+      options.clearSecret = true;
+
+      options.body = {
+
+        testMode: true,
+
+        confirmCancellationTest: false,
+
+        tenantId: "unauthorized-override"
+
+      };
+
+      break;
+
+    case "invalidJson":
+
+      expectedHttp = 400;
+
+      expectedCode = "INVALID_JSON";
+
+      options.secret = getSecret();
+
+      options.clearSecret = true;
+
+      options.rawBody = "{invalid-json";
+
+      break;
+
+    case "invalidContentType":
+
+      expectedHttp = 415;
+
+      expectedCode = "INVALID_CONTENT_TYPE";
+
+      options.secret = getSecret();
+
+      options.clearSecret = true;
+
+      options.contentType = "text/plain";
+
+      options.rawBody = "invalid content";
+
+      break;
+
+    default:
+
+      throw new Error(
+        "Unknown security test."
+      );
+
+  }
+
+  setStatus("Running " + name + "...");
+
+  const result =
+    await apiRequest(options);
+
+  const passed =
+
+    result.httpStatus === expectedHttp &&
+
+    result.response.code === expectedCode &&
+
+    result.response.success === false &&
+
+    result.response.cancellationTestExecuted
+      === false &&
+
+    result.response.emailsSent === 0;
+
+  addReport({
+
+    test: name,
+
+    timestamp: new Date().toISOString(),
+
+    outcome: passed ? "PASS" : "FAIL",
+
+    expectedHttp,
+
+    expectedCode,
+
+    ...result
+
+  });
+
+  setStatus(
+
+    passed
+
+      ? "PASS — " + name
+
+      : "FAIL — Review the response below.",
+
+    passed ? "green" : "red"
+
+  );
+
+}
+
+
+// ========================================
+// VERIFY INDIVIDUAL CANCELLATION CASE
+// ========================================
+
+function verifyCase(item, expected) {
+
+  if (!item || !expected) {
+
+    return false;
+
+  }
+
+  const verification = item.verification;
+
+  const response = item.response;
+
+  if (!verification || !response) {
+
+    return false;
+
+  }
+
+  const basicChecks =
+
+    item.name === expected.name &&
+
+    item.expectedStatus === expected.status &&
+
+    item.actualStatus === expected.status &&
+
+    item.success === true &&
+
+    item.initialStateVerified === true &&
+
+    item.apiResponseVerified === true &&
+
+    item.databaseStateVerified === true &&
+
+    item.cleanupSuccessful === true &&
+
+    item.cleanupCode ===
+      "CANCELLATION_FIXTURE_REMOVED" &&
+
+    item.error === null &&
+
+    item.emailsSent === 0 &&
+
+    verification.success === true &&
+
+    verification.testName === expected.name &&
+
+    verification.queueId === item.queueId &&
+
+    verification.expectedStatus ===
+      expected.status &&
+
+    verification.actualStatus ===
+      expected.status &&
+
+    verification.sequenceStatus === "stopped" &&
+
+    verification.fixtureVerified === true &&
+
+    verification.statusVerified === true &&
+
+    verification.sequenceStateVerified === true &&
+
+    verification.claimStateVerified === true &&
+
+    verification.cancellationMetadataVerified
+      === true &&
+
+    verification.deliveryEvidencePreserved
+      === true &&
+
+    verification.futureEmailsVerified === true &&
+
+    verification.zeroActualDeliveryActivity
+      === true &&
+
+    verification.emailsSent === 0 &&
+
+    response.httpStatus === 200 &&
+
+    response.success === true &&
+
+    response.sequenceStopped === true &&
+
+    response.status === expected.status;
+
+  if (!basicChecks) {
+
+    return false;
+
+  }
+
+  if (expected.status === "cancelled") {
+
+    if (
+
+      response.code !== "EMAIL_CANCELLED" ||
+
+      response.emailSent !== false ||
+
+      response.reconciliationRequired !== false ||
+
+      response.cancelledEmails !== (
+        expected.name === "cancelFutureFollowUps"
+          ? 2 : 1
+      )
+
+    ) {
+
+      return false;
+
+    }
+
+  } else {
+
+    if (
+
+      response.code !==
+        "SEQUENCE_STOPPED_DELIVERY_UNCERTAIN" ||
+
+      response.emailSent !== null ||
+
+      response.reconciliationRequired !== true ||
+
+      response.cancelledEmails !== 0
+
+    ) {
+
+      return false;
+
+    }
+
+  }
+
+  if (expected.name === "duplicateCancellation") {
+
+    const repeated = item.repeatResponse;
+
+    if (
+
+      item.duplicateCancellationVerified !== true ||
+
+      !repeated ||
+
+      repeated.httpStatus !== 200 ||
+
+      repeated.success !== true ||
+
+      repeated.code !== "ALREADY_CANCELLED" ||
+
+      repeated.status !== "cancelled" ||
+
+      repeated.sequenceStopped !== true ||
+
+      repeated.cancelledEmails !== 0 ||
+
+      repeated.emailSent !== false
+
+    ) {
+
+      return false;
+
+    }
+
+  }
+
+  if (expected.name === "reclaimCancelledEmail") {
+
+    if (item.reclaimRejected !== true) {
+
+      return false;
+
+    }
+
+  }
+
+  return true;
+
+}
+
+
+// ========================================
+// RUN SEVEN CANCELLATION TESTS
+// ========================================
+
+async function runSuite() {
+
+  if (suiteRequiresReview) {
+
+    throw new Error(
+      "Database review is required before rerunning."
+    );
+
+  }
+
+  if (!confirmation.checked) {
+
+    throw new Error(
+      "Complete the safety confirmation first."
+    );
+
+  }
+
+  const secret = getSecret();
+
+  const approved = window.confirm(
+
+    "Run all seven cancellation safety tests?\n\n" +
+
+    "Both automation switches must be false.\n\n" +
+
+    "Temporary synthetic records will be created " +
+
+    "and removed.\n\n" +
+
+    "No actual emails will be sent."
+
+  );
+
+  if (!approved) {
+
+    secretInput.value = "";
+
+    return;
+
+  }
+
+  confirmation.checked = false;
+
+  setStatus(
+    "Running cancellation safety suite. Please wait..."
+  );
+
+  // Prevent accidental reruns until database
+  // verification has been completed.
+
+  suiteRequiresReview = true;
+
+  let result;
+
+  try {
+
+    result = await apiRequest({
+
+      secret,
+
+      clearSecret: true,
+
+      body: {
+
+        testMode: true,
+
+        confirmCancellationTest: true
+
+      }
+
+    });
+
+  } catch {
+
+    addReport({
+
+      test: "cancellationSafetySuite",
+
+      timestamp: new Date().toISOString(),
+
+      outcome: "FAIL - DATABASE REVIEW REQUIRED",
+
+      error: "REQUEST_INTERRUPTED_OR_TIMED_OUT"
+
+    });
+
+    setStatus(
+
+      "Request interrupted. Do not rerun until " +
+
+      "the database has been reviewed.",
+
+      "red"
+
+    );
+
+    return;
+
+  }
+
+  const data = result.response;
+
+  const cases = Array.isArray(data.results)
+
+    ? data.results
+
+    : [];
+
+  const correctTestNames =
+
+    cases.length === EXPECTED_CASES.length &&
+
+    EXPECTED_CASES.every(
+
+      (expected, index) =>
+
+        cases[index]?.name === expected.name
+
+    );
+
+  const allChecksPassed =
+
+    correctTestNames &&
+
+    EXPECTED_CASES.every(
+
+      (expected, index) =>
+
+        verifyCase(cases[index], expected)
+
+    );
+
+  const deferredTestVerified =
+
+    Array.isArray(data.deferredTests) &&
+
+    data.deferredTests.length === 1 &&
+
+    data.deferredTests[0]?.name ===
+      "crossTenantCancellation" &&
+
+    data.deferredTests[0]?.status ===
+      "NOT_TESTED";
+
+  const passed =
+
+    result.httpStatus === 200 &&
+
+    data.success === true &&
+
+    data.code === "CANCELLATION_TESTS_PASSED" &&
+
+    data.testMode === true &&
+
+    data.cancellationTestExecuted === true &&
+
+    data.processorEnabled === false &&
+
+    data.deliveryEnabled === false &&
+
+    data.tenantVerified === true &&
+
+    data.expectedTests === 7 &&
+
+    data.totalPlannedTests === 8 &&
+
+    data.testsExecuted === 7 &&
+
+    data.passedTests === 7 &&
+
+    data.failedTests === 0 &&
+
+    data.cleanupFailures === 0 &&
+
+    data.manualReviewRequired === false &&
+
+    data.emailsSent === 0 &&
+
+    correctTestNames &&
+
+    allChecksPassed &&
+
+    deferredTestVerified;
+
+  addReport({
+
+    test: "cancellationSafetySuite",
+
+    timestamp: new Date().toISOString(),
+
+    outcome: passed
+
+      ? "PASS - DATABASE VERIFICATION REQUIRED"
+
+      : "FAIL - REVIEW REQUIRED",
+
+    correctTestNames,
+
+    allChecksPassed,
+
+    deferredTestVerified,
+
+    ...result
+
+  });
+
+  if (passed) {
+
+    setStatus(
+
+      "PASS — All seven cancellation tests passed. " +
+
+      "Independent database verification is required.",
+
+      "green"
+
+    );
+
+  } else {
+
+    setStatus(
+
+      "FAIL — Review the report. Do not rerun " +
+
+      "until the database has been checked.",
+
+      "red"
+
+    );
+
+  }
+
+}
+
+
+// ========================================
+// BUTTON HANDLERS
+// ========================================
+
+document.querySelectorAll("[data-action]")
+  .forEach(button => {
+
+    button.addEventListener("click", async () => {
+
+      if (busy) {
+
+        return;
+
+      }
+
+      const action = button.dataset.action;
+
+      setBusy(true);
+
+      try {
+
+        if (action === "runSuite") {
+
+          await runSuite();
+
+        } else {
+
+          await runSecurityTest(action);
+
+        }
+
+      } catch (error) {
+
+        setStatus(
+
+          error?.name === "AbortError"
+
+            ? "Request timed out."
+
+            : "Unable to complete test. Check your " +
+              "secret, login and safety confirmation.",
+
+          "red"
+
+        );
+
+      } finally {
+
+        setBusy(false);
+
+      }
+
+    });
+
+  });
+
+
+// ========================================
+// COPY AND CLEAR RESULTS
+// ========================================
+
+document.getElementById("copyResults")
+  .addEventListener("click", async () => {
+
+    const output = JSON.stringify(
+      reports,
+      null,
+      2
+    );
+
+    try {
+
+      await navigator.clipboard.writeText(
+        output
+      );
+
+      setStatus(
+        "Test results copied.",
+        "green"
+      );
+
+    } catch {
+
+      const textarea =
+        document.createElement("textarea");
+
+      textarea.value = output;
+
+      textarea.style.position = "fixed";
+
+      textarea.style.opacity = "0";
+
+      document.body.appendChild(textarea);
+
+      textarea.focus();
+
+      textarea.select();
+
+      textarea.setSelectionRange(
+        0,
+        textarea.value.length
+      );
+
+      let copied = false;
+
+      try {
+
+        copied = document.execCommand("copy");
+
+      } catch {
+
+        copied = false;
+
+      }
+
+      textarea.remove();
+
+      setStatus(
+
+        copied
+
+          ? "Test results copied."
+
+          : "Copy unavailable. Select the results manually.",
+
+        copied ? "green" : "orange"
+
+      );
+
+    }
+
+  });
+
+document.getElementById("clearResults")
+  .addEventListener("click", () => {
+
+    if (busy) {
+
+      return;
+
+    }
+
+    if (!window.confirm(
+      "Clear the displayed test reports?"
+    )) {
+
+      return;
+
+    }
+
+    reports.length = 0;
+
+    updateResults();
+
+    setStatus(
+
+      suiteRequiresReview
+
+        ? "Reports cleared. Database review is still required."
+
+        : "Reports cleared."
+
+    );
+
+  });
+
+window.addEventListener("pagehide", () => {
+
+  secretInput.value = "";
+
+});
+
+updateResults();
+
+</script>
+
+</body>
+</html>
