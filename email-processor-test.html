@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +10,6 @@
 <title>RivetFlow AI | Email Processor Tests</title>
 
 <style>
-
 :root {
   --bg: #0b1018;
   --panel: #121b27;
@@ -73,7 +73,7 @@ p {
 label {
   display: block;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   margin: 14px 0 8px;
 }
 
@@ -123,7 +123,7 @@ pre {
   line-height: 1.6;
 }
 
-#status {
+#status, #secretStatus {
   color: var(--muted);
   margin: 12px 0;
 }
@@ -145,7 +145,6 @@ a {
 }
 
 @media (max-width: 600px) {
-
   body {
     padding: 12px;
   }
@@ -158,9 +157,7 @@ a {
     width: 100%;
     margin: 5px 0;
   }
-
 }
-
 </style>
 </head>
 
@@ -171,7 +168,7 @@ a {
   <h1>RivetFlow AI</h1>
 
   <p class="subtitle">
-    Internal Email Processor Security Tests
+    Internal Email Processor Tests — V2
   </p>
 
   <a href="/">Return to Control Centre</a>
@@ -181,19 +178,24 @@ a {
     <strong>DEVELOPMENT TESTING ONLY</strong>
 
     <p>
-      Keep the email processor disabled
+      Keep EMAIL_PROCESSOR_ENABLED set to false
       during security testing.
     </p>
 
     <p>
       The processor operates across eligible
-      workspaces. It is not restricted to
-      one synthetic customer.
+      workspaces and is not restricted to
+      a single synthetic customer.
     </p>
 
     <p>
-      This page must be removed before
-      commercial launch.
+      Disable the processor immediately after
+      any controlled generation test.
+    </p>
+
+    <p>
+      Remove this page and rotate the development
+      processor secret before commercial launch.
     </p>
 
   </div>
@@ -201,11 +203,6 @@ a {
   <div class="card">
 
     <h2>1. Unauthorized Access Tests</h2>
-
-    <p class="subtitle">
-      These tests do not require your
-      actual processor secret.
-    </p>
 
     <button id="testUnauthorized">
       Test Missing Authorization
@@ -238,10 +235,14 @@ a {
       placeholder="Enter processor secret"
     >
 
+    <div id="secretStatus">
+      Secret required.
+    </div>
+
     <p class="subtitle">
-      The secret is not intentionally stored
-      in browser storage or included in
-      test results. It is cleared after use.
+      Re-enter your secret before each authorized
+      test. It is cleared after use and is not
+      intentionally stored in browser storage.
     </p>
 
     <button id="clearSecret" class="secondary">
@@ -259,10 +260,8 @@ a {
     <h2>3. Controlled Email Generation</h2>
 
     <p class="subtitle">
-      Only use this test after database
-      safety checks have been completed
-      and processor activation has been
-      explicitly authorized.
+      Complete database safety checks before
+      temporarily enabling the processor.
     </p>
 
     <label>
@@ -293,7 +292,7 @@ a {
     <h2>4. Test Results</h2>
 
     <div id="status">
-      Ready for security testing.
+      Ready for testing.
     </div>
 
     <button id="copyResults" class="secondary">
@@ -314,11 +313,6 @@ a {
 
 "use strict";
 
-
-// ========================================
-// CONFIGURATION
-// ========================================
-
 const ENDPOINT =
   "/api/internal-email-processor";
 
@@ -331,32 +325,41 @@ const $ = id =>
 
 
 // ========================================
+// SAFE TEST ERRORS
+// ========================================
+
+class TestError extends Error {
+
+  constructor(code, message, stage) {
+
+    super(message);
+
+    this.code = code;
+    this.stage = stage;
+
+  }
+
+}
+
+
+// ========================================
 // STATUS AND RESULTS
 // ========================================
 
 function setStatus(message, type = "") {
 
   $("status").textContent = message;
-
   $("status").className = type;
 
 }
 
-function recordResult(
-  test,
-  outcome,
-  response
-) {
+function recordResult(test, outcome, response) {
 
   results.push({
 
     test,
-
     outcome,
-
-    timestamp:
-      new Date().toISOString(),
-
+    timestamp: new Date().toISOString(),
     response
 
   });
@@ -370,7 +373,8 @@ function recordResult(
 
     outcome === "PASS"
       ? "pass"
-      : outcome === "FAIL"
+      : outcome === "FAIL" ||
+        outcome === "ERROR"
         ? "fail"
         : "pending"
 
@@ -383,30 +387,78 @@ function recordResult(
 // SECRET HANDLING
 // ========================================
 
+function hasValidSecret() {
+
+  const value =
+    $("processorSecret").value.trim();
+
+  return (
+    value.length >= 32 &&
+    /^[\x21-\x7E]+$/.test(value)
+  );
+
+}
+
+function refreshSecretStatus() {
+
+  const value =
+    $("processorSecret").value.trim();
+
+  const element = $("secretStatus");
+
+  if (!value) {
+
+    element.textContent =
+      "Secret required.";
+
+    element.className = "pending";
+
+  } else if (!hasValidSecret()) {
+
+    element.textContent =
+      "Enter at least 32 valid characters without spaces.";
+
+    element.className = "fail";
+
+  } else {
+
+    element.textContent =
+      "Secret format accepted. Authentication not yet verified.";
+
+    element.className = "pass";
+
+  }
+
+}
+
 function clearSecret() {
 
   $("processorSecret").value = "";
+
+  refreshSecretStatus();
 
 }
 
 function takeSecret() {
 
-  const secret =
-    $("processorSecret").value.trim();
+  if (!hasValidSecret()) {
 
-  clearSecret();
+    throw new TestError(
 
-  if (secret.length < 32) {
+      "INVALID_SECRET_INPUT",
 
-    throw new Error(
+      "Enter the processor secret before running this test.",
 
-      "Enter a valid processor secret " +
-
-      "of at least 32 characters."
+      "input_validation"
 
     );
 
   }
+
+  const secret =
+    $("processorSecret").value.trim();
+
+  clearSecret();
 
   return secret;
 
@@ -419,55 +471,45 @@ window.addEventListener(
 
 
 // ========================================
-// SANITIZE PROCESSOR RESPONSE
+// RESPONSE SANITIZATION
 // ========================================
 
-function sanitizeResponse(
-  value,
-  secret = ""
-) {
+function sanitizeResponse(value, secret = "") {
 
   if (Array.isArray(value)) {
 
     return value.map(
-
-      item =>
-        sanitizeResponse(item, secret)
-
+      item => sanitizeResponse(item, secret)
     );
 
   }
 
   if (
-
     value !== null &&
-
     typeof value === "object"
-
   ) {
 
-    const safe = {};
+    const safe = Object.create(null);
 
     for (
-
       const [key, item]
-
       of Object.entries(value)
-
     ) {
 
       if (
-
         /secret|authorization|password|token|api.?key/i
           .test(key)
-
       ) {
 
         safe[key] = "[REDACTED]";
 
       } else {
 
-        safe[key] =
+        const safeKey = secret
+          ? key.split(secret).join("[REDACTED]")
+          : key;
+
+        safe[safeKey] =
           sanitizeResponse(item, secret);
 
       }
@@ -479,11 +521,8 @@ function sanitizeResponse(
   }
 
   if (
-
     typeof value === "string" &&
-
     secret
-
   ) {
 
     return value
@@ -498,15 +537,13 @@ function sanitizeResponse(
 
 
 // ========================================
-// SAME-ORIGIN PROCESSOR REQUEST
+// PROCESSOR REQUEST
 // ========================================
 
 async function processorRequest({
 
   method = "POST",
-
   secret = null,
-
   limit = 1
 
 } = {}) {
@@ -524,17 +561,25 @@ async function processorRequest({
 
   }
 
+  const controller =
+    new AbortController();
+
+  const timeout = setTimeout(
+
+    () => controller.abort(),
+
+    90000
+
+  );
+
   const options = {
 
     method,
-
     headers,
-
     credentials: "same-origin",
-
     cache: "no-store",
-
-    redirect: "error"
+    redirect: "error",
+    signal: controller.signal
 
   };
 
@@ -543,92 +588,128 @@ async function processorRequest({
     headers["Content-Type"] =
       "application/json";
 
-    options.body = JSON.stringify({
-
-      limit
-
-    });
+    options.body =
+      JSON.stringify({ limit });
 
   }
 
-  const response = await fetch(
-
-    ENDPOINT,
-
-    options
-
+  setStatus(
+    "Contacting processor API..."
   );
 
-  let data;
+  const startedAt = Date.now();
 
   try {
 
-    data = await response.json();
+    let response;
 
-  } catch {
+    try {
 
-    data = {
+      response = await fetch(
+        ENDPOINT,
+        options
+      );
 
-      error:
-        "Processor returned a non-JSON response."
+    } catch {
+
+      if (controller.signal.aborted) {
+
+        throw new TestError(
+
+          "REQUEST_TIMEOUT",
+
+          "The request timed out. Check the database before retrying.",
+
+          "network_request"
+
+        );
+
+      }
+
+      throw new TestError(
+
+        "FETCH_FAILED",
+
+        "The browser could not complete the request. Check connectivity, deployment and Cloudflare logs.",
+
+        "network_request"
+
+      );
+
+    }
+
+    const contentType =
+      response.headers.get("content-type") || "";
+
+    let data;
+
+    try {
+
+      data = await response.json();
+
+    } catch {
+
+      data = {
+
+        success: false,
+
+        code: controller.signal.aborted
+          ? "RESPONSE_TIMEOUT"
+          : "INVALID_JSON_RESPONSE",
+
+        error:
+          "The processor response could not be read as JSON."
+
+      };
+
+    }
+
+    return {
+
+      httpStatus: response.status,
+
+      durationMs:
+        Date.now() - startedAt,
+
+      contentType,
+
+      data: sanitizeResponse(
+        data,
+        secret || ""
+      )
 
     };
 
+  } finally {
+
+    clearTimeout(timeout);
+
   }
-
-  return {
-
-    httpStatus: response.status,
-
-    data: sanitizeResponse(
-
-      data,
-
-      secret || ""
-
-    )
-
-  };
 
 }
 
 
 // ========================================
-// DETECT DISABLED PROCESSOR RESPONSE
+// DISABLED PROCESSOR DETECTION
 // ========================================
 
 function isDisabledResponse(response) {
 
   const data = response.data || {};
 
-  const code =
-    String(data.code || "").toUpperCase();
-
-  const message = [
-
-    data.error,
-
-    data.message,
-
-    data.reason,
-
-    data.status
-
-  ].filter(Boolean).join(" ");
-
   return (
 
-    code === "PROCESSOR_DISABLED" ||
+    data.code === "PROCESSING_DISABLED" ||
 
-    code === "EMAIL_PROCESSOR_DISABLED" ||
+    data.code === "PROCESSOR_DISABLED" ||
 
-    data.enabled === false ||
+    data.code === "EMAIL_PROCESSOR_DISABLED" ||
+
+    data.processingEnabled === false ||
 
     data.processorEnabled === false ||
 
-    /processor.{0,50}disabled/i.test(message) ||
-
-    /processing.{0,50}disabled/i.test(message)
+    data.enabled === false
 
   );
 
@@ -636,7 +717,7 @@ function isDisabledResponse(response) {
 
 
 // ========================================
-// TEST MISSING AUTHORIZATION
+// UNAUTHORIZED ACCESS TEST
 // ========================================
 
 async function testUnauthorized() {
@@ -644,37 +725,17 @@ async function testUnauthorized() {
   const response =
     await processorRequest();
 
-  let outcome = "FAIL";
+  const passed =
 
-  if (
+    response.httpStatus === 401 &&
 
-    response.httpStatus === 401 ||
-
-    response.httpStatus === 403
-
-  ) {
-
-    outcome = isDisabledResponse(response)
-
-      ? "INCONCLUSIVE"
-
-      : "PASS";
-
-  } else if (
-
-    isDisabledResponse(response)
-
-  ) {
-
-    outcome = "INCONCLUSIVE";
-
-  }
+    response.data?.code === "UNAUTHORIZED";
 
   recordResult(
 
     "Missing authorization",
 
-    outcome,
+    passed ? "PASS" : "FAIL",
 
     response
 
@@ -684,26 +745,22 @@ async function testUnauthorized() {
 
 
 // ========================================
-// TEST INCORRECT SECRET
+// INCORRECT SECRET TEST
 // ========================================
 
 async function testInvalidSecret() {
 
-  const randomBytes =
+  const bytes =
     new Uint8Array(32);
 
-  crypto.getRandomValues(randomBytes);
+  crypto.getRandomValues(bytes);
 
   const incorrectSecret =
 
-    Array.from(randomBytes)
+    Array.from(bytes)
 
-      .map(
-
-        byte => byte
-          .toString(16)
-          .padStart(2, "0")
-
+      .map(byte =>
+        byte.toString(16).padStart(2, "0")
       )
 
       .join("");
@@ -715,37 +772,17 @@ async function testInvalidSecret() {
 
     });
 
-  let outcome = "FAIL";
+  const passed =
 
-  if (
+    response.httpStatus === 401 &&
 
-    response.httpStatus === 401 ||
-
-    response.httpStatus === 403
-
-  ) {
-
-    outcome = isDisabledResponse(response)
-
-      ? "INCONCLUSIVE"
-
-      : "PASS";
-
-  } else if (
-
-    isDisabledResponse(response)
-
-  ) {
-
-    outcome = "INCONCLUSIVE";
-
-  }
+    response.data?.code === "UNAUTHORIZED";
 
   recordResult(
 
     "Incorrect processor secret",
 
-    outcome,
+    passed ? "PASS" : "FAIL",
 
     response
 
@@ -755,7 +792,7 @@ async function testInvalidSecret() {
 
 
 // ========================================
-// TEST INVALID HTTP METHOD
+// INVALID METHOD TEST
 // ========================================
 
 async function testInvalidMethod() {
@@ -767,23 +804,18 @@ async function testInvalidMethod() {
 
     });
 
-  const outcome =
+  const passed =
 
-    response.httpStatus === 405
+    response.httpStatus === 405 &&
 
-      ? "PASS"
-
-      : response.httpStatus === 404
-
-        ? "INCONCLUSIVE"
-
-        : "FAIL";
+    response.data?.code ===
+      "METHOD_NOT_ALLOWED";
 
   recordResult(
 
     "Invalid HTTP method",
 
-    outcome,
+    passed ? "PASS" : "FAIL",
 
     response
 
@@ -793,20 +825,36 @@ async function testInvalidMethod() {
 
 
 // ========================================
-// TEST DISABLED PROCESSOR
+// DISABLED PROCESSOR TEST
 // ========================================
 
 async function testDisabledProcessor() {
 
-  const confirmed = window.confirm(
+  if (!hasValidSecret()) {
 
-    "Confirm EMAIL_PROCESSOR_ENABLED " +
+    throw new TestError(
 
-    "is currently set to false."
+      "INVALID_SECRET_INPUT",
 
-  );
+      "Enter the processor secret first.",
 
-  if (!confirmed) return;
+      "input_validation"
+
+    );
+
+  }
+
+  if (!window.confirm(
+
+    "Confirm EMAIL_PROCESSOR_ENABLED is set to false."
+
+  )) {
+
+    setStatus("Test cancelled.");
+
+    return;
+
+  }
 
   const secret = takeSecret();
 
@@ -814,31 +862,25 @@ async function testDisabledProcessor() {
     await processorRequest({
 
       secret,
-
       limit: 1
 
     });
 
   const data = response.data || {};
 
-  const disabled =
-    isDisabledResponse(response);
-
-  const noEmailsSent =
-
-    data.emailsSent === undefined ||
-
-    data.emailsSent === 0;
-
   const passed =
 
-    disabled &&
+    response.httpStatus === 200 &&
 
-    noEmailsSent &&
+    data.success === true &&
 
-    response.httpStatus !== 401 &&
+    isDisabledResponse(response) &&
 
-    response.httpStatus < 500;
+    data.jobsFound === 0 &&
+
+    data.generated === 0 &&
+
+    data.emailsSent === 0;
 
   recordResult(
 
@@ -861,25 +903,45 @@ async function runGeneration() {
 
   if (!$("confirmGeneration").checked) {
 
-    throw new Error(
+    throw new TestError(
 
-      "Complete database safety checks first."
+      "SAFETY_CONFIRMATION_REQUIRED",
+
+      "Complete the database safety confirmation.",
+
+      "input_validation"
 
     );
 
   }
 
-  const confirmed = window.confirm(
+  if (!hasValidSecret()) {
 
-    "This processor may select any eligible " +
+    throw new TestError(
 
-    "queued job across workspaces. Confirm " +
+      "INVALID_SECRET_INPUT",
 
-    "only synthetic test jobs are eligible."
+      "Re-enter the processor secret before generation.",
 
-  );
+      "input_validation"
 
-  if (!confirmed) return;
+    );
+
+  }
+
+  if (!window.confirm(
+
+    "Confirm that only synthetic test jobs are eligible. " +
+
+    "Disable the processor immediately after this test."
+
+  )) {
+
+    setStatus("Generation cancelled.");
+
+    return;
+
+  }
 
   $("confirmGeneration").checked = false;
 
@@ -889,7 +951,6 @@ async function runGeneration() {
     await processorRequest({
 
       secret,
-
       limit: 1
 
     });
@@ -910,6 +971,35 @@ async function runGeneration() {
 
     outcome = "FAIL";
 
+  } else if (
+
+    isDisabledResponse(response)
+
+  ) {
+
+    outcome = "PROCESSOR DISABLED";
+
+  } else if (
+
+    data.processingEnabled === true &&
+
+    data.jobsFound === 1 &&
+
+    data.generated === 1
+
+  ) {
+
+    outcome =
+      "PASS - DATABASE VERIFICATION REQUIRED";
+
+  } else if (
+
+    data.jobsFound === 0
+
+  ) {
+
+    outcome = "NO ELIGIBLE JOBS";
+
   } else {
 
     outcome =
@@ -924,6 +1014,14 @@ async function runGeneration() {
     outcome,
 
     response
+
+  );
+
+  setStatus(
+
+    `${outcome}. Disable the processor now.`,
+
+    "pending"
 
   );
 
@@ -944,15 +1042,30 @@ function refreshButtons() {
 
     });
 
+  $("processorSecret").disabled = busy;
+
+  $("confirmGeneration").disabled = busy;
+
+  $("testDisabled").disabled =
+
+    busy || !hasValidSecret();
+
   $("runGeneration").disabled =
 
     busy ||
+
+    !hasValidSecret() ||
 
     !$("confirmGeneration").checked;
 
 }
 
-async function runTest(callback) {
+
+// ========================================
+// TEST EXECUTION
+// ========================================
+
+async function runTest(name, callback) {
 
   if (busy) return;
 
@@ -960,45 +1073,44 @@ async function runTest(callback) {
 
   refreshButtons();
 
-  setStatus("Running test...");
+  setStatus(`Running ${name}...`);
 
   try {
 
     await callback();
 
-    if (
+  } catch (error) {
 
-      $("status").textContent ===
-
-      "Running test..."
-
-    ) {
-
-      setStatus("Ready for testing.");
-
-    }
-
-  } catch {
+    const known =
+      error instanceof TestError;
 
     recordResult(
 
-      "Test execution",
+      name,
 
       "ERROR",
 
       {
 
-        error:
+        code: known
+          ? error.code
+          : "UNEXPECTED_CLIENT_ERROR",
 
-          "Request failed or required " +
+        stage: known
+          ? error.stage
+          : "client_execution",
 
-          "test input was missing."
+        error: known
+          ? error.message
+          : "An unexpected testing-page error occurred."
 
       }
 
     );
 
   } finally {
+
+    clearSecret();
 
     busy = false;
 
@@ -1015,31 +1127,55 @@ async function runTest(callback) {
 
 $("testUnauthorized").onclick = () =>
 
-  runTest(testUnauthorized);
+  runTest(
+    "Missing authorization",
+    testUnauthorized
+  );
 
 $("testInvalidSecret").onclick = () =>
 
-  runTest(testInvalidSecret);
+  runTest(
+    "Incorrect processor secret",
+    testInvalidSecret
+  );
 
 $("testInvalidMethod").onclick = () =>
 
-  runTest(testInvalidMethod);
+  runTest(
+    "Invalid HTTP method",
+    testInvalidMethod
+  );
 
 $("testDisabled").onclick = () =>
 
-  runTest(testDisabledProcessor);
+  runTest(
+    "Disabled processor protection",
+    testDisabledProcessor
+  );
 
 $("runGeneration").onclick = () =>
 
-  runTest(runGeneration);
+  runTest(
+    "Controlled email generation",
+    runGeneration
+  );
+
+$("processorSecret").oninput = () => {
+
+  refreshSecretStatus();
+
+  refreshButtons();
+
+};
 
 $("confirmGeneration").onchange =
-
   refreshButtons;
 
 $("clearSecret").onclick = () => {
 
   clearSecret();
+
+  refreshButtons();
 
   setStatus("Secret cleared.");
 
@@ -1055,13 +1191,16 @@ $("copyResults").onclick = async () => {
 
     );
 
-    setStatus("Results copied.", "pass");
+    setStatus(
+      "Results copied.",
+      "pass"
+    );
 
   } catch {
 
     setStatus(
 
-      "Copy failed. Copy results manually.",
+      "Copy failed. Copy the displayed results manually.",
 
       "fail"
 
@@ -1080,6 +1219,8 @@ $("clearResults").onclick = () => {
   setStatus("Results cleared.");
 
 };
+
+refreshSecretStatus();
 
 refreshButtons();
 
