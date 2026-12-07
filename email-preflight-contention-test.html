@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="same-origin">
 
 <title>RivetFlow | Preflight Contention Tests</title>
 
@@ -178,8 +178,7 @@ button:disabled {
 
 .metrics {
   display: grid;
-  grid-template-columns:
-    repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4,minmax(0,1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -226,21 +225,10 @@ button:disabled {
   white-space: nowrap;
 }
 
-.pending {
-  color: var(--muted);
-}
-
-.passed {
-  color: var(--green);
-}
-
-.failed {
-  color: var(--red);
-}
-
-.running {
-  color: var(--orange);
-}
+.pending { color: var(--muted); }
+.passed { color: var(--green); }
+.failed { color: var(--red); }
+.running { color: var(--orange); }
 
 pre {
   background: var(--bg);
@@ -266,8 +254,7 @@ a {
 
 @media (max-width: 600px) {
   .metrics {
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 
   .panel {
@@ -290,20 +277,16 @@ a {
 <main class="container">
 
   <header class="header">
-    <div class="brand">
-      RIVETFLOW AI
-    </div>
+    <div class="brand">RIVETFLOW AI</div>
 
     <h1>Preflight Contention Tests</h1>
 
     <p>
       Internal automated email authorization
-      safety testing — Version 1
+      safety testing — Version 2
     </p>
 
-    <a href="/">
-      Return to Control Centre
-    </a>
+    <a href="/">Return to Control Centre</a>
   </header>
 
   <div class="warning">
@@ -340,8 +323,7 @@ a {
     <p class="small">
       The secret is not saved in browser
       storage or included in test reports.
-      It is cleared from this field when
-      a test begins.
+      It is cleared when a test begins.
     </p>
 
   </section>
@@ -358,11 +340,9 @@ a {
     <div id="securityList"></div>
 
     <div class="buttons">
-
       <button id="securityButton">
         Run All Security Tests
       </button>
-
     </div>
 
     <div id="securityStatus" class="status">
@@ -378,43 +358,23 @@ a {
     <div class="metrics">
 
       <div class="metric">
-        <div class="metric-label">
-          Passed
-        </div>
-        <div
-          id="passedCount"
-          class="metric-value"
-        >0</div>
+        <div class="metric-label">Passed</div>
+        <div id="passedCount" class="metric-value">0</div>
       </div>
 
       <div class="metric">
-        <div class="metric-label">
-          Failed
-        </div>
-        <div
-          id="failedCount"
-          class="metric-value"
-        >0</div>
+        <div class="metric-label">Failed</div>
+        <div id="failedCount" class="metric-value">0</div>
       </div>
 
       <div class="metric">
-        <div class="metric-label">
-          Simulated attempts
-        </div>
-        <div
-          id="attemptCount"
-          class="metric-value"
-        >—</div>
+        <div class="metric-label">Simulated attempts</div>
+        <div id="attemptCount" class="metric-value">—</div>
       </div>
 
       <div class="metric">
-        <div class="metric-label">
-          Real emails
-        </div>
-        <div
-          id="emailCount"
-          class="metric-value"
-        >—</div>
+        <div class="metric-label">Real emails</div>
+        <div id="emailCount" class="metric-value">—</div>
       </div>
 
     </div>
@@ -439,14 +399,9 @@ a {
     </div>
 
     <div class="buttons">
-
-      <button
-        id="contentionButton"
-        disabled
-      >
+      <button id="contentionButton" disabled>
         Run Contention Tests
       </button>
-
     </div>
 
     <div id="contentionStatus" class="status">
@@ -502,11 +457,12 @@ a {
 // CONFIGURATION
 // ========================================
 
+const INTERFACE_VERSION = 2;
+
 const ENDPOINT =
   "/api/internal-email-preflight-contention";
 
 const TIMEOUT_MS = 120000;
-
 const MAX_RESPONSE_BYTES = 262144;
 
 const SECURITY_TESTS = [
@@ -610,18 +566,21 @@ const CONFIRMED_BODY = JSON.stringify({
 // STATE
 // ========================================
 
-const $ = id =>
-  document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 let running = false;
 let securityPassed = false;
 let suiteLocked = false;
 
-let report = {
-  version: 1,
-  security: null,
-  contention: null
-};
+function emptyReport() {
+  return {
+    version: INTERFACE_VERSION,
+    security: null,
+    contention: null
+  };
+}
+
+let report = emptyReport();
 
 
 // ========================================
@@ -692,18 +651,14 @@ function renderTestList(containerId, tests) {
     status.textContent = "PENDING";
 
     row.append(name, status);
-
     container.appendChild(row);
-
   }
 }
 
 function setTestState(name, state) {
   const element = $("state-" + name);
 
-  if (!element) {
-    return;
-  }
+  if (!element) return;
 
   const states = {
     pending: "PENDING",
@@ -727,8 +682,7 @@ function resetTestStates(tests) {
 
 function renderReport() {
   const hasReport = Boolean(
-    report.security ||
-    report.contention
+    report.security || report.contention
   );
 
   $("results").textContent = hasReport
@@ -740,7 +694,6 @@ function renderReport() {
 }
 
 function updateControls() {
-
   $("securityButton").disabled =
     running || suiteLocked;
 
@@ -758,13 +711,11 @@ function updateControls() {
   $("secret").disabled =
     running || suiteLocked;
 
-  $("clearButton").disabled =
-    running;
+  $("clearButton").disabled = running;
 
   $("copyButton").disabled =
     running ||
     (!report.security && !report.contention);
-
 }
 
 function takeSecret() {
@@ -772,14 +723,16 @@ function takeSecret() {
 
   $("secret").value = "";
 
-  if (
-    typeof value !== "string" ||
-    !/^[\x21-\x7E]{32,512}$/.test(value)
-  ) {
-    return null;
-  }
+  return /^[\x21-\x7E]{32,512}$/.test(value)
+    ? value
+    : null;
+}
 
-  return value;
+function resetMetrics() {
+  $("passedCount").textContent = "0";
+  $("failedCount").textContent = "0";
+  $("attemptCount").textContent = "—";
+  $("emailCount").textContent = "—";
 }
 
 
@@ -827,7 +780,6 @@ function sanitizeAuthorizationResponse(data) {
 }
 
 function sanitizeTest(data) {
-
   const result = {
     test: CONTENTION_NAMES.has(data?.test)
       ? data.test
@@ -875,18 +827,15 @@ function sanitizeTest(data) {
   ];
 
   for (const field of booleanFields) {
-    result[field] =
-      safeBoolean(data?.[field]);
+    result[field] = safeBoolean(data?.[field]);
   }
 
   for (const field of countFields) {
-    result[field] =
-      safeCount(data?.[field]);
+    result[field] = safeCount(data?.[field]);
   }
 
   for (const field of codeFields) {
-    result[field] =
-      safeCode(data?.[field]);
+    result[field] = safeCode(data?.[field]);
   }
 
   result.error = data?.error === null
@@ -925,13 +874,9 @@ function sanitizeTest(data) {
 }
 
 function sanitizeContentionResponse(data) {
-
   const result = {
-    code:
-      safeCode(data?.code),
-
-    suiteCode:
-      safeCode(data?.suiteCode),
+    code: safeCode(data?.code),
+    suiteCode: safeCode(data?.suiteCode),
 
     startedAt:
       safeTimestamp(data?.startedAt),
@@ -967,13 +912,11 @@ function sanitizeContentionResponse(data) {
   ];
 
   for (const field of booleanFields) {
-    result[field] =
-      safeBoolean(data?.[field]);
+    result[field] = safeBoolean(data?.[field]);
   }
 
   for (const field of countFields) {
-    result[field] =
-      safeCount(data?.[field]);
+    result[field] = safeCount(data?.[field]);
   }
 
   result.error = data?.error === null
@@ -994,7 +937,6 @@ function sanitizeContentionResponse(data) {
 // ========================================
 
 async function readBoundedJSON(response) {
-
   const contentType =
     response.headers.get("Content-Type") || "";
 
@@ -1016,34 +958,24 @@ async function readBoundedJSON(response) {
   let total = 0;
 
   try {
-
     while (true) {
-
       const { done, value } =
         await reader.read();
 
-      if (done) {
-        break;
-      }
+      if (done) break;
 
       total += value.byteLength;
 
       if (total > MAX_RESPONSE_BYTES) {
-
         await reader.cancel();
 
-        throw new Error(
-          "RESPONSE_TOO_LARGE"
-        );
-
+        throw new Error("RESPONSE_TOO_LARGE");
       }
 
       chunks.push(value);
-
     }
 
     const bytes = new Uint8Array(total);
-
     let offset = 0;
 
     for (const chunk of chunks) {
@@ -1061,9 +993,7 @@ async function readBoundedJSON(response) {
     try {
       data = JSON.parse(raw);
     } catch {
-      throw new Error(
-        "INVALID_RESPONSE_JSON"
-      );
+      throw new Error("INVALID_RESPONSE_JSON");
     }
 
     if (
@@ -1071,17 +1001,13 @@ async function readBoundedJSON(response) {
       typeof data !== "object" ||
       Array.isArray(data)
     ) {
-      throw new Error(
-        "INVALID_RESPONSE_BODY"
-      );
+      throw new Error("INVALID_RESPONSE_BODY");
     }
 
     return data;
 
   } finally {
-
     reader.releaseLock();
-
   }
 }
 
@@ -1101,6 +1027,18 @@ async function requestTest({
 
   try {
 
+    const endpoint = new URL(
+      ENDPOINT,
+      window.location.origin
+    );
+
+    if (
+      endpoint.origin !== window.location.origin ||
+      endpoint.protocol !== "https:"
+    ) {
+      throw new Error("UNSAFE_ENDPOINT_ORIGIN");
+    }
+
     const headers = {
       "Accept": "application/json"
     };
@@ -1111,12 +1049,15 @@ async function requestTest({
     }
 
     if (method !== "GET") {
-      headers["Content-Type"] =
-        contentType;
+      headers["Content-Type"] = contentType;
     }
 
+    // Version 2:
+    // Preserve same-origin browser metadata.
+    // Do not manually set the Origin header.
+
     const response = await fetch(
-      ENDPOINT,
+      endpoint.href,
       {
         method,
         headers,
@@ -1129,7 +1070,9 @@ async function requestTest({
         mode: "same-origin",
         redirect: "error",
         cache: "no-store",
-        referrerPolicy: "no-referrer",
+
+        referrerPolicy: "same-origin",
+
         signal: controller.signal
       }
     );
@@ -1148,12 +1091,11 @@ async function requestTest({
       error?.name === "AbortError" ||
       controller.signal.aborted
     ) {
-      throw new Error(
-        "REQUEST_TIMEOUT"
-      );
+      throw new Error("REQUEST_TIMEOUT");
     }
 
     const allowedErrors = new Set([
+      "UNSAFE_ENDPOINT_ORIGIN",
       "INVALID_RESPONSE_TYPE",
       "EMPTY_RESPONSE",
       "RESPONSE_TOO_LARGE",
@@ -1168,9 +1110,7 @@ async function requestTest({
     );
 
   } finally {
-
     clearTimeout(timeout);
-
   }
 }
 
@@ -1180,7 +1120,6 @@ async function requestTest({
 // ========================================
 
 function incorrectSecret(actualSecret) {
-
   const bytes = crypto.getRandomValues(
     new Uint8Array(32)
   );
@@ -1196,30 +1135,23 @@ function incorrectSecret(actualSecret) {
 }
 
 function securityRequest(test, secret) {
-
   switch (test.name) {
 
     case "missingAuthorization":
-
-      return {
-        secret: null
-      };
+      return { secret: null };
 
     case "incorrectSecret":
-
       return {
         secret: incorrectSecret(secret)
       };
 
     case "incorrectMethod":
-
       return {
         secret,
         method: "GET"
       };
 
     case "missingConfirmation":
-
       return {
         secret,
         body: JSON.stringify({
@@ -1228,7 +1160,6 @@ function securityRequest(test, secret) {
       };
 
     case "tenantOverride":
-
       return {
         secret,
         body: JSON.stringify({
@@ -1239,25 +1170,19 @@ function securityRequest(test, secret) {
       };
 
     case "invalidJSON":
-
       return {
         secret,
         body: '{"testMode":'
       };
 
     case "invalidContentType":
-
       return {
         secret,
         contentType: "text/plain"
       };
 
     default:
-
-      throw new Error(
-        "UNKNOWN_SECURITY_TEST"
-      );
-
+      throw new Error("UNKNOWN_SECURITY_TEST");
   }
 }
 
@@ -1267,15 +1192,11 @@ function securityRequest(test, secret) {
 // ========================================
 
 async function runSecurityTests() {
-
-  if (running || suiteLocked) {
-    return;
-  }
+  if (running || suiteLocked) return;
 
   let secret = takeSecret();
 
   if (!secret) {
-
     setStatus(
       "securityStatus",
       "Enter a valid Email Delivery Secret.",
@@ -1292,6 +1213,7 @@ async function runSecurityTests() {
 
   resetTestStates(SECURITY_TESTS);
   resetTestStates(CONTENTION_TESTS);
+  resetMetrics();
 
   report.security = {
     startedAt: new Date().toISOString(),
@@ -1325,15 +1247,13 @@ async function runSecurityTests() {
 
       try {
 
-        const response =
-          await requestTest(
-            securityRequest(test, secret)
-          );
+        const response = await requestTest(
+          securityRequest(test, secret)
+        );
 
-        const data =
-          sanitizeSecurityResponse(
-            response.data
-          );
+        const data = sanitizeSecurityResponse(
+          response.data
+        );
 
         const passed = (
           response.httpStatus === test.status &&
@@ -1369,44 +1289,29 @@ async function runSecurityTests() {
           expectedStatus: test.status,
           expectedCode: test.code,
           success: false,
+
           error:
             safeCode(error?.message) ||
             "SECURITY_TEST_FAILED"
         };
 
         suiteLocked = true;
-
       }
 
       report.security.tests.push(result);
       report.security.completedTests++;
 
       if (result.success) {
-
         report.security.passedTests++;
-
-        setTestState(
-          test.name,
-          "passed"
-        );
-
+        setTestState(test.name, "passed");
       } else {
-
         report.security.failedTests++;
-
-        setTestState(
-          test.name,
-          "failed"
-        );
-
+        setTestState(test.name, "failed");
       }
 
       renderReport();
 
-      if (!result.success) {
-        break;
-      }
-
+      if (!result.success) break;
     }
 
     securityPassed = (
@@ -1416,8 +1321,7 @@ async function runSecurityTests() {
       !suiteLocked
     );
 
-    report.security.success =
-      securityPassed;
+    report.security.success = securityPassed;
 
     if (securityPassed) {
 
@@ -1445,7 +1349,6 @@ async function runSecurityTests() {
         "Contention testing remains locked.",
         "fail"
       );
-
     }
 
   } catch {
@@ -1473,7 +1376,6 @@ async function runSecurityTests() {
 
     renderReport();
     updateControls();
-
   }
 }
 
@@ -1486,6 +1388,7 @@ function verifyContentionTest(test, expected) {
 
   if (
     !test ||
+    !expected ||
     test.test !== expected.name ||
     test.success !== true ||
     test.initialStateVerified !== true ||
@@ -1556,7 +1459,6 @@ function verifyContentionTest(test, expected) {
       winners.length === 1 &&
       rejected.length === 1
     );
-
   }
 
   return (
@@ -1570,7 +1472,6 @@ function verifyContentionTest(test, expected) {
     test.responses[0].simulatedAuthorization === false &&
     test.responses[0].code === expected.code
   );
-
 }
 
 
@@ -1629,16 +1530,12 @@ function verifyCompleteSuite(httpStatus, data) {
       item => item.name === test.test
     );
 
-    if (
-      !verifyContentionTest(test, expected)
-    ) {
+    if (!verifyContentionTest(test, expected)) {
       return false;
     }
-
   }
 
   return seen.size === 8;
-
 }
 
 
@@ -1684,24 +1581,18 @@ async function runContentionTests() {
 
   running = true;
 
-  // Lock this page against repeat execution.
-  // Refreshing the page does not preserve
-  // this lock.
+  // This browser lock does not survive
+  // a page refresh.
 
   suiteLocked = true;
 
   updateControls();
-
+  resetMetrics();
   resetTestStates(CONTENTION_TESTS);
 
   for (const test of CONTENTION_TESTS) {
     setTestState(test.name, "running");
   }
-
-  $("passedCount").textContent = "0";
-  $("failedCount").textContent = "0";
-  $("attemptCount").textContent = "—";
-  $("emailCount").textContent = "—";
 
   report.contention = {
     startedAt: new Date().toISOString(),
@@ -1725,10 +1616,9 @@ async function runContentionTests() {
       secret
     });
 
-    const data =
-      sanitizeContentionResponse(
-        response.data
-      );
+    const data = sanitizeContentionResponse(
+      response.data
+    );
 
     const verified = verifyCompleteSuite(
       response.httpStatus,
@@ -1786,9 +1676,7 @@ async function runContentionTests() {
           expected.name,
           passed ? "passed" : "failed"
         );
-
       }
-
     }
 
     if (verified) {
@@ -1806,7 +1694,6 @@ async function runContentionTests() {
         "FAIL — Suite verification failed. Do not rerun. Copy the results for manual review.",
         "fail"
       );
-
     }
 
   } catch (error) {
@@ -1818,9 +1705,7 @@ async function runContentionTests() {
     report.contention.manualReviewRequired =
       true;
 
-    for (const test of CONTENTION_TESTS) {
-      setTestState(test.name, "pending");
-    }
+    resetTestStates(CONTENTION_TESTS);
 
     $("passedCount").textContent = "—";
     $("failedCount").textContent = "—";
@@ -1840,14 +1725,12 @@ async function runContentionTests() {
     report.contention.completedAt =
       new Date().toISOString();
 
-    $("safetyConfirmation").checked =
-      false;
+    $("safetyConfirmation").checked = false;
 
     running = false;
 
     renderReport();
     updateControls();
-
   }
 }
 
@@ -1873,9 +1756,7 @@ async function copyResults() {
 
   try {
 
-    await navigator.clipboard.writeText(
-      text
-    );
+    await navigator.clipboard.writeText(text);
 
     $("copyStatus").textContent =
       "Results copied successfully.";
@@ -1884,15 +1765,12 @@ async function copyResults() {
 
     $("copyStatus").textContent =
       "Automatic copying failed. Select and copy the report manually.";
-
   }
 }
 
 function clearResults() {
 
-  if (running) {
-    return;
-  }
+  if (running) return;
 
   if (
     suiteLocked &&
@@ -1903,26 +1781,15 @@ function clearResults() {
     return;
   }
 
-  report = {
-    version: 1,
-    security: null,
-    contention: null
-  };
+  report = emptyReport();
 
   securityPassed = false;
 
   $("secret").value = "";
-
-  $("safetyConfirmation").checked =
-    false;
-
+  $("safetyConfirmation").checked = false;
   $("copyStatus").textContent = "";
 
-  $("passedCount").textContent = "0";
-  $("failedCount").textContent = "0";
-  $("attemptCount").textContent = "—";
-  $("emailCount").textContent = "—";
-
+  resetMetrics();
   resetTestStates(SECURITY_TESTS);
   resetTestStates(CONTENTION_TESTS);
 
@@ -1942,7 +1809,6 @@ function clearResults() {
 
   renderReport();
   updateControls();
-
 }
 
 
@@ -1988,14 +1854,10 @@ $("clearButton").addEventListener(
 window.addEventListener(
   "beforeunload",
   event => {
-
     if (running) {
-
       event.preventDefault();
       event.returnValue = "";
-
     }
-
   }
 );
 
