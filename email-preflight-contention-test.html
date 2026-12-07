@@ -1,0 +1,2008 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+
+<title>RivetFlow | Preflight Contention Tests</title>
+
+<style>
+:root {
+  --bg: #0b1018;
+  --panel: #121b27;
+  --panel2: #182433;
+  --line: #263548;
+  --text: #f2f5f9;
+  --muted: #91a0b3;
+  --blue: #4d8dff;
+  --green: #35c98b;
+  --red: #ff6b6b;
+  --orange: #ffad55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 960px;
+  margin: auto;
+  padding: 24px 16px 60px;
+}
+
+.header {
+  margin-bottom: 24px;
+}
+
+.brand {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+h1 {
+  font-size: 27px;
+  margin: 10px 0;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 0 0 12px;
+}
+
+p {
+  color: var(--muted);
+  margin: 8px 0 16px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.warning {
+  background: rgba(255,173,85,.08);
+  border: 1px solid rgba(255,173,85,.35);
+  color: var(--orange);
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+input[type="password"] {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 9px;
+  font-size: 16px;
+  outline: none;
+}
+
+input[type="password"]:focus {
+  border-color: var(--blue);
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.checkbox-row input {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  accent-color: var(--blue);
+}
+
+.checkbox-row label {
+  margin: 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+button {
+  background: var(--blue);
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 17px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  min-height: 46px;
+}
+
+button.secondary {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.status {
+  padding: 13px;
+  border-radius: 9px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
+.status.pass {
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.status.fail {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.status.running {
+  color: var(--orange);
+  border-color: var(--orange);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.metric {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.metric-value {
+  font-size: 26px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.test-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.test-row:last-child {
+  border-bottom: 0;
+}
+
+.test-name {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.test-state {
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.pending {
+  color: var(--muted);
+}
+
+.passed {
+  color: var(--green);
+}
+
+.failed {
+  color: var(--red);
+}
+
+.running {
+  color: var(--orange);
+}
+
+pre {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow: auto;
+  max-height: 650px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+a {
+  color: var(--blue);
+}
+
+@media (max-width: 600px) {
+  .metrics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 23px;
+  }
+
+  .buttons button {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+  <header class="header">
+    <div class="brand">
+      RIVETFLOW AI
+    </div>
+
+    <h1>Preflight Contention Tests</h1>
+
+    <p>
+      Internal automated email authorization
+      safety testing — Version 1
+    </p>
+
+    <a href="/">
+      Return to Control Centre
+    </a>
+  </header>
+
+  <div class="warning">
+    <strong>Internal testing only.</strong>
+    Both automation switches must remain
+    disabled. This suite uses synthetic
+    recipients and must not send real emails.
+    Do not run another testing session
+    simultaneously.
+  </div>
+
+  <section class="panel">
+
+    <h2>1. Authentication</h2>
+
+    <p>
+      Sign in to your private RivetFlow
+      workspace before running tests.
+    </p>
+
+    <label for="secret">
+      Email Delivery Secret
+    </label>
+
+    <input
+      id="secret"
+      type="password"
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+      placeholder="Enter EMAIL_DELIVERY_SECRET"
+    >
+
+    <p class="small">
+      The secret is not saved in browser
+      storage or included in test reports.
+      It is cleared from this field when
+      a test begins.
+    </p>
+
+  </section>
+
+  <section class="panel">
+
+    <h2>2. Endpoint Security Tests</h2>
+
+    <p>
+      All seven security checks must pass
+      before contention testing is unlocked.
+    </p>
+
+    <div id="securityList"></div>
+
+    <div class="buttons">
+
+      <button id="securityButton">
+        Run All Security Tests
+      </button>
+
+    </div>
+
+    <div id="securityStatus" class="status">
+      Waiting for security tests.
+    </div>
+
+  </section>
+
+  <section class="panel">
+
+    <h2>3. Preflight Contention Suite</h2>
+
+    <div class="metrics">
+
+      <div class="metric">
+        <div class="metric-label">
+          Passed
+        </div>
+        <div
+          id="passedCount"
+          class="metric-value"
+        >0</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-label">
+          Failed
+        </div>
+        <div
+          id="failedCount"
+          class="metric-value"
+        >0</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-label">
+          Simulated attempts
+        </div>
+        <div
+          id="attemptCount"
+          class="metric-value"
+        >—</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-label">
+          Real emails
+        </div>
+        <div
+          id="emailCount"
+          class="metric-value"
+        >—</div>
+      </div>
+
+    </div>
+
+    <div id="contentionList"></div>
+
+    <div class="checkbox-row">
+
+      <input
+        type="checkbox"
+        id="safetyConfirmation"
+        disabled
+      >
+
+      <label for="safetyConfirmation">
+        I confirm that both automation
+        switches are false, no other
+        test suite is running, and this
+        is an authorized synthetic test.
+      </label>
+
+    </div>
+
+    <div class="buttons">
+
+      <button
+        id="contentionButton"
+        disabled
+      >
+        Run Contention Tests
+      </button>
+
+    </div>
+
+    <div id="contentionStatus" class="status">
+      Complete the security tests first.
+    </div>
+
+  </section>
+
+  <section class="panel">
+
+    <h2>4. Test Results</h2>
+
+    <div class="buttons">
+
+      <button
+        id="copyButton"
+        class="secondary"
+        disabled
+      >
+        Copy Results
+      </button>
+
+      <button
+        id="clearButton"
+        class="secondary"
+      >
+        Clear Results
+      </button>
+
+    </div>
+
+    <pre id="results">No tests completed.</pre>
+
+    <div id="copyStatus" class="small"></div>
+
+  </section>
+
+  <div class="warning">
+    After running the contention suite,
+    perform independent database verification
+    before running it again. If a request
+    times out, do not assume the server
+    stopped processing.
+  </div>
+
+</main>
+
+<script>
+"use strict";
+
+
+// ========================================
+// CONFIGURATION
+// ========================================
+
+const ENDPOINT =
+  "/api/internal-email-preflight-contention";
+
+const TIMEOUT_MS = 120000;
+
+const MAX_RESPONSE_BYTES = 262144;
+
+const SECURITY_TESTS = [
+  {
+    name: "missingAuthorization",
+    label: "Missing authorization",
+    status: 401,
+    code: "UNAUTHORIZED"
+  },
+  {
+    name: "incorrectSecret",
+    label: "Incorrect delivery secret",
+    status: 401,
+    code: "UNAUTHORIZED"
+  },
+  {
+    name: "incorrectMethod",
+    label: "Unsupported request method",
+    status: 405,
+    code: "METHOD_NOT_ALLOWED"
+  },
+  {
+    name: "missingConfirmation",
+    label: "Missing explicit confirmation",
+    status: 400,
+    code: "TEST_CONFIRMATION_REQUIRED"
+  },
+  {
+    name: "tenantOverride",
+    label: "Unauthorized tenant override",
+    status: 400,
+    code: "UNSUPPORTED_REQUEST_FIELD"
+  },
+  {
+    name: "invalidJSON",
+    label: "Invalid JSON request",
+    status: 400,
+    code: "INVALID_JSON"
+  },
+  {
+    name: "invalidContentType",
+    label: "Invalid content type",
+    status: 415,
+    code: "INVALID_CONTENT_TYPE"
+  }
+];
+
+const CONTENTION_TESTS = [
+  {
+    name: "concurrentAuthorization",
+    label: "Concurrent authorization and retry"
+  },
+  {
+    name: "consentWithdrawnAfterValidation",
+    label: "Consent withdrawn after validation",
+    code: "FINAL_ELIGIBILITY_REJECTED"
+  },
+  {
+    name: "emailCancelledAfterValidation",
+    label: "Email cancelled after validation",
+    code: "DELIVERY_CLAIM_NOT_FOUND"
+  },
+  {
+    name: "sequenceStoppedAfterValidation",
+    label: "Sequence stopped after validation",
+    code: "SEQUENCE_NOT_ACTIVE"
+  },
+  {
+    name: "customerRepliedAfterValidation",
+    label: "Customer replied after validation",
+    code: "FINAL_ELIGIBILITY_REJECTED"
+  },
+  {
+    name: "subscriptionDisabledAfterValidation",
+    label: "Subscription disabled after validation",
+    code: "FINAL_ELIGIBILITY_REJECTED"
+  },
+  {
+    name: "ownerRemovedAfterValidation",
+    label: "Approving owner removed after validation",
+    code: "FINAL_ELIGIBILITY_REJECTED"
+  },
+  {
+    name: "senderUnverifiedAfterValidation",
+    label: "Sender unverified after validation",
+    code: "SENDER_NOT_VERIFIED"
+  }
+];
+
+const CONTENTION_NAMES = new Set(
+  CONTENTION_TESTS.map(test => test.name)
+);
+
+const CONFIRMED_BODY = JSON.stringify({
+  testMode: true,
+  confirmContentionTest: true
+});
+
+
+// ========================================
+// STATE
+// ========================================
+
+const $ = id =>
+  document.getElementById(id);
+
+let running = false;
+let securityPassed = false;
+let suiteLocked = false;
+
+let report = {
+  version: 1,
+  security: null,
+  contention: null
+};
+
+
+// ========================================
+// SAFE DISPLAY HELPERS
+// ========================================
+
+function safeCode(value) {
+  return (
+    typeof value === "string" &&
+    /^[A-Z][A-Z0-9_]{0,149}$/.test(value)
+  ) ? value : null;
+}
+
+function safeId(value) {
+  return (
+    typeof value === "string" &&
+    /^[a-zA-Z0-9_-]{1,128}$/.test(value)
+  ) ? value : null;
+}
+
+function safeCount(value) {
+  return (
+    Number.isSafeInteger(value) &&
+    value >= 0
+  ) ? value : null;
+}
+
+function safeTimestamp(value) {
+  return (
+    typeof value === "string" &&
+    value.length <= 40 &&
+    Number.isFinite(Date.parse(value))
+  ) ? value : null;
+}
+
+function safeBoolean(value) {
+  return typeof value === "boolean"
+    ? value
+    : null;
+}
+
+function setStatus(id, message, type = "") {
+  const element = $(id);
+
+  element.textContent = message;
+
+  element.className =
+    "status" + (type ? " " + type : "");
+}
+
+function renderTestList(containerId, tests) {
+  const container = $(containerId);
+
+  container.replaceChildren();
+
+  for (const test of tests) {
+
+    const row = document.createElement("div");
+    row.className = "test-row";
+
+    const name = document.createElement("span");
+    name.className = "test-name";
+    name.textContent = test.label;
+
+    const status = document.createElement("span");
+    status.className = "test-state pending";
+    status.id = "state-" + test.name;
+    status.textContent = "PENDING";
+
+    row.append(name, status);
+
+    container.appendChild(row);
+
+  }
+}
+
+function setTestState(name, state) {
+  const element = $("state-" + name);
+
+  if (!element) {
+    return;
+  }
+
+  const states = {
+    pending: "PENDING",
+    running: "RUNNING",
+    passed: "PASS",
+    failed: "FAIL"
+  };
+
+  element.className =
+    "test-state " + state;
+
+  element.textContent =
+    states[state] || "UNKNOWN";
+}
+
+function resetTestStates(tests) {
+  for (const test of tests) {
+    setTestState(test.name, "pending");
+  }
+}
+
+function renderReport() {
+  const hasReport = Boolean(
+    report.security ||
+    report.contention
+  );
+
+  $("results").textContent = hasReport
+    ? JSON.stringify(report, null, 2)
+    : "No tests completed.";
+
+  $("copyButton").disabled =
+    !hasReport || running;
+}
+
+function updateControls() {
+
+  $("securityButton").disabled =
+    running || suiteLocked;
+
+  $("safetyConfirmation").disabled =
+    running ||
+    !securityPassed ||
+    suiteLocked;
+
+  $("contentionButton").disabled =
+    running ||
+    !securityPassed ||
+    suiteLocked ||
+    !$("safetyConfirmation").checked;
+
+  $("secret").disabled =
+    running || suiteLocked;
+
+  $("clearButton").disabled =
+    running;
+
+  $("copyButton").disabled =
+    running ||
+    (!report.security && !report.contention);
+
+}
+
+function takeSecret() {
+  const value = $("secret").value;
+
+  $("secret").value = "";
+
+  if (
+    typeof value !== "string" ||
+    !/^[\x21-\x7E]{32,512}$/.test(value)
+  ) {
+    return null;
+  }
+
+  return value;
+}
+
+
+// ========================================
+// RESPONSE SANITIZATION
+// ========================================
+
+function sanitizeSecurityResponse(data) {
+  return {
+    success: safeBoolean(data?.success),
+    code: safeCode(data?.code),
+    testMode: safeBoolean(data?.testMode),
+
+    contentionTestExecuted:
+      safeBoolean(data?.contentionTestExecuted),
+
+    providerRequestsMade:
+      safeCount(data?.providerRequestsMade),
+
+    emailsSent:
+      safeCount(data?.emailsSent),
+
+    manualReviewRequired:
+      safeBoolean(data?.manualReviewRequired)
+  };
+}
+
+function sanitizeAuthorizationResponse(data) {
+  return {
+    success:
+      safeBoolean(data?.success),
+
+    code:
+      safeCode(data?.code),
+
+    providerAuthorized:
+      safeBoolean(data?.providerAuthorized),
+
+    simulatedAuthorization:
+      safeBoolean(data?.simulatedAuthorization),
+
+    emailSent:
+      safeBoolean(data?.emailSent)
+  };
+}
+
+function sanitizeTest(data) {
+
+  const result = {
+    test: CONTENTION_NAMES.has(data?.test)
+      ? data.test
+      : null,
+
+    startedAt:
+      safeTimestamp(data?.startedAt),
+
+    completedAt:
+      safeTimestamp(data?.completedAt)
+  };
+
+  const booleanFields = [
+    "success",
+    "initialStateVerified",
+    "productionDeliveryBlocked",
+    "positiveControlPassed",
+    "scenarioApplied",
+    "exactlyOneWinner",
+    "singleAttemptVerified",
+    "retryRejected",
+    "staleSnapshotRejected",
+    "expectedOutcomeVerified",
+    "databaseStateVerified",
+    "zeroExternalProviderActivity",
+    "cleanupSuccessful",
+    "manualReviewRequired"
+  ];
+
+  const countFields = [
+    "concurrentRequests",
+    "successfulAuthorizations",
+    "rejectedAuthorizations",
+    "attemptCount",
+    "simulatedAttempts",
+    "providerRequestsMade",
+    "emailsSent"
+  ];
+
+  const codeFields = [
+    "preflightCode",
+    "authorizationCode",
+    "retryCode",
+    "expectedCode"
+  ];
+
+  for (const field of booleanFields) {
+    result[field] =
+      safeBoolean(data?.[field]);
+  }
+
+  for (const field of countFields) {
+    result[field] =
+      safeCount(data?.[field]);
+  }
+
+  for (const field of codeFields) {
+    result[field] =
+      safeCode(data?.[field]);
+  }
+
+  result.error = data?.error === null
+    ? null
+    : safeCode(data?.error) ||
+      "UNRECOGNIZED_TEST_ERROR";
+
+  result.cleanupError =
+    data?.cleanupError === null
+      ? null
+      : safeCode(data?.cleanupError) ||
+        "UNRECOGNIZED_CLEANUP_ERROR";
+
+  result.responses =
+    Array.isArray(data?.responses)
+      ? data.responses
+          .slice(0, 3)
+          .map(sanitizeAuthorizationResponse)
+      : [];
+
+  result.fixture = {
+    tenantId:
+      safeId(data?.fixture?.tenantId),
+
+    leadId:
+      safeId(data?.fixture?.leadId),
+
+    sequenceId:
+      safeId(data?.fixture?.sequenceId),
+
+    queueId:
+      safeId(data?.fixture?.queueId)
+  };
+
+  return result;
+}
+
+function sanitizeContentionResponse(data) {
+
+  const result = {
+    code:
+      safeCode(data?.code),
+
+    suiteCode:
+      safeCode(data?.suiteCode),
+
+    startedAt:
+      safeTimestamp(data?.startedAt),
+
+    completedAt:
+      safeTimestamp(data?.completedAt)
+  };
+
+  const booleanFields = [
+    "success",
+    "testMode",
+    "contentionTestExecuted",
+    "processorEnabled",
+    "deliveryEnabled",
+    "databaseCleanupVerified",
+    "safetySwitchesVerified",
+    "reportVerified",
+    "distributedSuiteLockImplemented",
+    "manualReviewRequired"
+  ];
+
+  const countFields = [
+    "version",
+    "totalTests",
+    "completedTests",
+    "passedTests",
+    "failedTests",
+    "cleanupFailures",
+    "simulatedAttempts",
+    "providerRequestsMade",
+    "emailsSent",
+    "remainingFixtures"
+  ];
+
+  for (const field of booleanFields) {
+    result[field] =
+      safeBoolean(data?.[field]);
+  }
+
+  for (const field of countFields) {
+    result[field] =
+      safeCount(data?.[field]);
+  }
+
+  result.error = data?.error === null
+    ? null
+    : safeCode(data?.error) ||
+      "UNRECOGNIZED_SUITE_ERROR";
+
+  result.tests = Array.isArray(data?.tests)
+    ? data.tests.slice(0, 8).map(sanitizeTest)
+    : [];
+
+  return result;
+}
+
+
+// ========================================
+// HTTP REQUEST HELPER
+// ========================================
+
+async function readBoundedJSON(response) {
+
+  const contentType =
+    response.headers.get("Content-Type") || "";
+
+  if (
+    contentType.split(";")[0]
+      .trim()
+      .toLowerCase() !== "application/json"
+  ) {
+    throw new Error("INVALID_RESPONSE_TYPE");
+  }
+
+  if (!response.body) {
+    throw new Error("EMPTY_RESPONSE");
+  }
+
+  const reader = response.body.getReader();
+
+  const chunks = [];
+  let total = 0;
+
+  try {
+
+    while (true) {
+
+      const { done, value } =
+        await reader.read();
+
+      if (done) {
+        break;
+      }
+
+      total += value.byteLength;
+
+      if (total > MAX_RESPONSE_BYTES) {
+
+        await reader.cancel();
+
+        throw new Error(
+          "RESPONSE_TOO_LARGE"
+        );
+
+      }
+
+      chunks.push(value);
+
+    }
+
+    const bytes = new Uint8Array(total);
+
+    let offset = 0;
+
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+
+    const raw = new TextDecoder(
+      "utf-8",
+      { fatal: true }
+    ).decode(bytes);
+
+    let data;
+
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new Error(
+        "INVALID_RESPONSE_JSON"
+      );
+    }
+
+    if (
+      !data ||
+      typeof data !== "object" ||
+      Array.isArray(data)
+    ) {
+      throw new Error(
+        "INVALID_RESPONSE_BODY"
+      );
+    }
+
+    return data;
+
+  } finally {
+
+    reader.releaseLock();
+
+  }
+}
+
+async function requestTest({
+  secret = null,
+  method = "POST",
+  contentType = "application/json",
+  body = CONFIRMED_BODY
+} = {}) {
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    TIMEOUT_MS
+  );
+
+  try {
+
+    const headers = {
+      "Accept": "application/json"
+    };
+
+    if (secret !== null) {
+      headers.Authorization =
+        "Bearer " + secret;
+    }
+
+    if (method !== "GET") {
+      headers["Content-Type"] =
+        contentType;
+    }
+
+    const response = await fetch(
+      ENDPOINT,
+      {
+        method,
+        headers,
+
+        body: method === "GET"
+          ? undefined
+          : body,
+
+        credentials: "same-origin",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+        referrerPolicy: "no-referrer",
+        signal: controller.signal
+      }
+    );
+
+    const data =
+      await readBoundedJSON(response);
+
+    return {
+      httpStatus: response.status,
+      data
+    };
+
+  } catch (error) {
+
+    if (
+      error?.name === "AbortError" ||
+      controller.signal.aborted
+    ) {
+      throw new Error(
+        "REQUEST_TIMEOUT"
+      );
+    }
+
+    const allowedErrors = new Set([
+      "INVALID_RESPONSE_TYPE",
+      "EMPTY_RESPONSE",
+      "RESPONSE_TOO_LARGE",
+      "INVALID_RESPONSE_JSON",
+      "INVALID_RESPONSE_BODY"
+    ]);
+
+    throw new Error(
+      allowedErrors.has(error?.message)
+        ? error.message
+        : "REQUEST_FAILED"
+    );
+
+  } finally {
+
+    clearTimeout(timeout);
+
+  }
+}
+
+
+// ========================================
+// SECURITY TEST REQUESTS
+// ========================================
+
+function incorrectSecret(actualSecret) {
+
+  const bytes = crypto.getRandomValues(
+    new Uint8Array(32)
+  );
+
+  const candidate = Array.from(
+    bytes,
+    byte => byte.toString(16).padStart(2, "0")
+  ).join("");
+
+  return candidate === actualSecret
+    ? candidate + "x"
+    : candidate;
+}
+
+function securityRequest(test, secret) {
+
+  switch (test.name) {
+
+    case "missingAuthorization":
+
+      return {
+        secret: null
+      };
+
+    case "incorrectSecret":
+
+      return {
+        secret: incorrectSecret(secret)
+      };
+
+    case "incorrectMethod":
+
+      return {
+        secret,
+        method: "GET"
+      };
+
+    case "missingConfirmation":
+
+      return {
+        secret,
+        body: JSON.stringify({
+          testMode: true
+        })
+      };
+
+    case "tenantOverride":
+
+      return {
+        secret,
+        body: JSON.stringify({
+          testMode: true,
+          confirmContentionTest: true,
+          tenantId: "northstar-demo"
+        })
+      };
+
+    case "invalidJSON":
+
+      return {
+        secret,
+        body: '{"testMode":'
+      };
+
+    case "invalidContentType":
+
+      return {
+        secret,
+        contentType: "text/plain"
+      };
+
+    default:
+
+      throw new Error(
+        "UNKNOWN_SECURITY_TEST"
+      );
+
+  }
+}
+
+
+// ========================================
+// RUN SECURITY TESTS
+// ========================================
+
+async function runSecurityTests() {
+
+  if (running || suiteLocked) {
+    return;
+  }
+
+  let secret = takeSecret();
+
+  if (!secret) {
+
+    setStatus(
+      "securityStatus",
+      "Enter a valid Email Delivery Secret.",
+      "fail"
+    );
+
+    return;
+  }
+
+  running = true;
+  securityPassed = false;
+
+  $("safetyConfirmation").checked = false;
+
+  resetTestStates(SECURITY_TESTS);
+  resetTestStates(CONTENTION_TESTS);
+
+  report.security = {
+    startedAt: new Date().toISOString(),
+    completedAt: null,
+    totalTests: SECURITY_TESTS.length,
+    completedTests: 0,
+    passedTests: 0,
+    failedTests: 0,
+    success: false,
+    tests: [],
+    error: null
+  };
+
+  report.contention = null;
+
+  updateControls();
+
+  setStatus(
+    "securityStatus",
+    "Running endpoint security checks...",
+    "running"
+  );
+
+  try {
+
+    for (const test of SECURITY_TESTS) {
+
+      setTestState(test.name, "running");
+
+      let result;
+
+      try {
+
+        const response =
+          await requestTest(
+            securityRequest(test, secret)
+          );
+
+        const data =
+          sanitizeSecurityResponse(
+            response.data
+          );
+
+        const passed = (
+          response.httpStatus === test.status &&
+          data.success === false &&
+          data.code === test.code &&
+          data.testMode === true &&
+          data.contentionTestExecuted === false &&
+          data.providerRequestsMade === 0 &&
+          data.emailsSent === 0
+        );
+
+        result = {
+          test: test.name,
+          expectedStatus: test.status,
+          expectedCode: test.code,
+          httpStatus: response.httpStatus,
+          success: passed,
+          response: data
+        };
+
+        if (
+          data.contentionTestExecuted !== false ||
+          data.providerRequestsMade !== 0 ||
+          data.emailsSent !== 0
+        ) {
+          suiteLocked = true;
+        }
+
+      } catch (error) {
+
+        result = {
+          test: test.name,
+          expectedStatus: test.status,
+          expectedCode: test.code,
+          success: false,
+          error:
+            safeCode(error?.message) ||
+            "SECURITY_TEST_FAILED"
+        };
+
+        suiteLocked = true;
+
+      }
+
+      report.security.tests.push(result);
+      report.security.completedTests++;
+
+      if (result.success) {
+
+        report.security.passedTests++;
+
+        setTestState(
+          test.name,
+          "passed"
+        );
+
+      } else {
+
+        report.security.failedTests++;
+
+        setTestState(
+          test.name,
+          "failed"
+        );
+
+      }
+
+      renderReport();
+
+      if (!result.success) {
+        break;
+      }
+
+    }
+
+    securityPassed = (
+      report.security.completedTests === 7 &&
+      report.security.passedTests === 7 &&
+      report.security.failedTests === 0 &&
+      !suiteLocked
+    );
+
+    report.security.success =
+      securityPassed;
+
+    if (securityPassed) {
+
+      setStatus(
+        "securityStatus",
+        "PASS — All 7 security tests passed.",
+        "pass"
+      );
+
+      setStatus(
+        "contentionStatus",
+        "Security verified. Re-enter the secret and confirm the safety requirements."
+      );
+
+    } else {
+
+      setStatus(
+        "securityStatus",
+        "FAIL — Security testing stopped. Review the results.",
+        "fail"
+      );
+
+      setStatus(
+        "contentionStatus",
+        "Contention testing remains locked.",
+        "fail"
+      );
+
+    }
+
+  } catch {
+
+    report.security.error =
+      "SECURITY_SUITE_RUNTIME_ERROR";
+
+    securityPassed = false;
+    suiteLocked = true;
+
+    setStatus(
+      "securityStatus",
+      "Security testing failed. Manual review required.",
+      "fail"
+    );
+
+  } finally {
+
+    secret = null;
+
+    report.security.completedAt =
+      new Date().toISOString();
+
+    running = false;
+
+    renderReport();
+    updateControls();
+
+  }
+}
+
+
+// ========================================
+// VERIFY INDIVIDUAL CONTENTION TEST
+// ========================================
+
+function verifyContentionTest(test, expected) {
+
+  if (
+    !test ||
+    test.test !== expected.name ||
+    test.success !== true ||
+    test.initialStateVerified !== true ||
+    test.productionDeliveryBlocked !== true ||
+    test.positiveControlPassed !== true ||
+    test.scenarioApplied !== true ||
+    test.expectedOutcomeVerified !== true ||
+    test.databaseStateVerified !== true ||
+    test.zeroExternalProviderActivity !== true ||
+    test.cleanupSuccessful !== true ||
+    test.manualReviewRequired !== false ||
+    test.providerRequestsMade !== 0 ||
+    test.emailsSent !== 0 ||
+    test.preflightCode !==
+      "DELIVERY_PREFLIGHT_PASSED" ||
+    test.error !== null ||
+    test.cleanupError !== null
+  ) {
+    return false;
+  }
+
+  if (
+    !Array.isArray(test.responses) ||
+    !test.responses.every(response =>
+      response.providerAuthorized === false &&
+      response.emailSent === false
+    )
+  ) {
+    return false;
+  }
+
+  if (
+    expected.name === "concurrentAuthorization"
+  ) {
+
+    const winners = test.responses.filter(
+      response =>
+        response.success === true &&
+        response.simulatedAuthorization === true &&
+        response.code ===
+          "SIMULATED_PROVIDER_ATTEMPT_RECORDED"
+    );
+
+    const rejected = test.responses.filter(
+      response =>
+        response.success === false &&
+        response.simulatedAuthorization === false &&
+        (
+          response.code ===
+            "DELIVERY_ALREADY_ATTEMPTED" ||
+          response.code ===
+            "FINAL_ELIGIBILITY_REJECTED"
+        )
+    );
+
+    return (
+      test.concurrentRequests === 2 &&
+      test.successfulAuthorizations === 1 &&
+      test.rejectedAuthorizations === 1 &&
+      test.exactlyOneWinner === true &&
+      test.singleAttemptVerified === true &&
+      test.retryRejected === true &&
+      test.retryCode ===
+        "DELIVERY_ALREADY_ATTEMPTED" &&
+      test.attemptCount === 1 &&
+      test.simulatedAttempts === 1 &&
+      test.responses.length === 2 &&
+      winners.length === 1 &&
+      rejected.length === 1
+    );
+
+  }
+
+  return (
+    test.staleSnapshotRejected === true &&
+    test.attemptCount === 0 &&
+    test.simulatedAttempts === 0 &&
+    test.expectedCode === expected.code &&
+    test.authorizationCode === expected.code &&
+    test.responses.length === 1 &&
+    test.responses[0].success === false &&
+    test.responses[0].simulatedAuthorization === false &&
+    test.responses[0].code === expected.code
+  );
+
+}
+
+
+// ========================================
+// VERIFY COMPLETE CONTENTION SUITE
+// ========================================
+
+function verifyCompleteSuite(httpStatus, data) {
+
+  if (
+    httpStatus !== 200 ||
+    data.success !== true ||
+    data.code !==
+      "PREFLIGHT_CONTENTION_TESTS_PASSED" ||
+    data.suiteCode !==
+      "PREFLIGHT_CONTENTION_TESTS_PASSED" ||
+    data.version !== 1 ||
+    data.testMode !== true ||
+    data.contentionTestExecuted !== true ||
+    data.processorEnabled !== false ||
+    data.deliveryEnabled !== false ||
+    data.totalTests !== 8 ||
+    data.completedTests !== 8 ||
+    data.passedTests !== 8 ||
+    data.failedTests !== 0 ||
+    data.cleanupFailures !== 0 ||
+    data.simulatedAttempts !== 1 ||
+    data.providerRequestsMade !== 0 ||
+    data.emailsSent !== 0 ||
+    data.remainingFixtures !== 0 ||
+    data.databaseCleanupVerified !== true ||
+    data.safetySwitchesVerified !== true ||
+    data.reportVerified !== true ||
+    data.manualReviewRequired !== false ||
+    data.error !== null ||
+    !Array.isArray(data.tests) ||
+    data.tests.length !== 8
+  ) {
+    return false;
+  }
+
+  const seen = new Set();
+
+  for (const test of data.tests) {
+
+    if (
+      !CONTENTION_NAMES.has(test.test) ||
+      seen.has(test.test)
+    ) {
+      return false;
+    }
+
+    seen.add(test.test);
+
+    const expected = CONTENTION_TESTS.find(
+      item => item.name === test.test
+    );
+
+    if (
+      !verifyContentionTest(test, expected)
+    ) {
+      return false;
+    }
+
+  }
+
+  return seen.size === 8;
+
+}
+
+
+// ========================================
+// RUN CONTENTION SUITE
+// ========================================
+
+async function runContentionTests() {
+
+  if (
+    running ||
+    suiteLocked ||
+    !securityPassed ||
+    !$("safetyConfirmation").checked
+  ) {
+    return;
+  }
+
+  let secret = takeSecret();
+
+  if (!secret) {
+
+    setStatus(
+      "contentionStatus",
+      "Re-enter your Email Delivery Secret.",
+      "fail"
+    );
+
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Run all 8 synthetic contention tests?\n\n" +
+    "Both automation switches must remain false.\n" +
+    "No other test session may be running.\n\n" +
+    "Independent database verification is required afterward."
+  );
+
+  if (!confirmed) {
+    secret = null;
+    return;
+  }
+
+  running = true;
+
+  // Lock this page against repeat execution.
+  // Refreshing the page does not preserve
+  // this lock.
+
+  suiteLocked = true;
+
+  updateControls();
+
+  resetTestStates(CONTENTION_TESTS);
+
+  for (const test of CONTENTION_TESTS) {
+    setTestState(test.name, "running");
+  }
+
+  $("passedCount").textContent = "0";
+  $("failedCount").textContent = "0";
+  $("attemptCount").textContent = "—";
+  $("emailCount").textContent = "—";
+
+  report.contention = {
+    startedAt: new Date().toISOString(),
+    completedAt: null,
+    httpStatus: null,
+    clientVerificationPassed: false,
+    manualReviewRequired: true,
+    response: null,
+    error: null
+  };
+
+  setStatus(
+    "contentionStatus",
+    "Running 8 contention tests. Please keep this page open.",
+    "running"
+  );
+
+  try {
+
+    const response = await requestTest({
+      secret
+    });
+
+    const data =
+      sanitizeContentionResponse(
+        response.data
+      );
+
+    const verified = verifyCompleteSuite(
+      response.httpStatus,
+      data
+    );
+
+    report.contention.httpStatus =
+      response.httpStatus;
+
+    report.contention.response = data;
+
+    report.contention.clientVerificationPassed =
+      verified;
+
+    report.contention.manualReviewRequired =
+      !verified ||
+      data.manualReviewRequired !== false;
+
+    $("passedCount").textContent =
+      data.passedTests ?? "—";
+
+    $("failedCount").textContent =
+      data.failedTests ?? "—";
+
+    $("attemptCount").textContent =
+      data.simulatedAttempts ?? "—";
+
+    $("emailCount").textContent =
+      data.emailsSent ?? "—";
+
+    for (const expected of CONTENTION_TESTS) {
+
+      const matches = data.tests.filter(
+        test => test.test === expected.name
+      );
+
+      if (matches.length === 0) {
+
+        setTestState(
+          expected.name,
+          "pending"
+        );
+
+      } else {
+
+        const passed = (
+          matches.length === 1 &&
+          verifyContentionTest(
+            matches[0],
+            expected
+          )
+        );
+
+        setTestState(
+          expected.name,
+          passed ? "passed" : "failed"
+        );
+
+      }
+
+    }
+
+    if (verified) {
+
+      setStatus(
+        "contentionStatus",
+        "PASS — All 8 contention tests passed. Exactly 1 simulated attempt and 0 real emails reported. Independent database verification is still required.",
+        "pass"
+      );
+
+    } else {
+
+      setStatus(
+        "contentionStatus",
+        "FAIL — Suite verification failed. Do not rerun. Copy the results for manual review.",
+        "fail"
+      );
+
+    }
+
+  } catch (error) {
+
+    report.contention.error =
+      safeCode(error?.message) ||
+      "CONTENTION_REQUEST_FAILED";
+
+    report.contention.manualReviewRequired =
+      true;
+
+    for (const test of CONTENTION_TESTS) {
+      setTestState(test.name, "pending");
+    }
+
+    $("passedCount").textContent = "—";
+    $("failedCount").textContent = "—";
+    $("attemptCount").textContent = "—";
+    $("emailCount").textContent = "—";
+
+    setStatus(
+      "contentionStatus",
+      "Execution outcome unknown. Do not rerun or assume the server stopped. Database review is required.",
+      "fail"
+    );
+
+  } finally {
+
+    secret = null;
+
+    report.contention.completedAt =
+      new Date().toISOString();
+
+    $("safetyConfirmation").checked =
+      false;
+
+    running = false;
+
+    renderReport();
+    updateControls();
+
+  }
+}
+
+
+// ========================================
+// COPY AND CLEAR RESULTS
+// ========================================
+
+async function copyResults() {
+
+  if (
+    running ||
+    (!report.security && !report.contention)
+  ) {
+    return;
+  }
+
+  const text = JSON.stringify(
+    report,
+    null,
+    2
+  );
+
+  try {
+
+    await navigator.clipboard.writeText(
+      text
+    );
+
+    $("copyStatus").textContent =
+      "Results copied successfully.";
+
+  } catch {
+
+    $("copyStatus").textContent =
+      "Automatic copying failed. Select and copy the report manually.";
+
+  }
+}
+
+function clearResults() {
+
+  if (running) {
+    return;
+  }
+
+  if (
+    suiteLocked &&
+    !window.confirm(
+      "Clear the displayed report? Copy it first if database review is still required. Clearing does not unlock testing."
+    )
+  ) {
+    return;
+  }
+
+  report = {
+    version: 1,
+    security: null,
+    contention: null
+  };
+
+  securityPassed = false;
+
+  $("secret").value = "";
+
+  $("safetyConfirmation").checked =
+    false;
+
+  $("copyStatus").textContent = "";
+
+  $("passedCount").textContent = "0";
+  $("failedCount").textContent = "0";
+  $("attemptCount").textContent = "—";
+  $("emailCount").textContent = "—";
+
+  resetTestStates(SECURITY_TESTS);
+  resetTestStates(CONTENTION_TESTS);
+
+  setStatus(
+    "securityStatus",
+    suiteLocked
+      ? "Testing locked pending database review."
+      : "Waiting for security tests."
+  );
+
+  setStatus(
+    "contentionStatus",
+    suiteLocked
+      ? "Independent database review required before another run."
+      : "Complete the security tests first."
+  );
+
+  renderReport();
+  updateControls();
+
+}
+
+
+// ========================================
+// INITIALIZATION
+// ========================================
+
+renderTestList(
+  "securityList",
+  SECURITY_TESTS
+);
+
+renderTestList(
+  "contentionList",
+  CONTENTION_TESTS
+);
+
+$("securityButton").addEventListener(
+  "click",
+  runSecurityTests
+);
+
+$("contentionButton").addEventListener(
+  "click",
+  runContentionTests
+);
+
+$("safetyConfirmation").addEventListener(
+  "change",
+  updateControls
+);
+
+$("copyButton").addEventListener(
+  "click",
+  copyResults
+);
+
+$("clearButton").addEventListener(
+  "click",
+  clearResults
+);
+
+window.addEventListener(
+  "beforeunload",
+  event => {
+
+    if (running) {
+
+      event.preventDefault();
+      event.returnValue = "";
+
+    }
+
+  }
+);
+
+renderReport();
+updateControls();
+
+</script>
+
+</body>
+</html>
