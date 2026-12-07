@@ -22,30 +22,292 @@ export function isDeliveryEnabled(env) {
 
 
 // ========================================
+// RECOVERY SCOPE VALIDATION
+// ========================================
+
+function validRecoveryId(value) {
+
+  return (
+    typeof value === "string" &&
+    /^[a-zA-Z0-9_-]{1,128}$/.test(value)
+  );
+
+}
+
+
+// ========================================
 // RECOVER INTERRUPTED DELIVERY JOBS
 // ========================================
 
-export async function recoverDeliveryJobs(db) {
+export async function recoverDeliveryJobs(
+  db,
+  scope = {}
+) {
+
+  const tenantId = scope?.tenantId;
+  const queueId = scope?.queueId;
+
+  // Recovery must be explicitly scoped
+  // during controlled development testing.
+
+  if (
+    !db ||
+    !validRecoveryId(tenantId) ||
+    !validRecoveryId(queueId)
+  ) {
+
+    throw new Error(
+      "Explicit delivery recovery scope required."
+    );
+
+  }
 
   const result = await db.prepare(`
     UPDATE email_delivery_queue
+
     SET
       status = CASE
-        WHEN provider_request_started_at IS NULL
+
+        WHEN provider_request_started_at IS NOT NULL
+          OR provider_message_id IS NOT NULL
+          OR communication_id IS NOT NULL
+          OR delivery_unknown_at IS NOT NULL
+          OR sent_at IS NOT NULL
+          OR attempt_count > 0
+
+        THEN 'delivery_unknown'
+
+        WHEN cancelled_at IS NOT NULL
+
+          OR EXISTS (
+            SELECT 1
+            FROM email_follow_up_sequences s
+
+            WHERE s.id =
+              email_delivery_queue.sequence_id
+
+              AND s.tenant_id =
+                email_delivery_queue.tenant_id
+
+              AND s.lead_id =
+                email_delivery_queue.lead_id
+
+              AND s.status IN (
+                'stopped',
+                'completed',
+                'failed'
+              )
+          )
+
+        THEN 'cancelled'
+
+        WHEN EXISTS (
+          SELECT 1
+          FROM email_follow_up_sequences s
+
+          WHERE s.id =
+            email_delivery_queue.sequence_id
+
+            AND s.tenant_id =
+              email_delivery_queue.tenant_id
+
+            AND s.lead_id =
+              email_delivery_queue.lead_id
+
+            AND s.status IN (
+              'active',
+              'paused',
+              'pending'
+            )
+
+            AND email_delivery_queue.step_number
+              = s.current_step + 1
+        )
+
+          AND approved_at IS NOT NULL
+
+          AND approved_by IS NOT NULL
+
+          AND generated_at IS NOT NULL
+
         THEN 'approved'
-        ELSE 'delivery_unknown'
+
+        ELSE 'failed'
+
       END,
 
       delivery_unknown_at = CASE
+
         WHEN provider_request_started_at IS NOT NULL
-        THEN CURRENT_TIMESTAMP
+          OR provider_message_id IS NOT NULL
+          OR communication_id IS NOT NULL
+          OR delivery_unknown_at IS NOT NULL
+          OR sent_at IS NOT NULL
+          OR attempt_count > 0
+
+        THEN COALESCE(
+          delivery_unknown_at,
+          CURRENT_TIMESTAMP
+        )
+
         ELSE NULL
+
+      END,
+
+      cancelled_at = CASE
+
+        WHEN provider_request_started_at IS NULL
+          AND provider_message_id IS NULL
+          AND communication_id IS NULL
+          AND delivery_unknown_at IS NULL
+          AND sent_at IS NULL
+          AND attempt_count = 0
+
+          AND (
+            cancelled_at IS NOT NULL
+
+            OR EXISTS (
+              SELECT 1
+              FROM email_follow_up_sequences s
+
+              WHERE s.id =
+                email_delivery_queue.sequence_id
+
+                AND s.tenant_id =
+                  email_delivery_queue.tenant_id
+
+                AND s.lead_id =
+                  email_delivery_queue.lead_id
+
+                AND s.status IN (
+                  'stopped',
+                  'completed',
+                  'failed'
+                )
+            )
+          )
+
+        THEN COALESCE(
+          cancelled_at,
+          CURRENT_TIMESTAMP
+        )
+
+        ELSE cancelled_at
+
+      END,
+
+      cancellation_reason = CASE
+
+        WHEN provider_request_started_at IS NULL
+          AND provider_message_id IS NULL
+          AND communication_id IS NULL
+          AND delivery_unknown_at IS NULL
+          AND sent_at IS NULL
+          AND attempt_count = 0
+
+          AND (
+            cancelled_at IS NOT NULL
+
+            OR EXISTS (
+              SELECT 1
+              FROM email_follow_up_sequences s
+
+              WHERE s.id =
+                email_delivery_queue.sequence_id
+
+                AND s.tenant_id =
+                  email_delivery_queue.tenant_id
+
+                AND s.lead_id =
+                  email_delivery_queue.lead_id
+
+                AND s.status IN (
+                  'stopped',
+                  'completed',
+                  'failed'
+                )
+            )
+          )
+
+        THEN COALESCE(
+          cancellation_reason,
+          'SEQUENCE_NO_LONGER_ACTIVE'
+        )
+
+        ELSE cancellation_reason
+
       END,
 
       last_error = CASE
-        WHEN provider_request_started_at IS NULL
-        THEN 'Interrupted delivery claim recovered.'
-        ELSE 'Provider acceptance could not be confirmed.'
+
+        WHEN provider_request_started_at IS NOT NULL
+          OR provider_message_id IS NOT NULL
+          OR communication_id IS NOT NULL
+          OR delivery_unknown_at IS NOT NULL
+          OR sent_at IS NOT NULL
+          OR attempt_count > 0
+
+        THEN
+          'Interrupted delivery requires reconciliation.'
+
+        WHEN cancelled_at IS NOT NULL
+
+          OR EXISTS (
+            SELECT 1
+            FROM email_follow_up_sequences s
+
+            WHERE s.id =
+              email_delivery_queue.sequence_id
+
+              AND s.tenant_id =
+                email_delivery_queue.tenant_id
+
+              AND s.lead_id =
+                email_delivery_queue.lead_id
+
+              AND s.status IN (
+                'stopped',
+                'completed',
+                'failed'
+              )
+          )
+
+        THEN
+          'Interrupted claim cancelled because sequence ended.'
+
+        WHEN EXISTS (
+          SELECT 1
+          FROM email_follow_up_sequences s
+
+          WHERE s.id =
+            email_delivery_queue.sequence_id
+
+            AND s.tenant_id =
+              email_delivery_queue.tenant_id
+
+            AND s.lead_id =
+              email_delivery_queue.lead_id
+
+            AND s.status IN (
+              'active',
+              'paused',
+              'pending'
+            )
+
+            AND email_delivery_queue.step_number
+              = s.current_step + 1
+        )
+
+          AND approved_at IS NOT NULL
+          AND approved_by IS NOT NULL
+          AND generated_at IS NOT NULL
+
+        THEN
+          'Interrupted delivery claim recovered.'
+
+        ELSE
+          'Interrupted claim requires manual review.'
+
       END,
 
       delivery_claim_token = NULL,
@@ -56,13 +318,11 @@ export async function recoverDeliveryJobs(db) {
 
       updated_at = CURRENT_TIMESTAMP
 
-    WHERE status = 'processing'
+    WHERE id = ?1
 
-      AND communication_id IS NULL
+      AND tenant_id = ?2
 
-      AND provider_message_id IS NULL
-
-      AND sent_at IS NULL
+      AND status = 'processing'
 
       AND (
         processing_started_at IS NULL
@@ -72,7 +332,10 @@ export async function recoverDeliveryJobs(db) {
         OR julianday(processing_started_at)
           <= julianday('now', '-15 minutes')
       )
-  `).run();
+  `).bind(
+    queueId,
+    tenantId
+  ).run();
 
   return Number(result.meta?.changes || 0);
 
@@ -138,11 +401,15 @@ export async function getDueDeliveryJobs(
 
       AND q.provider_request_started_at IS NULL
 
+      AND q.delivery_unknown_at IS NULL
+
       AND q.sent_at IS NULL
 
       AND q.cancelled_at IS NULL
 
       AND q.delivery_claim_token IS NULL
+
+      AND q.processing_started_at IS NULL
 
       AND q.attempt_count = 0
 
@@ -187,6 +454,17 @@ export async function claimDeliveryJob(
   job,
   claimToken
 ) {
+
+  if (
+    !db ||
+    !job ||
+    typeof claimToken !== "string" ||
+    !claimToken.trim()
+  ) {
+
+    return false;
+
+  }
 
   const result = await db.prepare(`
     UPDATE email_delivery_queue
@@ -234,7 +512,11 @@ export async function claimDeliveryJob(
 
       AND provider_request_started_at IS NULL
 
+      AND delivery_unknown_at IS NULL
+
       AND delivery_claim_token IS NULL
+
+      AND processing_started_at IS NULL
 
       AND sent_at IS NULL
 
@@ -449,6 +731,17 @@ export async function releaseDeliveryClaim(
   reason
 ) {
 
+  if (
+    !db ||
+    !job ||
+    typeof claimToken !== "string" ||
+    !claimToken.trim()
+  ) {
+
+    return false;
+
+  }
+
   const result = await db.prepare(`
     UPDATE email_delivery_queue
 
@@ -481,7 +774,43 @@ export async function releaseDeliveryClaim(
 
       AND communication_id IS NULL
 
+      AND delivery_unknown_at IS NULL
+
       AND sent_at IS NULL
+
+      AND cancelled_at IS NULL
+
+      AND attempt_count = 0
+
+      AND approved_at IS NOT NULL
+
+      AND approved_by IS NOT NULL
+
+      AND generated_at IS NOT NULL
+
+      AND EXISTS (
+        SELECT 1
+
+        FROM email_follow_up_sequences s
+
+        WHERE s.id =
+          email_delivery_queue.sequence_id
+
+          AND s.tenant_id =
+            email_delivery_queue.tenant_id
+
+          AND s.lead_id =
+            email_delivery_queue.lead_id
+
+          AND s.status IN (
+            'active',
+            'paused',
+            'pending'
+          )
+
+          AND email_delivery_queue.step_number
+            = s.current_step + 1
+      )
   `).bind(
 
     reason,
@@ -675,7 +1004,7 @@ export async function testDeliveryClaim(
   }
 
   // Only synthetic recipients are permitted
-  // during this initial claim-testing phase.
+  // during controlled delivery testing.
 
   const recipient = String(
     job?.recipient_email || ""
@@ -806,7 +1135,10 @@ export async function processDueDeliveryJobs(
 
   }
 
-  // No provider requests are made in this phase.
+  // Recovery remains explicitly scoped
+  // and is not automatically executed yet.
+
+  // No provider requests are made.
 
   const jobs = await getDueDeliveryJobs(
 
