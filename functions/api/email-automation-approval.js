@@ -29,17 +29,11 @@ const ALLOWED_STATUSES = new Set([
 function jsonResponse(data, status = 200) {
 
   return Response.json(data, {
-
     status,
-
     headers: {
-
       "Cache-Control": "no-store",
-
       "X-Content-Type-Options": "nosniff"
-
     }
-
   });
 
 }
@@ -47,13 +41,9 @@ function jsonResponse(data, status = 200) {
 function failure(code, error, status = 400) {
 
   return jsonResponse({
-
     success: false,
-
     code,
-
     error
-
   }, status);
 
 }
@@ -66,11 +56,8 @@ function failure(code, error, status = 400) {
 function validId(value) {
 
   return (
-
     typeof value === "string" &&
-
     /^[a-zA-Z0-9_-]{1,128}$/.test(value)
-
   );
 
 }
@@ -78,15 +65,10 @@ function validId(value) {
 function validSubject(value) {
 
   return (
-
     typeof value === "string" &&
-
     value.trim().length > 0 &&
-
     value.length <= 250 &&
-
     !/[\r\n]/.test(value)
-
   );
 
 }
@@ -94,13 +76,9 @@ function validSubject(value) {
 function validBody(value) {
 
   return (
-
     typeof value === "string" &&
-
     value.trim().length > 0 &&
-
     value.length <= 20000
-
   );
 
 }
@@ -108,9 +86,7 @@ function validBody(value) {
 function normalizeEmail(value) {
 
   return typeof value === "string"
-
     ? value.trim().toLowerCase()
-
     : "";
 
 }
@@ -125,19 +101,14 @@ function validMutationOrigin(request) {
   const origin = request.headers.get("Origin");
 
   if (!origin) {
-
     return false;
-
   }
 
   try {
 
     return (
-
       new URL(origin).origin ===
-
       new URL(request.url).origin
-
     );
 
   } catch {
@@ -183,11 +154,8 @@ async function loadQueueItem(
 
     LIMIT 1
   `).bind(
-
     queueId,
-
     tenantId
-
   ).first();
 
 }
@@ -206,47 +174,31 @@ async function handleList(
   const url = new URL(request.url);
 
   const status =
-
     url.searchParams.get("status") ||
-
     "awaiting_approval";
 
   if (
-
     status !== "all" &&
-
     !ALLOWED_STATUSES.has(status)
-
   ) {
 
     return failure(
-
       "INVALID_STATUS",
-
       "Invalid email queue status."
-
     );
 
   }
 
   const requestedLimit = Number(
-
     url.searchParams.get("limit") || 50
-
   );
 
   const limit = Math.max(
-
     1,
-
     Math.min(
-
       MAX_RESULTS,
-
       Math.floor(requestedLimit) || 50
-
     )
-
   );
 
   const result = await env.DB.prepare(`
@@ -299,15 +251,10 @@ async function handleList(
 
     LIMIT ?
   `).bind(
-
     tenant.tenantId,
-
     status,
-
     status,
-
     limit
-
   ).all();
 
   const counts = await env.DB.prepare(`
@@ -321,23 +268,15 @@ async function handleList(
 
     GROUP BY status
   `).bind(
-
     tenant.tenantId
-
   ).all();
 
   return jsonResponse({
-
     success: true,
-
     status,
-
     emails: result.results || [],
-
     counts: counts.results || [],
-
     limit
-
   });
 
 }
@@ -357,31 +296,21 @@ async function handleEdit(
   if (item.status !== "awaiting_approval") {
 
     return failure(
-
       "EMAIL_NOT_EDITABLE",
-
       "Only emails awaiting approval can be edited.",
-
       409
-
     );
 
   }
 
   if (
-
     !validSubject(data.subject) ||
-
     !validBody(data.body)
-
   ) {
 
     return failure(
-
       "INVALID_EMAIL_CONTENT",
-
       "A valid subject and email body are required."
-
     );
 
   }
@@ -391,72 +320,44 @@ async function handleEdit(
 
     SET
       subject = ?1,
-
       body = ?2,
-
       approved_at = NULL,
-
       approved_by = NULL,
-
       updated_at = CURRENT_TIMESTAMP
 
     WHERE id = ?3
-
       AND tenant_id = ?4
-
       AND status = 'awaiting_approval'
-
       AND communication_id IS NULL
-
       AND subject IS ?5
-
       AND body IS ?6
-
       AND updated_at IS ?7
   `).bind(
-
     data.subject.trim(),
-
     data.body.trim(),
-
     item.id,
-
     tenant.tenantId,
-
     item.subject,
-
     item.body,
-
     item.updated_at
-
   ).run();
 
   if (result.meta?.changes !== 1) {
 
     return failure(
-
       "EMAIL_STATE_CHANGED",
-
       "The email changed. Refresh and try again.",
-
       409
-
     );
 
   }
 
   return jsonResponse({
-
     success: true,
-
     code: "EMAIL_UPDATED",
-
     queueId: item.id,
-
     status: "awaiting_approval",
-
     emailSent: false
-
   });
 
 }
@@ -476,17 +377,11 @@ async function handleApprove(
   if (item.status === "approved") {
 
     return jsonResponse({
-
       success: true,
-
       code: "ALREADY_APPROVED",
-
       queueId: item.id,
-
       status: "approved",
-
       emailSent: false
-
     });
 
   }
@@ -494,13 +389,9 @@ async function handleApprove(
   if (item.status !== "awaiting_approval") {
 
     return failure(
-
       "EMAIL_NOT_APPROVABLE",
-
       "This email is not awaiting approval.",
-
       409
-
     );
 
   }
@@ -509,100 +400,65 @@ async function handleApprove(
   // by the business owner.
 
   if (
-
     data.subject !== item.subject ||
-
     data.body !== item.body ||
-
     data.updatedAt !== item.updated_at
-
   ) {
 
     return failure(
-
       "EMAIL_CONTENT_CHANGED",
-
       "Refresh and review the current email before approving.",
-
       409
-
     );
 
   }
 
   if (
-
     !validSubject(item.subject) ||
-
     !validBody(item.body)
-
   ) {
 
     return failure(
-
       "INVALID_EMAIL_CONTENT",
-
       "The email content is invalid.",
-
       409
-
     );
 
   }
 
   const eligibility =
     await checkAutomationEligibility(
-
       env,
-
       tenant.tenantId,
-
       item.lead_id,
-
       {
-
         sequenceId: item.sequence_id
-
       }
-
     );
 
   if (!eligibility.eligible) {
 
     return failure(
-
       eligibility.code,
-
       eligibility.reason ||
-
         "The email is no longer eligible.",
-
       409
-
     );
 
   }
 
   if (
-
     normalizeEmail(item.recipient_email)
-
       !== eligibility.recipientEmail ||
 
     normalizeEmail(item.sender_email)
-
       !== eligibility.senderEmail
-
   ) {
 
     return failure(
-
       "EMAIL_ADDRESS_CHANGED",
-
       "The sender or recipient has changed.",
-
       409
-
     );
 
   }
@@ -617,35 +473,21 @@ async function handleApprove(
 
     SET
       status = 'approved',
-
       approved_at = CURRENT_TIMESTAMP,
-
       approved_by = ?1,
-
       last_error = NULL,
-
       updated_at = CURRENT_TIMESTAMP
 
     WHERE id = ?2
-
       AND tenant_id = ?3
-
       AND lead_id = ?4
-
       AND sequence_id = ?5
-
       AND status = 'awaiting_approval'
-
       AND communication_id IS NULL
-
       AND subject = ?6
-
       AND body = ?7
-
       AND updated_at = ?8
-
       AND LOWER(TRIM(recipient_email)) = ?9
-
       AND LOWER(TRIM(sender_email)) = ?10
 
       AND EXISTS (
@@ -782,55 +624,34 @@ async function handleApprove(
           )
       )
   `).bind(
-
     tenant.user.id,
-
     item.id,
-
     tenant.tenantId,
-
     item.lead_id,
-
     item.sequence_id,
-
     item.subject,
-
     item.body,
-
     item.updated_at,
-
     eligibility.recipientEmail,
-
     eligibility.senderEmail
-
   ).run();
 
   if (result.meta?.changes !== 1) {
 
     return failure(
-
       "APPROVAL_STATE_CHANGED",
-
       "Email eligibility or content changed. Refresh and try again.",
-
       409
-
     );
 
   }
 
   return jsonResponse({
-
     success: true,
-
     code: "EMAIL_APPROVED",
-
     queueId: item.id,
-
     status: "approved",
-
     emailSent: false
-
   });
 
 }
@@ -846,121 +667,47 @@ async function handleCancel(
   item
 ) {
 
-  if (item.status === "cancelled") {
-
-    return jsonResponse({
-
-      success: true,
-
-      code: "ALREADY_CANCELLED",
-
-      queueId: item.id,
-
-      status: "cancelled"
-
-    });
-
-  }
+  const cancellationReason =
+    "OWNER_CANCELLED";
 
   const cancellableStatuses = [
-
     "pending",
-
     "generating",
-
     "awaiting_approval",
-
     "approved",
-
-    "scheduled"
-
+    "scheduled",
+    "processing",
+    "delivery_unknown",
+    "cancelled"
   ];
 
   if (!cancellableStatuses.includes(item.status)) {
 
     return failure(
-
       "EMAIL_NOT_CANCELLABLE",
-
       "This email cannot safely be cancelled.",
-
       409
-
     );
 
   }
 
-  const cancellationReason =
 
-    "OWNER_CANCELLED";
-
-  const cancelEmail = env.DB.prepare(`
-    UPDATE email_delivery_queue
-
-    SET
-      status = 'cancelled',
-
-      cancellation_reason = ?1,
-
-      cancelled_at = CURRENT_TIMESTAMP,
-
-      generation_claim_token = NULL,
-
-      processing_started_at = NULL,
-
-      next_retry_at = NULL,
-
-      updated_at = CURRENT_TIMESTAMP
-
-    WHERE id = ?2
-
-      AND tenant_id = ?3
-
-      AND sequence_id = ?4
-
-      AND lead_id = ?5
-
-      AND communication_id IS NULL
-
-      AND status IN (
-        'pending',
-        'generating',
-        'awaiting_approval',
-        'approved',
-        'scheduled'
-      )
-  `).bind(
-
-    cancellationReason,
-
-    item.id,
-
-    tenant.tenantId,
-
-    item.sequence_id,
-
-    item.lead_id
-
-  );
+  // ======================================
+  // STOP THE SEQUENCE
+  // ======================================
 
   const stopSequence = env.DB.prepare(`
     UPDATE email_follow_up_sequences
 
     SET
       status = 'stopped',
-
       stop_reason = ?1,
-
       stopped_at = CURRENT_TIMESTAMP,
-
       next_send_at = NULL,
-
       updated_at = CURRENT_TIMESTAMP
 
     WHERE id = ?2
-
       AND tenant_id = ?3
-
       AND lead_id = ?4
 
       AND status IN (
@@ -971,137 +718,245 @@ async function handleCancel(
 
       AND EXISTS (
         SELECT 1
+        FROM tenant_members tm
 
+        WHERE tm.tenant_id = ?3
+          AND tm.user_id = ?5
+          AND tm.role = 'owner'
+      )
+
+      AND EXISTS (
+        SELECT 1
         FROM email_delivery_queue q
 
-        WHERE q.id = ?5
-
+        WHERE q.id = ?6
           AND q.tenant_id = ?3
-
           AND q.sequence_id = ?2
-
           AND q.lead_id = ?4
 
-          AND q.status = 'cancelled'
-
-          AND q.cancellation_reason = ?1
+          AND q.status IN (
+            'pending',
+            'generating',
+            'awaiting_approval',
+            'approved',
+            'scheduled',
+            'processing',
+            'delivery_unknown',
+            'cancelled'
+          )
       )
   `).bind(
-
     cancellationReason,
-
     item.sequence_id,
-
     tenant.tenantId,
-
     item.lead_id,
-
+    tenant.user.id,
     item.id
-
   );
 
-  const cancelRemaining = env.DB.prepare(`
+
+  // ======================================
+  // CANCEL UNSENT EMAILS AND REVOKE CLAIMS
+  // ======================================
+
+  const cancelUnsent = env.DB.prepare(`
     UPDATE email_delivery_queue
 
     SET
       status = 'cancelled',
-
       cancellation_reason = ?1,
-
       cancelled_at = CURRENT_TIMESTAMP,
-
       generation_claim_token = NULL,
-
+      delivery_claim_token = NULL,
       processing_started_at = NULL,
-
       next_retry_at = NULL,
-
       updated_at = CURRENT_TIMESTAMP
 
     WHERE tenant_id = ?2
-
       AND sequence_id = ?3
-
       AND lead_id = ?4
 
       AND communication_id IS NULL
+      AND provider_message_id IS NULL
+      AND provider_request_started_at IS NULL
+      AND delivery_unknown_at IS NULL
+      AND sent_at IS NULL
+      AND attempt_count = 0
 
       AND status IN (
         'pending',
         'generating',
         'awaiting_approval',
         'approved',
-        'scheduled'
+        'scheduled',
+        'processing'
       )
 
       AND EXISTS (
         SELECT 1
-
         FROM email_follow_up_sequences s
 
         WHERE s.id = ?3
-
           AND s.tenant_id = ?2
-
           AND s.lead_id = ?4
-
           AND s.status = 'stopped'
+      )
 
-          AND s.stop_reason = ?1
+      AND EXISTS (
+        SELECT 1
+        FROM tenant_members tm
+
+        WHERE tm.tenant_id = ?2
+          AND tm.user_id = ?5
+          AND tm.role = 'owner'
       )
   `).bind(
-
     cancellationReason,
-
     tenant.tenantId,
-
     item.sequence_id,
-
-    item.lead_id
-
+    item.lead_id,
+    tenant.user.id
   );
 
+
+  // ======================================
+  // EXECUTE ATOMIC CANCELLATION
+  // ======================================
+
   const results = await env.DB.batch([
-
-    cancelEmail,
-
     stopSequence,
-
-    cancelRemaining
-
+    cancelUnsent
   ]);
 
-  if (results[0]?.meta?.changes !== 1) {
+  const current = await loadQueueItem(
+    env.DB,
+    tenant.tenantId,
+    item.id
+  );
+
+  if (!current) {
 
     return failure(
-
-      "EMAIL_STATE_CHANGED",
-
-      "The email changed before cancellation.",
-
-      409
-
+      "EMAIL_NOT_FOUND",
+      "The queued email was not found.",
+      404
     );
 
   }
+
+  const sequenceStopped =
+    current.sequence_status === "stopped";
+
+  if (!sequenceStopped) {
+
+    return failure(
+      "EMAIL_STATE_CHANGED",
+      "The email or sequence changed before cancellation.",
+      409
+    );
+
+  }
+
+
+  // ======================================
+  // CONFIRM SAFE CANCELLATION
+  // ======================================
+
+  if (current.status === "cancelled") {
+
+    return jsonResponse({
+
+      success: true,
+
+      code: item.status === "cancelled"
+        ? "ALREADY_CANCELLED"
+        : "EMAIL_CANCELLED",
+
+      queueId: current.id,
+
+      sequenceId: current.sequence_id,
+
+      status: "cancelled",
+
+      sequenceStopped: true,
+
+      cancelledEmails:
+        Number(results[1]?.meta?.changes || 0),
+
+      reconciliationRequired: false,
+
+      emailSent: false
+
+    });
+
+  }
+
+
+  // ======================================
+  // PRESERVE UNCERTAIN DELIVERY RECORDS
+  // ======================================
+
+  const reconciliationRequired =
+
+    current.status === "processing" ||
+
+    current.status === "delivery_unknown" ||
+
+    (
+      current.provider_request_started_at !== null &&
+      current.status !== "sent"
+    ) ||
+
+    (
+      current.attempt_count > 0 &&
+      current.status !== "sent"
+    ) ||
+
+    (
+      current.provider_message_id !== null &&
+      current.status !== "sent"
+    ) ||
+
+    (
+      current.communication_id !== null &&
+      current.status !== "sent"
+    ) ||
+
+    (
+      current.delivery_unknown_at !== null &&
+      current.status !== "sent"
+    );
 
   return jsonResponse({
 
     success: true,
 
-    code: "EMAIL_CANCELLED",
+    code: reconciliationRequired
+      ? "SEQUENCE_STOPPED_DELIVERY_UNCERTAIN"
+      : "SEQUENCE_STOPPED",
 
-    queueId: item.id,
+    queueId: current.id,
 
-    sequenceId: item.sequence_id,
+    sequenceId: current.sequence_id,
 
-    status: "cancelled",
+    status: current.status,
 
-    sequenceStopped:
+    sequenceStopped: true,
 
-      results[1]?.meta?.changes === 1,
+    cancelledEmails:
+      Number(results[1]?.meta?.changes || 0),
 
-    emailSent: false
+    reconciliationRequired,
+
+    emailSent: current.status === "sent"
+      ? true
+      : reconciliationRequired
+        ? null
+        : false,
+
+    message: reconciliationRequired
+      ? "Future follow-ups have been stopped. The current delivery requires reconciliation."
+      : "Future follow-ups have been stopped."
 
   });
 
@@ -1121,39 +976,26 @@ async function handleAction(
   if (!validMutationOrigin(request)) {
 
     return failure(
-
       "INVALID_ORIGIN",
-
       "Request origin could not be verified.",
-
       403
-
     );
 
   }
 
   const contentType =
-
     request.headers.get("Content-Type") || "";
 
   if (
-
     contentType.split(";")[0]
-
       .trim().toLowerCase()
-
       !== "application/json"
-
   ) {
 
     return failure(
-
       "INVALID_CONTENT_TYPE",
-
       "JSON content is required.",
-
       415
-
     );
 
   }
@@ -1167,13 +1009,9 @@ async function handleAction(
     if (raw.length > 100000) {
 
       return failure(
-
         "REQUEST_TOO_LARGE",
-
         "The request is too large.",
-
         413
-
       );
 
     }
@@ -1183,31 +1021,21 @@ async function handleAction(
   } catch {
 
     return failure(
-
       "INVALID_JSON",
-
       "Invalid JSON request."
-
     );
 
   }
 
   if (
-
     !data ||
-
     typeof data !== "object" ||
-
     Array.isArray(data)
-
   ) {
 
     return failure(
-
       "INVALID_REQUEST",
-
       "Invalid request."
-
     );
 
   }
@@ -1215,53 +1043,36 @@ async function handleAction(
   if (!validId(data.queueId)) {
 
     return failure(
-
       "INVALID_QUEUE_ID",
-
       "A valid email queue ID is required."
-
     );
 
   }
 
   if (
-
     !["edit", "approve", "cancel"]
-
       .includes(data.action)
-
   ) {
 
     return failure(
-
       "INVALID_ACTION",
-
       "Invalid email approval action."
-
     );
 
   }
 
   const item = await loadQueueItem(
-
     env.DB,
-
     tenant.tenantId,
-
     data.queueId
-
   );
 
   if (!item) {
 
     return failure(
-
       "EMAIL_NOT_FOUND",
-
       "The queued email was not found.",
-
       404
-
     );
 
   }
@@ -1271,51 +1082,34 @@ async function handleAction(
     case "edit":
 
       return handleEdit(
-
         env,
-
         tenant,
-
         item,
-
         data
-
       );
 
     case "approve":
 
       return handleApprove(
-
         env,
-
         tenant,
-
         item,
-
         data
-
       );
 
     case "cancel":
 
       return handleCancel(
-
         env,
-
         tenant,
-
         item
-
       );
 
     default:
 
       return failure(
-
         "INVALID_ACTION",
-
         "Invalid action."
-
       );
 
   }
@@ -1335,21 +1129,14 @@ export async function onRequest({
   try {
 
     if (
-
       !["GET", "POST", "PATCH"]
-
         .includes(request.method)
-
     ) {
 
       return failure(
-
         "METHOD_NOT_ALLOWED",
-
         "Method not allowed.",
-
         405
-
       );
 
     }
@@ -1357,23 +1144,16 @@ export async function onRequest({
     if (!env.DB) {
 
       return failure(
-
         "DATABASE_UNAVAILABLE",
-
         "Database unavailable.",
-
         503
-
       );
 
     }
 
     const tenant = await requireTenant(
-
       request,
-
       env
-
     );
 
     if (!tenant.ok) {
@@ -1383,21 +1163,14 @@ export async function onRequest({
     }
 
     if (
-
       tenant.role !== "owner" ||
-
       !tenant.user?.id
-
     ) {
 
       return failure(
-
         "OWNER_REQUIRED",
-
         "Only the business owner can manage email approvals.",
-
         403
-
       );
 
     }
@@ -1405,45 +1178,30 @@ export async function onRequest({
     if (request.method === "GET") {
 
       return await handleList(
-
         request,
-
         env,
-
         tenant
-
       );
 
     }
 
     return await handleAction(
-
       request,
-
       env,
-
       tenant
-
     );
 
   } catch (error) {
 
     console.error(
-
       "Email approval API failed:",
-
       error?.message || "Unknown error"
-
     );
 
     return failure(
-
       "EMAIL_APPROVAL_ERROR",
-
       "Unable to process the email approval request.",
-
       500
-
     );
 
   }
