@@ -103,7 +103,7 @@ input[type="password"] {
   display: grid;
   grid-template-columns: repeat(
     auto-fit,
-    minmax(220px, 1fr)
+    minmax(min(220px, 100%), 1fr)
   );
   gap: 10px;
 }
@@ -181,6 +181,7 @@ pre {
 
 <p>
 Controlled automated email delivery testing.
+Version 3 — Exclusive Claim Ownership.
 </p>
 
 <div class="panel warning">
@@ -188,14 +189,15 @@ Controlled automated email delivery testing.
 <strong>Development testing only</strong>
 
 <p>
-This page tests delivery authentication and
-queue claiming. The current delivery engine
-does not send emails through Resend.
+This page tests delivery authentication,
+queue claiming and exclusive ownership.
+The current test engine does not send
+emails through Resend.
 </p>
 
 <p>
 Keep delivery disabled unless instructed
-to perform a controlled claim test.
+to perform controlled testing.
 </p>
 
 </div>
@@ -218,23 +220,20 @@ Delivery processor secret
 >
 
 <p>
-The secret is not embedded in this page,
-saved to browser storage or included
-in test results. It is cleared after
-authenticated tests.
+The secret is not embedded in this page
+or intentionally saved to browser storage.
+It is cleared after authenticated tests
+and excluded from test reports.
 </p>
 
 <div class="checkbox-row">
 
-<input
-  id="safetyConfirmed"
-  type="checkbox"
->
+<input id="safetyConfirmed" type="checkbox">
 
 <label for="safetyConfirmed">
-I confirm that the database contains only
-the intended synthetic approved delivery
-jobs for controlled claim testing.
+I confirm that the delivery queue contains
+only the intended synthetic approved jobs
+for controlled claim testing.
 </label>
 
 </div>
@@ -285,27 +284,81 @@ Test Unsupported Request Field
 
 <div class="buttons">
 
-<button
-  id="singleClaim"
-  class="primary"
->
+<button id="singleClaim" class="primary">
 Test One Delivery Claim
 </button>
 
-<button
-  id="concurrentClaim"
-  class="primary"
->
+<button id="concurrentClaim" class="primary">
 Test Concurrent Claims
 </button>
 
 </div>
 
 <p>
-Claim testing requires delivery to be
-temporarily enabled and a synthetic
-approved email to be ready in the queue.
+The concurrent observation test does not
+conclusively prove exclusive ownership
+because claims may be released and
+reacquired sequentially.
 </p>
+
+</div>
+
+<div class="panel">
+
+<h2>Exclusive Ownership Security Tests</h2>
+
+<div class="buttons">
+
+<button id="contentionMissingAuth">
+Test Contention Missing Authorization
+</button>
+
+<button id="contentionIncorrectSecret">
+Test Contention Incorrect Secret
+</button>
+
+<button id="contentionInvalidMethod">
+Test Contention Invalid HTTP Method
+</button>
+
+<button id="contentionDisabled">
+Test Disabled Contention
+</button>
+
+<button id="contentionMissingConfirmation">
+Test Contention Missing Confirmation
+</button>
+
+<button id="contentionUnsupportedField">
+Test Contention Unsupported Field
+</button>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Exclusive Claim Ownership</h2>
+
+<p>
+This dedicated test holds the winning
+claim while attempting competing claims
+and an incorrect-token release.
+</p>
+
+<p>
+Only the synthetic Automation Test Bravo
+record is permitted by the server.
+</p>
+
+<div class="buttons">
+
+<button id="exclusiveClaim" class="primary">
+Test Exclusive Claim Ownership
+</button>
+
+</div>
 
 </div>
 
@@ -342,25 +395,56 @@ RivetFlow Technologies — Internal Development Testing
 <script>
 "use strict";
 
-const ENDPOINT = "/api/internal-email-delivery";
+const DELIVERY_ENDPOINT =
+  "/api/internal-email-delivery";
+
+const CONTENTION_ENDPOINT =
+  "/api/internal-email-contention";
+
+const EXPECTED_QUEUE_ID =
+  "c3700002-2026-4000-8000-000000000002";
 
 const TIMEOUT_MS = 90000;
+
+const CONTENTION_TEST_NAMES = [
+
+  "syntheticJobVerified",
+
+  "eligibilityVerified",
+
+  "initialStateVerified",
+
+  "exactlyOneClaimAcquired",
+
+  "exclusiveOwnershipVerified",
+
+  "secondClaimRejected",
+
+  "incorrectTokenRejected",
+
+  "ownershipPreserved",
+
+  "legitimateReleaseSuccessful",
+
+  "finalStateVerified",
+
+  "zeroDeliveryActivity"
+
+];
 
 const results = [];
 
 let busy = false;
 
-const secretInput =
-  document.getElementById("secret");
+const $ = id => document.getElementById(id);
 
-const safetyConfirmed =
-  document.getElementById("safetyConfirmed");
+const secretInput = $("secret");
 
-const statusElement =
-  document.getElementById("status");
+const safetyConfirmed = $("safetyConfirmed");
 
-const resultsElement =
-  document.getElementById("results");
+const statusElement = $("status");
+
+const resultsElement = $("results");
 
 
 // ========================================
@@ -394,6 +478,22 @@ function setStatus(message, type = "") {
 
 function refreshButtons() {
 
+  const basicButtons = [
+
+    "missingAuth",
+
+    "incorrectSecret",
+
+    "invalidMethod",
+
+    "contentionMissingAuth",
+
+    "contentionIncorrectSecret",
+
+    "contentionInvalidMethod"
+
+  ];
+
   const authenticatedButtons = [
 
     "disabledDelivery",
@@ -402,7 +502,13 @@ function refreshButtons() {
 
     "invalidBatch",
 
-    "unsupportedField"
+    "unsupportedField",
+
+    "contentionDisabled",
+
+    "contentionMissingConfirmation",
+
+    "contentionUnsupportedField"
 
   ];
 
@@ -410,41 +516,30 @@ function refreshButtons() {
 
     "singleClaim",
 
-    "concurrentClaim"
+    "concurrentClaim",
+
+    "exclusiveClaim"
 
   ];
 
-  const basicButtons = [
-
-    "missingAuth",
-
-    "incorrectSecret",
-
-    "invalidMethod"
-
-  ];
-
-  const hasSecret = validSecret(
-    secretInput.value.trim()
-  );
+  const hasSecret =
+    validSecret(secretInput.value.trim());
 
   for (const id of basicButtons) {
 
-    document.getElementById(id).disabled =
-      busy;
+    $(id).disabled = busy;
 
   }
 
   for (const id of authenticatedButtons) {
 
-    document.getElementById(id).disabled =
-      busy || !hasSecret;
+    $(id).disabled = busy || !hasSecret;
 
   }
 
   for (const id of claimButtons) {
 
-    document.getElementById(id).disabled =
+    $(id).disabled =
 
       busy ||
 
@@ -458,21 +553,15 @@ function refreshButtons() {
 
   safetyConfirmed.disabled = busy;
 
-  document.getElementById(
-    "clearResults"
-  ).disabled = busy;
+  $("clearResults").disabled = busy;
 
-  document.getElementById(
-    "copyResults"
-  ).disabled = busy || results.length === 0;
+  $("copyResults").disabled =
+
+    busy || results.length === 0;
 
 }
 
-function recordResult(
-  test,
-  outcome,
-  response
-) {
+function recordResult(test, outcome, response) {
 
   results.push({
 
@@ -487,24 +576,28 @@ function recordResult(
   });
 
   resultsElement.textContent =
+
     JSON.stringify(results, null, 2);
 
-  const type =
+  let type = "pending";
 
-    outcome === "PASS"
+  if (outcome.startsWith("PASS")) {
 
-      ? "pass"
+    type = "pass";
 
-      : outcome === "FAIL"
+  } else if (
 
-        ? "fail"
+    outcome === "FAIL" ||
 
-        : "pending";
+    outcome === "ERROR"
 
-  setStatus(
-    test + ": " + outcome,
-    type
-  );
+  ) {
+
+    type = "fail";
+
+  }
+
+  setStatus(test + ": " + outcome, type);
 
 }
 
@@ -515,7 +608,15 @@ function recordResult(
 
 function sanitizeResponse(data) {
 
-  if (!data || typeof data !== "object") {
+  if (
+
+    !data ||
+
+    typeof data !== "object" ||
+
+    Array.isArray(data)
+
+  ) {
 
     return null;
 
@@ -541,7 +642,23 @@ function sanitizeResponse(data) {
 
     "claimsNotCompleted",
 
-    "emailsSent"
+    "emailsSent",
+
+    "contentionTestExecuted",
+
+    "queueId",
+
+    "processorAClaimed",
+
+    "processorBClaimed",
+
+    "winningProcessor",
+
+    "safelyReleased",
+
+    "manualReviewRequired",
+
+    "deliveryAttempts"
 
   ];
 
@@ -553,9 +670,17 @@ function sanitizeResponse(data) {
 
     if (
 
+      value === null ||
+
       typeof value === "boolean" ||
 
-      typeof value === "number" ||
+      (
+
+        typeof value === "number" &&
+
+        Number.isFinite(value)
+
+      ) ||
 
       (
 
@@ -575,10 +700,41 @@ function sanitizeResponse(data) {
 
   }
 
+  if (
+
+    data.tests &&
+
+    typeof data.tests === "object"
+
+  ) {
+
+    output.tests = {};
+
+    for (const name of CONTENTION_TEST_NAMES) {
+
+      output.tests[name] =
+
+        data.tests[name] === true;
+
+    }
+
+  }
+
   if (Array.isArray(data.results)) {
 
-    output.results = data.results.map(
-      item => ({
+    output.results = data.results
+
+      .slice(0, 5)
+
+      .filter(
+
+        item => item &&
+
+          typeof item === "object"
+
+      )
+
+      .map(item => ({
 
         queueId:
 
@@ -598,9 +754,7 @@ function sanitizeResponse(data) {
 
           typeof item.code === "string" &&
 
-          /^[A-Z0-9_]{1,100}$/.test(
-            item.code
-          )
+          /^[A-Z0-9_]{1,100}$/.test(item.code)
 
             ? item.code
 
@@ -610,10 +764,15 @@ function sanitizeResponse(data) {
 
         released: item.released === true,
 
-        emailSent: item.emailSent === true
+        emailSent:
 
-      })
-    );
+          typeof item.emailSent === "boolean"
+
+            ? item.emailSent
+
+            : null
+
+      }));
 
   }
 
@@ -623,10 +782,12 @@ function sanitizeResponse(data) {
 
 
 // ========================================
-// PROCESSOR REQUEST
+// SECURE PROCESSOR REQUEST
 // ========================================
 
-async function deliveryRequest({
+async function processorRequest({
+
+  endpoint = DELIVERY_ENDPOINT,
 
   method = "POST",
 
@@ -642,8 +803,25 @@ async function deliveryRequest({
 
 } = {}) {
 
-  const controller =
-    new AbortController();
+  if (
+
+    endpoint !== DELIVERY_ENDPOINT &&
+
+    endpoint !== CONTENTION_ENDPOINT
+
+  ) {
+
+    return {
+
+      httpStatus: null,
+
+      code: "INVALID_ENDPOINT"
+
+    };
+
+  }
+
+  const controller = new AbortController();
 
   const timeout = setTimeout(
 
@@ -666,6 +844,7 @@ async function deliveryRequest({
     if (method === "POST") {
 
       headers["Content-Type"] =
+
         "application/json";
 
     }
@@ -673,13 +852,14 @@ async function deliveryRequest({
     if (secret) {
 
       headers.Authorization =
+
         "Bearer " + secret;
 
     }
 
     const response = await fetch(
 
-      ENDPOINT,
+      endpoint,
 
       {
 
@@ -761,9 +941,13 @@ async function deliveryRequest({
 // ========================================
 
 async function runTest(
+
   name,
+
   requiresSecret,
+
   callback
+
 ) {
 
   if (busy) return;
@@ -775,13 +959,19 @@ async function runTest(
     : null;
 
   if (
+
     requiresSecret &&
+
     !validSecret(secret)
+
   ) {
 
     setStatus(
+
       "Enter a valid delivery secret.",
+
       "fail"
+
     );
 
     return;
@@ -793,8 +983,11 @@ async function runTest(
   refreshButtons();
 
   setStatus(
+
     "Running " + name + "...",
+
     "pending"
+
   );
 
   try {
@@ -820,7 +1013,9 @@ async function runTest(
       "ERROR",
 
       {
+
         code: "TEST_EXECUTION_ERROR"
+
       }
 
     );
@@ -845,209 +1040,104 @@ async function runTest(
 
 
 // ========================================
-// TEST MISSING AUTHORIZATION
+// GENERAL TEST HELPERS
 // ========================================
 
-document.getElementById(
-  "missingAuth"
-).onclick = () => runTest(
+function expectedResponse(
 
-  "Missing authorization protection",
+  result,
 
-  false,
+  status,
 
-  async () => {
+  code
 
-    const result =
-      await deliveryRequest();
+) {
 
-    return {
+  return (
 
-      outcome:
+    result.httpStatus === status &&
 
-        result.httpStatus === 401 &&
+    result.response?.code === code &&
 
-        result.response?.code ===
-          "UNAUTHORIZED" &&
+    result.response?.emailsSent === 0
 
-        result.response?.emailsSent === 0
+  );
 
-          ? "PASS"
+}
 
-          : "FAIL",
+function randomIncorrectSecret() {
 
-      response: result
+  const bytes = crypto.getRandomValues(
 
-    };
+    new Uint8Array(32)
 
-  }
+  );
 
-);
+  return Array.from(
 
+    bytes,
 
-// ========================================
-// TEST INCORRECT SECRET
-// ========================================
+    byte => byte.toString(16)
 
-document.getElementById(
-  "incorrectSecret"
-).onclick = () => runTest(
+      .padStart(2, "0")
 
-  "Incorrect secret protection",
+  ).join("");
 
-  false,
+}
 
-  async () => {
+function securityTest({
 
-    const bytes = crypto.getRandomValues(
-      new Uint8Array(32)
-    );
+  name,
 
-    const incorrectSecret = Array.from(
+  endpoint,
 
-      bytes,
+  method = "POST",
 
-      byte => byte.toString(16)
-        .padStart(2, "0")
+  incorrectSecret = false,
 
-    ).join("");
+  expectedStatus,
 
-    const result = await deliveryRequest({
+  expectedCode
 
-      secret: incorrectSecret
-
-    });
-
-    return {
-
-      outcome:
-
-        result.httpStatus === 401 &&
-
-        result.response?.code ===
-          "UNAUTHORIZED" &&
-
-        result.response?.emailsSent === 0
-
-          ? "PASS"
-
-          : "FAIL",
-
-      response: result
-
-    };
-
-  }
-
-);
-
-
-// ========================================
-// TEST INVALID HTTP METHOD
-// ========================================
-
-document.getElementById(
-  "invalidMethod"
-).onclick = () => runTest(
-
-  "Invalid HTTP method protection",
-
-  false,
-
-  async () => {
-
-    const result = await deliveryRequest({
-
-      method: "GET"
-
-    });
-
-    return {
-
-      outcome:
-
-        result.httpStatus === 405 &&
-
-        result.response?.code ===
-          "METHOD_NOT_ALLOWED" &&
-
-        result.response?.emailsSent === 0
-
-          ? "PASS"
-
-          : "FAIL",
-
-      response: result
-
-    };
-
-  }
-
-);
-
-
-// ========================================
-// TEST DISABLED DELIVERY
-// ========================================
-
-document.getElementById(
-  "disabledDelivery"
-).onclick = () => {
-
-  if (!confirm(
-
-    "Confirm EMAIL_DELIVERY_ENABLED is false."
-
-  )) return;
+}) {
 
   runTest(
 
-    "Disabled delivery protection",
+    name,
 
-    true,
+    false,
 
-    async secret => {
+    async () => {
 
-      // No test confirmation is supplied,
-      // preventing a claim if enabled.
+      const result = await processorRequest({
 
-      const result = await deliveryRequest({
+        endpoint,
 
-        secret,
+        method,
 
-        body: {
+        secret: incorrectSecret
 
-          limit: 1,
+          ? randomIncorrectSecret()
 
-          testMode: false
+          : null,
 
-        }
+        body: {}
 
       });
-
-      const data = result.response;
 
       return {
 
         outcome:
 
-          result.httpStatus === 200 &&
+          expectedResponse(
 
-          data?.success === true &&
+            result,
 
-          data?.code === "DELIVERY_DISABLED" &&
+            expectedStatus,
 
-          data?.deliveryEnabled === false &&
+            expectedCode
 
-          data?.jobsFound === 0 &&
-
-          data?.claimsTested === 0 &&
-
-          data?.emailsSent === 0
-
-            ? "PASS"
-
-            : "FAIL",
+          ) ? "PASS" : "FAIL",
 
         response: result
 
@@ -1057,18 +1147,19 @@ document.getElementById(
 
   );
 
-};
+}
 
+function validationTest({
 
-// ========================================
-// REQUEST VALIDATION TESTS
-// ========================================
-
-function validationTest(
   name,
+
+  endpoint,
+
   body,
+
   expectedCode
-) {
+
+}) {
 
   runTest(
 
@@ -1078,7 +1169,9 @@ function validationTest(
 
     async secret => {
 
-      const result = await deliveryRequest({
+      const result = await processorRequest({
+
+        endpoint,
 
         secret,
 
@@ -1087,8 +1180,17 @@ function validationTest(
       });
 
       if (
-        result.response?.code ===
+
+        expectedResponse(
+
+          result,
+
+          200,
+
           "DELIVERY_DISABLED"
+
+        )
+
       ) {
 
         return {
@@ -1105,16 +1207,15 @@ function validationTest(
 
         outcome:
 
-          result.httpStatus === 400 &&
+          expectedResponse(
 
-          result.response?.code ===
-            expectedCode &&
+            result,
 
-          result.response?.emailsSent === 0
+            400,
 
-            ? "PASS"
+            expectedCode
 
-            : "FAIL",
+          ) ? "PASS" : "FAIL",
 
         response: result
 
@@ -1126,27 +1227,150 @@ function validationTest(
 
 }
 
-document.getElementById(
-  "missingConfirmation"
-).onclick = () => validationTest(
 
-  "Missing test confirmation",
+// ========================================
+// DELIVERY AUTHENTICATION TESTS
+// ========================================
 
-  {
+$("missingAuth").onclick = () => securityTest({
+
+  name: "Missing authorization protection",
+
+  endpoint: DELIVERY_ENDPOINT,
+
+  expectedStatus: 401,
+
+  expectedCode: "UNAUTHORIZED"
+
+});
+
+$("incorrectSecret").onclick = () => securityTest({
+
+  name: "Incorrect secret protection",
+
+  endpoint: DELIVERY_ENDPOINT,
+
+  incorrectSecret: true,
+
+  expectedStatus: 401,
+
+  expectedCode: "UNAUTHORIZED"
+
+});
+
+$("invalidMethod").onclick = () => securityTest({
+
+  name: "Invalid HTTP method protection",
+
+  endpoint: DELIVERY_ENDPOINT,
+
+  method: "GET",
+
+  expectedStatus: 405,
+
+  expectedCode: "METHOD_NOT_ALLOWED"
+
+});
+
+
+// ========================================
+// DISABLED DELIVERY PROTECTION
+// ========================================
+
+$("disabledDelivery").onclick = () => {
+
+  if (!confirm(
+
+    "Confirm EMAIL_DELIVERY_ENABLED is false."
+
+  )) return;
+
+  runTest(
+
+    "Disabled delivery protection",
+
+    true,
+
+    async secret => {
+
+      const result = await processorRequest({
+
+        secret,
+
+        body: {
+
+          limit: 1,
+
+          testMode: false
+
+        }
+
+      });
+
+      const data = result.response;
+
+      const passed =
+
+        expectedResponse(
+
+          result,
+
+          200,
+
+          "DELIVERY_DISABLED"
+
+        ) &&
+
+        data?.success === true &&
+
+        data?.deliveryEnabled === false &&
+
+        data?.jobsFound === 0 &&
+
+        data?.claimsTested === 0;
+
+      return {
+
+        outcome: passed ? "PASS" : "FAIL",
+
+        response: result
+
+      };
+
+    }
+
+  );
+
+};
+
+
+// ========================================
+// DELIVERY REQUEST VALIDATION
+// ========================================
+
+$("missingConfirmation").onclick = () => validationTest({
+
+  name: "Missing test confirmation",
+
+  endpoint: DELIVERY_ENDPOINT,
+
+  body: {
+
     limit: 1
+
   },
 
-  "TEST_CONFIRMATION_REQUIRED"
+  expectedCode: "TEST_CONFIRMATION_REQUIRED"
 
-);
+});
 
-document.getElementById(
-  "invalidBatch"
-).onclick = () => validationTest(
+$("invalidBatch").onclick = () => validationTest({
 
-  "Invalid batch size protection",
+  name: "Invalid batch size protection",
 
-  {
+  endpoint: DELIVERY_ENDPOINT,
+
+  body: {
 
     limit: 999,
 
@@ -1154,17 +1378,17 @@ document.getElementById(
 
   },
 
-  "INVALID_BATCH_SIZE"
+  expectedCode: "INVALID_BATCH_SIZE"
 
-);
+});
 
-document.getElementById(
-  "unsupportedField"
-).onclick = () => validationTest(
+$("unsupportedField").onclick = () => validationTest({
 
-  "Unsupported request field protection",
+  name: "Unsupported request field protection",
 
-  {
+  endpoint: DELIVERY_ENDPOINT,
+
+  body: {
 
     limit: 1,
 
@@ -1174,18 +1398,16 @@ document.getElementById(
 
   },
 
-  "UNSUPPORTED_REQUEST_FIELD"
+  expectedCode: "UNSUPPORTED_REQUEST_FIELD"
 
-);
+});
 
 
 // ========================================
-// TEST ONE DELIVERY CLAIM
+// SINGLE DELIVERY CLAIM
 // ========================================
 
-document.getElementById(
-  "singleClaim"
-).onclick = () => {
+$("singleClaim").onclick = () => {
 
   if (!safetyConfirmed.checked) return;
 
@@ -1193,9 +1415,7 @@ document.getElementById(
 
     "Run one synthetic delivery claim test? " +
 
-    "No actual email will be sent by the " +
-
-    "current test-only engine."
+    "No actual email will be sent."
 
   )) return;
 
@@ -1207,7 +1427,7 @@ document.getElementById(
 
     async secret => {
 
-      const result = await deliveryRequest({
+      const result = await processorRequest({
 
         secret,
 
@@ -1223,7 +1443,19 @@ document.getElementById(
 
       const data = result.response;
 
-      if (data?.code === "DELIVERY_DISABLED") {
+      if (
+
+        expectedResponse(
+
+          result,
+
+          200,
+
+          "DELIVERY_DISABLED"
+
+        )
+
+      ) {
 
         return {
 
@@ -1238,6 +1470,8 @@ document.getElementById(
       if (
 
         result.httpStatus === 200 &&
+
+        data?.success === true &&
 
         data?.jobsFound === 0 &&
 
@@ -1259,7 +1493,15 @@ document.getElementById(
 
       const passed =
 
-        result.httpStatus === 200 &&
+        expectedResponse(
+
+          result,
+
+          200,
+
+          "DELIVERY_TEST_COMPLETE"
+
+        ) &&
 
         data?.success === true &&
 
@@ -1271,7 +1513,7 @@ document.getElementById(
 
         data?.claimsTested === 1 &&
 
-        data?.emailsSent === 0 &&
+        data?.claimsNotCompleted === 0 &&
 
         data?.results?.length === 1 &&
 
@@ -1283,8 +1525,7 @@ document.getElementById(
 
         item?.emailSent === false &&
 
-        item?.code ===
-          "DELIVERY_CLAIM_TEST_PASSED";
+        item?.code === "DELIVERY_CLAIM_TEST_PASSED";
 
       return {
 
@@ -1311,17 +1552,13 @@ document.getElementById(
 // CONCURRENT CLAIM OBSERVATION
 // ========================================
 
-document.getElementById(
-  "concurrentClaim"
-).onclick = () => {
+$("concurrentClaim").onclick = () => {
 
   if (!safetyConfirmed.checked) return;
 
   if (!confirm(
 
-    "Run two simultaneous controlled " +
-
-    "delivery claim requests?"
+    "Run two simultaneous controlled claim requests?"
 
   )) return;
 
@@ -1335,7 +1572,7 @@ document.getElementById(
 
       const responses = await Promise.all([
 
-        deliveryRequest({
+        processorRequest({
 
           secret,
 
@@ -1349,7 +1586,7 @@ document.getElementById(
 
         }),
 
-        deliveryRequest({
+        processorRequest({
 
           secret,
 
@@ -1380,6 +1617,7 @@ document.getElementById(
       const allDisabled = responses.every(
 
         item => item.response?.code ===
+
           "DELIVERY_DISABLED"
 
       );
@@ -1389,7 +1627,9 @@ document.getElementById(
         (total, item) =>
 
           total + Number(
+
             item.response?.claimsTested || 0
+
           ),
 
         0
@@ -1408,12 +1648,8 @@ document.getElementById(
 
       } else {
 
-        // A released claim can be acquired
-        // by another request sequentially.
-        // These results alone cannot prove
-        // exclusive concurrent ownership.
-
         outcome =
+
           "INCONCLUSIVE - REVIEW REQUIRED";
 
       }
@@ -1430,13 +1666,339 @@ document.getElementById(
 
           note:
 
-            "Claim release permits sequential " +
+            "Sequential reclaiming is possible. " +
 
-            "reclaiming. Exclusive concurrent " +
+            "Use the dedicated exclusive ownership test."
 
-            "ownership requires a separate " +
+        }
 
-            "controlled contention test."
+      };
+
+    }
+
+  );
+
+};
+
+
+// ========================================
+// CONTENTION ENDPOINT AUTHENTICATION
+// ========================================
+
+$("contentionMissingAuth").onclick = () => securityTest({
+
+  name: "Contention missing authorization",
+
+  endpoint: CONTENTION_ENDPOINT,
+
+  expectedStatus: 401,
+
+  expectedCode: "UNAUTHORIZED"
+
+});
+
+$("contentionIncorrectSecret").onclick = () => securityTest({
+
+  name: "Contention incorrect secret",
+
+  endpoint: CONTENTION_ENDPOINT,
+
+  incorrectSecret: true,
+
+  expectedStatus: 401,
+
+  expectedCode: "UNAUTHORIZED"
+
+});
+
+$("contentionInvalidMethod").onclick = () => securityTest({
+
+  name: "Contention invalid HTTP method",
+
+  endpoint: CONTENTION_ENDPOINT,
+
+  method: "GET",
+
+  expectedStatus: 405,
+
+  expectedCode: "METHOD_NOT_ALLOWED"
+
+});
+
+
+// ========================================
+// DISABLED CONTENTION PROTECTION
+// ========================================
+
+$("contentionDisabled").onclick = () => {
+
+  if (!confirm(
+
+    "Confirm EMAIL_DELIVERY_ENABLED is false."
+
+  )) return;
+
+  runTest(
+
+    "Disabled contention protection",
+
+    true,
+
+    async secret => {
+
+      const result = await processorRequest({
+
+        endpoint: CONTENTION_ENDPOINT,
+
+        secret,
+
+        body: {
+
+          testMode: false,
+
+          confirmContentionTest: false
+
+        }
+
+      });
+
+      const data = result.response;
+
+      const passed =
+
+        expectedResponse(
+
+          result,
+
+          200,
+
+          "DELIVERY_DISABLED"
+
+        ) &&
+
+        data?.success === true &&
+
+        data?.deliveryEnabled === false &&
+
+        data?.testMode === true &&
+
+        data?.contentionTestExecuted === false;
+
+      return {
+
+        outcome: passed ? "PASS" : "FAIL",
+
+        response: result
+
+      };
+
+    }
+
+  );
+
+};
+
+
+// ========================================
+// CONTENTION REQUEST VALIDATION
+// ========================================
+
+$("contentionMissingConfirmation").onclick = () => validationTest({
+
+  name: "Contention missing confirmation",
+
+  endpoint: CONTENTION_ENDPOINT,
+
+  body: {
+
+    testMode: true
+
+  },
+
+  expectedCode: "TEST_CONFIRMATION_REQUIRED"
+
+});
+
+$("contentionUnsupportedField").onclick = () => validationTest({
+
+  name: "Contention unsupported field",
+
+  endpoint: CONTENTION_ENDPOINT,
+
+  body: {
+
+    testMode: true,
+
+    confirmContentionTest: false,
+
+    tenantId: "unauthorized-override"
+
+  },
+
+  expectedCode: "UNSUPPORTED_REQUEST_FIELD"
+
+});
+
+
+// ========================================
+// EXCLUSIVE CLAIM OWNERSHIP TEST
+// ========================================
+
+$("exclusiveClaim").onclick = () => {
+
+  if (!safetyConfirmed.checked) return;
+
+  if (!confirm(
+
+    "Run the dedicated exclusive ownership test " +
+
+    "against Automation Test Bravo? " +
+
+    "The winning claim will be held during " +
+
+    "competing claim and incorrect-token tests."
+
+  )) return;
+
+  runTest(
+
+    "Exclusive claim ownership",
+
+    true,
+
+    async secret => {
+
+      const result = await processorRequest({
+
+        endpoint: CONTENTION_ENDPOINT,
+
+        secret,
+
+        body: {
+
+          testMode: true,
+
+          confirmContentionTest: true
+
+        }
+
+      });
+
+      const data = result.response;
+
+      if (
+
+        expectedResponse(
+
+          result,
+
+          200,
+
+          "DELIVERY_DISABLED"
+
+        ) &&
+
+        data?.contentionTestExecuted === false
+
+      ) {
+
+        return {
+
+          outcome: "DELIVERY DISABLED",
+
+          response: result
+
+        };
+
+      }
+
+      const allChecksPassed =
+
+        CONTENTION_TEST_NAMES.every(
+
+          name => data?.tests?.[name] === true
+
+        );
+
+      const exactlyOneWinner =
+
+        (
+
+          data?.processorAClaimed === true &&
+
+          data?.processorBClaimed === false &&
+
+          data?.winningProcessor === "A"
+
+        ) ||
+
+        (
+
+          data?.processorAClaimed === false &&
+
+          data?.processorBClaimed === true &&
+
+          data?.winningProcessor === "B"
+
+        );
+
+      const passed =
+
+        expectedResponse(
+
+          result,
+
+          200,
+
+          "DELIVERY_CONTENTION_TEST_PASSED"
+
+        ) &&
+
+        data?.success === true &&
+
+        data?.deliveryEnabled === true &&
+
+        data?.testMode === true &&
+
+        data?.contentionTestExecuted === true &&
+
+        data?.queueId === EXPECTED_QUEUE_ID &&
+
+        exactlyOneWinner &&
+
+        allChecksPassed &&
+
+        data?.safelyReleased === true &&
+
+        data?.manualReviewRequired === false &&
+
+        data?.deliveryAttempts === 0;
+
+      return {
+
+        outcome:
+
+          passed
+
+            ? "PASS - DATABASE VERIFICATION REQUIRED"
+
+            : "FAIL",
+
+        response: {
+
+          ...result,
+
+          expectedChecks: CONTENTION_TEST_NAMES.length,
+
+          passedChecks: CONTENTION_TEST_NAMES.filter(
+
+            name => data?.tests?.[name] === true
+
+          ).length,
+
+          exactlyOneWinner,
+
+          allChecksPassed
 
         }
 
@@ -1453,9 +2015,7 @@ document.getElementById(
 // COPY AND CLEAR RESULTS
 // ========================================
 
-document.getElementById(
-  "copyResults"
-).onclick = async () => {
+$("copyResults").onclick = async () => {
 
   try {
 
@@ -1465,10 +2025,7 @@ document.getElementById(
 
     );
 
-    setStatus(
-      "Results copied.",
-      "pass"
-    );
+    setStatus("Results copied.", "pass");
 
   } catch {
 
@@ -1486,9 +2043,7 @@ document.getElementById(
 
 };
 
-document.getElementById(
-  "clearResults"
-).onclick = () => {
+$("clearResults").onclick = () => {
 
   if (busy) return;
 
@@ -1525,6 +2080,8 @@ window.addEventListener(
   () => {
 
     secretInput.value = "";
+
+    safetyConfirmed.checked = false;
 
   }
 
