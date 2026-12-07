@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RivetFlow AI | Email Automation Tests</title>
+
+<style>
+
+:root {
+  --bg: #0b1018;
+  --panel: #121b27;
+  --line: #263548;
+  --text: #f2f5f9;
+  --muted: #91a0b3;
+  --blue: #4d8dff;
+  --green: #35c98b;
+  --red: #ff6b6b;
+  --orange: #ffad55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+
+h1 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+h2 {
+  font-size: 18px;
+  margin-top: 0;
+}
+
+.subtitle {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  margin: 18px 0;
+}
+
+.warning {
+  border-color: var(--orange);
+  color: var(--orange);
+  line-height: 1.6;
+}
+
+label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 14px 0 7px;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 13px 16px;
+  margin: 5px 3px 5px 0;
+  background: var(--blue);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #263548;
+}
+
+.danger {
+  background: #a83d46;
+}
+
+.success {
+  background: #19754f;
+}
+
+pre {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 15px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#status {
+  color: var(--muted);
+  margin: 12px 0;
+}
+
+.pass {
+  color: var(--green) !important;
+}
+
+.fail {
+  color: var(--red) !important;
+}
+
+a {
+  color: var(--blue);
+}
+
+@media (max-width: 600px) {
+
+  body {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  button {
+    width: 100%;
+    margin: 5px 0;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>RivetFlow AI</h1>
+
+  <p class="subtitle">
+    Email Automation Security and Workflow Tests
+  </p>
+
+  <a href="/">Return to Control Centre</a>
+
+  <div class="card warning">
+
+    DEVELOPMENT TESTING ONLY
+
+    <p>
+      This page is restricted to the synthetic
+      Automation Test Alpha customer.
+      It does not call the email delivery endpoint.
+      Keep live automated delivery disabled.
+    </p>
+
+  </div>
+
+  <div class="card">
+
+    <h2>1. Test Customer</h2>
+
+    <label>Customer Name</label>
+
+    <input
+      value="Automation Test Alpha"
+      readonly
+    >
+
+    <label>Lead ID</label>
+
+    <input
+      id="leadId"
+      readonly
+    >
+
+    <label>Recipient Email</label>
+
+    <input
+      id="recipientEmail"
+      readonly
+    >
+
+  </div>
+
+  <div class="card">
+
+    <h2>2. Eligibility and Enrollment</h2>
+
+    <button id="disabledTest">
+      Test Disabled Automation
+    </button>
+
+    <button id="eligibilityTest">
+      Check Customer Eligibility
+    </button>
+
+    <button id="enrollTest">
+      Enroll Test Customer
+    </button>
+
+    <button id="duplicateTest">
+      Test Duplicate Enrollment
+    </button>
+
+    <button id="confirmationTest">
+      Test Missing Confirmation
+    </button>
+
+    <button id="tenantOverrideTest">
+      Test Tenant Override Protection
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>3. Approval Queue</h2>
+
+    <button id="loadQueue">
+      Load Test Customer Emails
+    </button>
+
+    <label>Queue ID</label>
+
+    <input
+      id="queueId"
+      readonly
+      placeholder="No email loaded"
+    >
+
+    <label>Email Status</label>
+
+    <input
+      id="queueStatus"
+      readonly
+    >
+
+    <label>Email Subject</label>
+
+    <input
+      id="subject"
+      maxlength="250"
+    >
+
+    <label>Email Body</label>
+
+    <textarea
+      id="body"
+      maxlength="20000"
+    ></textarea>
+
+    <button id="saveEdit">
+      Save Email Edit
+    </button>
+
+    <button
+      id="approveEmail"
+      class="success"
+    >
+      Approve Test Email
+    </button>
+
+    <button id="duplicateApproval">
+      Test Duplicate Approval
+    </button>
+
+    <button
+      id="cancelEmail"
+      class="danger"
+    >
+      Cancel Test Sequence
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>4. Test Results</h2>
+
+    <div id="status">
+      Ready for testing.
+    </div>
+
+    <button
+      id="copyResults"
+      class="secondary"
+    >
+      Copy Results
+    </button>
+
+    <button
+      id="clearResults"
+      class="secondary"
+    >
+      Clear Results
+    </button>
+
+    <pre id="results">[]</pre>
+
+  </div>
+
+</div>
+
+<script>
+
+"use strict";
+
+
+// ========================================
+// FIXED SYNTHETIC TEST CUSTOMER
+// ========================================
+
+const TEST_LEAD_ID =
+  "a1700001-2026-4000-8000-000000000001";
+
+const TEST_EMAIL =
+  "alpha@rivetflow.invalid";
+
+const ENROLL_ENDPOINT =
+  "/api/email-automation-enroll";
+
+const APPROVAL_ENDPOINT =
+  "/api/email-automation-approval";
+
+const results = [];
+
+let selectedEmail = null;
+
+let busy = false;
+
+const $ = id =>
+  document.getElementById(id);
+
+$("leadId").value = TEST_LEAD_ID;
+
+$("recipientEmail").value = TEST_EMAIL;
+
+
+// ========================================
+// RESULT MANAGEMENT
+// ========================================
+
+function setStatus(message, type = "") {
+
+  $("status").textContent = message;
+
+  $("status").className = type;
+
+}
+
+function recordResult(
+  test,
+  outcome,
+  response
+) {
+
+  const entry = {
+
+    test,
+
+    outcome,
+
+    timestamp:
+      new Date().toISOString(),
+
+    response
+
+  };
+
+  results.push(entry);
+
+  $("results").textContent =
+    JSON.stringify(results, null, 2);
+
+  setStatus(
+
+    `${test}: ${outcome}`,
+
+    outcome === "PASS"
+      ? "pass"
+      : outcome === "FAIL"
+        ? "fail"
+        : ""
+
+  );
+
+}
+
+function setBusy(value) {
+
+  busy = value;
+
+  document.querySelectorAll("button")
+    .forEach(button => {
+
+      button.disabled = value;
+
+    });
+
+}
+
+
+// ========================================
+// AUTHENTICATED SAME-ORIGIN REQUESTS
+// ========================================
+
+async function apiRequest(
+  endpoint,
+  method = "GET",
+  body = null
+) {
+
+  const options = {
+
+    method,
+
+    credentials: "same-origin",
+
+    cache: "no-store",
+
+    headers: {
+
+      Accept: "application/json"
+
+    }
+
+  };
+
+  if (body !== null) {
+
+    options.headers["Content-Type"] =
+      "application/json";
+
+    options.body = JSON.stringify(body);
+
+  }
+
+  const response = await fetch(
+    endpoint,
+    options
+  );
+
+  let data;
+
+  try {
+
+    data = await response.json();
+
+  } catch {
+
+    throw new Error(
+      `Invalid API response. HTTP ${response.status}`
+    );
+
+  }
+
+  return {
+
+    httpStatus: response.status,
+
+    ...data
+
+  };
+
+}
+
+
+// ========================================
+// ENROLLMENT REQUEST HELPER
+// ========================================
+
+async function enrollmentRequest(
+  action,
+  extra = {}
+) {
+
+  return apiRequest(
+
+    ENROLL_ENDPOINT,
+
+    "POST",
+
+    {
+
+      action,
+
+      leadId: TEST_LEAD_ID,
+
+      ...extra
+
+    }
+
+  );
+
+}
+
+
+// ========================================
+// TEST DISABLED AUTOMATION
+// ========================================
+
+async function testDisabledAutomation() {
+
+  const response =
+    await enrollmentRequest("check");
+
+  const passed =
+
+    response.httpStatus === 200 &&
+
+    response.success === true &&
+
+    response.eligible === false &&
+
+    response.code === "AUTOMATION_DISABLED" &&
+
+    response.emailSent === false &&
+
+    response.sequenceCreated === false;
+
+  recordResult(
+
+    "Disabled automation protection",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// CHECK CUSTOMER ELIGIBILITY
+// ========================================
+
+async function checkEligibility() {
+
+  const response =
+    await enrollmentRequest("check");
+
+  const passed =
+
+    response.success === true &&
+
+    response.eligible === true &&
+
+    response.requiresApproval === true &&
+
+    response.emailSent === false &&
+
+    response.sequenceCreated === false;
+
+  recordResult(
+
+    "Customer eligibility",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// ENROLL SYNTHETIC CUSTOMER
+// ========================================
+
+async function enrollCustomer() {
+
+  const eligibility =
+    await enrollmentRequest("check");
+
+  if (
+
+    eligibility.success !== true ||
+
+    eligibility.eligible !== true ||
+
+    eligibility.requiresApproval !== true
+
+  ) {
+
+    recordResult(
+
+      "Sequence enrollment",
+
+      "BLOCKED",
+
+      eligibility
+
+    );
+
+    return;
+
+  }
+
+  const confirmed = window.confirm(
+
+    "Enroll Automation Test Alpha into " +
+
+    "the test follow-up sequence?"
+
+  );
+
+  if (!confirmed) return;
+
+  const response =
+    await enrollmentRequest(
+
+      "enroll",
+
+      {
+
+        confirmEnrollment: true
+
+      }
+
+    );
+
+  const passed =
+
+    response.httpStatus === 201 &&
+
+    response.success === true &&
+
+    response.emailSent === false;
+
+  recordResult(
+
+    "Sequence enrollment",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// DUPLICATE ENROLLMENT PROTECTION
+// ========================================
+
+async function testDuplicateEnrollment() {
+
+  const eligibility =
+    await enrollmentRequest("check");
+
+  if (
+
+    eligibility.success !== true ||
+
+    eligibility.eligible !== false ||
+
+    eligibility.code !== "DUPLICATE_SEQUENCE"
+
+  ) {
+
+    recordResult(
+
+      "Duplicate enrollment",
+
+      "BLOCKED",
+
+      eligibility
+
+    );
+
+    return;
+
+  }
+
+  const response =
+    await enrollmentRequest(
+
+      "enroll",
+
+      {
+
+        confirmEnrollment: true
+
+      }
+
+    );
+
+  const passed =
+
+    response.success === false &&
+
+    response.code === "DUPLICATE_SEQUENCE" &&
+
+    response.emailSent === false;
+
+  recordResult(
+
+    "Duplicate enrollment",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// EXPLICIT CONFIRMATION PROTECTION
+// ========================================
+
+async function testMissingConfirmation() {
+
+  const response =
+    await enrollmentRequest(
+
+      "enroll",
+
+      {
+
+        confirmEnrollment: false
+
+      }
+
+    );
+
+  const passed =
+
+    response.httpStatus === 400 &&
+
+    response.success === false &&
+
+    response.code === "CONFIRMATION_REQUIRED";
+
+  recordResult(
+
+    "Missing enrollment confirmation",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// TENANT OVERRIDE PROTECTION
+// ========================================
+
+async function testTenantOverride() {
+
+  const response =
+    await enrollmentRequest(
+
+      "check",
+
+      {
+
+        tenantId: "northstar-demo"
+
+      }
+
+    );
+
+  const passed =
+
+    response.httpStatus === 400 &&
+
+    response.success === false &&
+
+    response.code === "TENANT_OVERRIDE_FORBIDDEN";
+
+  recordResult(
+
+    "Tenant override protection",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// VERIFY TEST QUEUE ITEM
+// ========================================
+
+function isTestEmail(item) {
+
+  return Boolean(
+
+    item &&
+
+    typeof item.id === "string" &&
+
+    item.lead_id === TEST_LEAD_ID &&
+
+    String(item.recipient_email || "")
+
+      .trim()
+
+      .toLowerCase() === TEST_EMAIL
+
+  );
+
+}
+
+function clearSelectedEmail() {
+
+  selectedEmail = null;
+
+  $("queueId").value = "";
+
+  $("queueStatus").value = "";
+
+  $("subject").value = "";
+
+  $("body").value = "";
+
+}
+
+function displayEmail(item) {
+
+  if (!isTestEmail(item)) {
+
+    throw new Error(
+      "Non-test email rejected."
+    );
+
+  }
+
+  selectedEmail = item;
+
+  $("queueId").value = item.id;
+
+  $("queueStatus").value = item.status || "";
+
+  $("subject").value = item.subject || "";
+
+  $("body").value = item.body || "";
+
+}
+
+
+// ========================================
+// LOAD APPROVAL QUEUE
+// ========================================
+
+async function loadApprovalQueue(
+  preferredId = null
+) {
+
+  clearSelectedEmail();
+
+  const response = await apiRequest(
+
+    `${APPROVAL_ENDPOINT}?status=all&limit=100`
+
+  );
+
+  if (
+
+    response.success !== true ||
+
+    !Array.isArray(response.emails)
+
+  ) {
+
+    recordResult(
+
+      "Load approval queue",
+
+      "FAIL",
+
+      {
+
+        httpStatus: response.httpStatus,
+
+        code: response.code || null,
+
+        error: response.error || null
+
+      }
+
+    );
+
+    return null;
+
+  }
+
+  // Never display or select other customers.
+
+  const testEmails =
+    response.emails.filter(isTestEmail);
+
+  const item =
+
+    testEmails.find(
+      email => email.id === preferredId
+    ) ||
+
+    testEmails.find(
+      email => email.status === "awaiting_approval"
+    ) ||
+
+    testEmails.find(
+      email => email.status === "approved"
+    ) ||
+
+    testEmails.find(
+      email => email.status === "pending"
+    ) ||
+
+    testEmails[0] ||
+
+    null;
+
+  if (item) {
+
+    displayEmail(item);
+
+  }
+
+  recordResult(
+
+    "Load approval queue",
+
+    "PASS",
+
+    {
+
+      httpStatus: response.httpStatus,
+
+      testEmailCount: testEmails.length,
+
+      testEmails: testEmails
+
+    }
+
+  );
+
+  return item;
+
+}
+
+
+// ========================================
+// APPROVAL ACTION HELPER
+// ========================================
+
+async function approvalAction(
+  action,
+  extra = {}
+) {
+
+  if (!isTestEmail(selectedEmail)) {
+
+    throw new Error(
+      "Load a valid test email first."
+    );
+
+  }
+
+  return apiRequest(
+
+    APPROVAL_ENDPOINT,
+
+    "POST",
+
+    {
+
+      action,
+
+      queueId: selectedEmail.id,
+
+      ...extra
+
+    }
+
+  );
+
+}
+
+
+// ========================================
+// EDIT GENERATED EMAIL
+// ========================================
+
+async function saveEmailEdit() {
+
+  if (
+
+    !isTestEmail(selectedEmail) ||
+
+    selectedEmail.status !== "awaiting_approval"
+
+  ) {
+
+    throw new Error(
+
+      "An email awaiting approval must be loaded."
+
+    );
+
+  }
+
+  const queueId = selectedEmail.id;
+
+  const subject = $("subject").value.trim();
+
+  const body = $("body").value.trim();
+
+  if (!subject || !body) {
+
+    throw new Error(
+      "Subject and body are required."
+    );
+
+  }
+
+  const response = await approvalAction(
+
+    "edit",
+
+    {
+
+      subject,
+
+      body
+
+    }
+
+  );
+
+  const passed =
+
+    response.success === true &&
+
+    response.code === "EMAIL_UPDATED" &&
+
+    response.status === "awaiting_approval" &&
+
+    response.emailSent === false;
+
+  recordResult(
+
+    "Edit generated email",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+  if (passed) {
+
+    await loadApprovalQueue(queueId);
+
+  }
+
+}
+
+
+// ========================================
+// APPROVE TEST EMAIL
+// ========================================
+
+async function approveTestEmail() {
+
+  if (
+
+    !isTestEmail(selectedEmail) ||
+
+    selectedEmail.status !== "awaiting_approval"
+
+  ) {
+
+    throw new Error(
+
+      "Load an email awaiting approval first."
+
+    );
+
+  }
+
+  if (
+
+    $("subject").value !== selectedEmail.subject ||
+
+    $("body").value !== selectedEmail.body
+
+  ) {
+
+    throw new Error(
+
+      "Save your changes before approving."
+
+    );
+
+  }
+
+  const confirmed = window.confirm(
+
+    "Approve this synthetic test email? " +
+
+    "Live automated delivery must remain disabled."
+
+  );
+
+  if (!confirmed) return;
+
+  const queueId = selectedEmail.id;
+
+  const response = await approvalAction(
+
+    "approve",
+
+    {
+
+      subject: selectedEmail.subject,
+
+      body: selectedEmail.body,
+
+      updatedAt: selectedEmail.updated_at
+
+    }
+
+  );
+
+  const passed =
+
+    response.success === true &&
+
+    response.code === "EMAIL_APPROVED" &&
+
+    response.status === "approved" &&
+
+    response.emailSent === false;
+
+  recordResult(
+
+    "Owner email approval",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+  if (passed) {
+
+    await loadApprovalQueue(queueId);
+
+  }
+
+}
+
+
+// ========================================
+// DUPLICATE APPROVAL PROTECTION
+// ========================================
+
+async function testDuplicateApproval() {
+
+  if (
+
+    !isTestEmail(selectedEmail) ||
+
+    selectedEmail.status !== "approved"
+
+  ) {
+
+    throw new Error(
+
+      "An approved test email must be loaded."
+
+    );
+
+  }
+
+  const response = await approvalAction(
+
+    "approve",
+
+    {
+
+      subject: selectedEmail.subject,
+
+      body: selectedEmail.body,
+
+      updatedAt: selectedEmail.updated_at
+
+    }
+
+  );
+
+  const passed =
+
+    response.success === true &&
+
+    response.code === "ALREADY_APPROVED" &&
+
+    response.emailSent === false;
+
+  recordResult(
+
+    "Duplicate email approval",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// CANCEL TEST SEQUENCE
+// ========================================
+
+async function cancelTestSequence() {
+
+  if (!isTestEmail(selectedEmail)) {
+
+    throw new Error(
+      "Load a test email first."
+    );
+
+  }
+
+  const confirmed = window.confirm(
+
+    "Cancel this test email and stop " +
+
+    "the remaining test follow-up sequence?"
+
+  );
+
+  if (!confirmed) return;
+
+  const queueId = selectedEmail.id;
+
+  const response =
+    await approvalAction("cancel");
+
+  const passed =
+
+    response.success === true &&
+
+    response.code === "EMAIL_CANCELLED" &&
+
+    response.status === "cancelled" &&
+
+    response.sequenceStopped === true &&
+
+    response.emailSent === false;
+
+  recordResult(
+
+    "Cancel test sequence",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+  if (passed) {
+
+    await loadApprovalQueue(queueId);
+
+  }
+
+}
+
+
+// ========================================
+// SAFE BUTTON EXECUTION
+// ========================================
+
+async function runTest(callback) {
+
+  if (busy) return;
+
+  setBusy(true);
+
+  setStatus("Running test...");
+
+  try {
+
+    await callback();
+
+    if ($("status").textContent === "Running test...") {
+
+      setStatus("Ready for testing.");
+
+    }
+
+  } catch (error) {
+
+    recordResult(
+
+      "Test execution",
+
+      "ERROR",
+
+      {
+
+        error:
+
+          error?.message ||
+
+          "Unexpected test error."
+
+      }
+
+    );
+
+  } finally {
+
+    setBusy(false);
+
+  }
+
+}
+
+
+// ========================================
+// BUTTON EVENT HANDLERS
+// ========================================
+
+$("disabledTest").onclick = () =>
+  runTest(testDisabledAutomation);
+
+$("eligibilityTest").onclick = () =>
+  runTest(checkEligibility);
+
+$("enrollTest").onclick = () =>
+  runTest(enrollCustomer);
+
+$("duplicateTest").onclick = () =>
+  runTest(testDuplicateEnrollment);
+
+$("confirmationTest").onclick = () =>
+  runTest(testMissingConfirmation);
+
+$("tenantOverrideTest").onclick = () =>
+  runTest(testTenantOverride);
+
+$("loadQueue").onclick = () =>
+  runTest(() => loadApprovalQueue());
+
+$("saveEdit").onclick = () =>
+  runTest(saveEmailEdit);
+
+$("approveEmail").onclick = () =>
+  runTest(approveTestEmail);
+
+$("duplicateApproval").onclick = () =>
+  runTest(testDuplicateApproval);
+
+$("cancelEmail").onclick = () =>
+  runTest(cancelTestSequence);
+
+$("copyResults").onclick = async () => {
+
+  try {
+
+    await navigator.clipboard.writeText(
+
+      JSON.stringify(results, null, 2)
+
+    );
+
+    setStatus("Results copied.", "pass");
+
+  } catch {
+
+    setStatus(
+
+      "Copy failed. Select and copy the results manually.",
+
+      "fail"
+
+    );
+
+  }
+
+};
+
+$("clearResults").onclick = () => {
+
+  results.length = 0;
+
+  $("results").textContent = "[]";
+
+  setStatus("Results cleared.");
+
+};
+
+</script>
+
+</body>
+</html>
