@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+
+<title>RivetFlow AI | Email Processor Tests</title>
+
+<style>
+
+:root {
+  --bg: #0b1018;
+  --panel: #121b27;
+  --line: #263548;
+  --text: #f2f5f9;
+  --muted: #91a0b3;
+  --blue: #4d8dff;
+  --green: #35c98b;
+  --red: #ff6b6b;
+  --orange: #ffad55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+h1 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+h2 {
+  font-size: 18px;
+  margin-top: 0;
+}
+
+p {
+  line-height: 1.6;
+}
+
+.subtitle {
+  color: var(--muted);
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  margin: 18px 0;
+}
+
+.warning {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 14px 0 8px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 13px 16px;
+  margin: 5px 3px 5px 0;
+  background: var(--blue);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #263548;
+}
+
+.orange {
+  background: #9a6225;
+}
+
+pre {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 15px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#status {
+  color: var(--muted);
+  margin: 12px 0;
+}
+
+.pass {
+  color: var(--green) !important;
+}
+
+.fail {
+  color: var(--red) !important;
+}
+
+.pending {
+  color: var(--orange) !important;
+}
+
+a {
+  color: var(--blue);
+}
+
+@media (max-width: 600px) {
+
+  body {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  button {
+    width: 100%;
+    margin: 5px 0;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>RivetFlow AI</h1>
+
+  <p class="subtitle">
+    Internal Email Processor Security Tests
+  </p>
+
+  <a href="/">Return to Control Centre</a>
+
+  <div class="card warning">
+
+    <strong>DEVELOPMENT TESTING ONLY</strong>
+
+    <p>
+      Keep the email processor disabled
+      during security testing.
+    </p>
+
+    <p>
+      The processor operates across eligible
+      workspaces. It is not restricted to
+      one synthetic customer.
+    </p>
+
+    <p>
+      This page must be removed before
+      commercial launch.
+    </p>
+
+  </div>
+
+  <div class="card">
+
+    <h2>1. Unauthorized Access Tests</h2>
+
+    <p class="subtitle">
+      These tests do not require your
+      actual processor secret.
+    </p>
+
+    <button id="testUnauthorized">
+      Test Missing Authorization
+    </button>
+
+    <button id="testInvalidSecret">
+      Test Incorrect Secret
+    </button>
+
+    <button id="testInvalidMethod">
+      Test Invalid HTTP Method
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>2. Authorized Processor Tests</h2>
+
+    <label for="processorSecret">
+      Processor Secret
+    </label>
+
+    <input
+      id="processorSecret"
+      type="password"
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+      placeholder="Enter processor secret"
+    >
+
+    <p class="subtitle">
+      The secret is not intentionally stored
+      in browser storage or included in
+      test results. It is cleared after use.
+    </p>
+
+    <button id="clearSecret" class="secondary">
+      Clear Secret
+    </button>
+
+    <button id="testDisabled">
+      Test Disabled Processor
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>3. Controlled Email Generation</h2>
+
+    <p class="subtitle">
+      Only use this test after database
+      safety checks have been completed
+      and processor activation has been
+      explicitly authorized.
+    </p>
+
+    <label>
+
+      <input
+        id="confirmGeneration"
+        type="checkbox"
+        style="width:auto"
+      >
+
+      I have verified that only synthetic
+      test jobs are eligible for processing.
+
+    </label>
+
+    <button
+      id="runGeneration"
+      class="orange"
+      disabled
+    >
+      Process One Test Job
+    </button>
+
+  </div>
+
+  <div class="card">
+
+    <h2>4. Test Results</h2>
+
+    <div id="status">
+      Ready for security testing.
+    </div>
+
+    <button id="copyResults" class="secondary">
+      Copy Results
+    </button>
+
+    <button id="clearResults" class="secondary">
+      Clear Results
+    </button>
+
+    <pre id="results">[]</pre>
+
+  </div>
+
+</div>
+
+<script>
+
+"use strict";
+
+
+// ========================================
+// CONFIGURATION
+// ========================================
+
+const ENDPOINT =
+  "/api/internal-email-processor";
+
+const results = [];
+
+let busy = false;
+
+const $ = id =>
+  document.getElementById(id);
+
+
+// ========================================
+// STATUS AND RESULTS
+// ========================================
+
+function setStatus(message, type = "") {
+
+  $("status").textContent = message;
+
+  $("status").className = type;
+
+}
+
+function recordResult(
+  test,
+  outcome,
+  response
+) {
+
+  results.push({
+
+    test,
+
+    outcome,
+
+    timestamp:
+      new Date().toISOString(),
+
+    response
+
+  });
+
+  $("results").textContent =
+    JSON.stringify(results, null, 2);
+
+  setStatus(
+
+    `${test}: ${outcome}`,
+
+    outcome === "PASS"
+      ? "pass"
+      : outcome === "FAIL"
+        ? "fail"
+        : "pending"
+
+  );
+
+}
+
+
+// ========================================
+// SECRET HANDLING
+// ========================================
+
+function clearSecret() {
+
+  $("processorSecret").value = "";
+
+}
+
+function takeSecret() {
+
+  const secret =
+    $("processorSecret").value.trim();
+
+  clearSecret();
+
+  if (secret.length < 32) {
+
+    throw new Error(
+
+      "Enter a valid processor secret " +
+
+      "of at least 32 characters."
+
+    );
+
+  }
+
+  return secret;
+
+}
+
+window.addEventListener(
+  "pagehide",
+  clearSecret
+);
+
+
+// ========================================
+// SANITIZE PROCESSOR RESPONSE
+// ========================================
+
+function sanitizeResponse(
+  value,
+  secret = ""
+) {
+
+  if (Array.isArray(value)) {
+
+    return value.map(
+
+      item =>
+        sanitizeResponse(item, secret)
+
+    );
+
+  }
+
+  if (
+
+    value !== null &&
+
+    typeof value === "object"
+
+  ) {
+
+    const safe = {};
+
+    for (
+
+      const [key, item]
+
+      of Object.entries(value)
+
+    ) {
+
+      if (
+
+        /secret|authorization|password|token|api.?key/i
+          .test(key)
+
+      ) {
+
+        safe[key] = "[REDACTED]";
+
+      } else {
+
+        safe[key] =
+          sanitizeResponse(item, secret);
+
+      }
+
+    }
+
+    return safe;
+
+  }
+
+  if (
+
+    typeof value === "string" &&
+
+    secret
+
+  ) {
+
+    return value
+      .split(secret)
+      .join("[REDACTED]");
+
+  }
+
+  return value;
+
+}
+
+
+// ========================================
+// SAME-ORIGIN PROCESSOR REQUEST
+// ========================================
+
+async function processorRequest({
+
+  method = "POST",
+
+  secret = null,
+
+  limit = 1
+
+} = {}) {
+
+  const headers = {
+
+    Accept: "application/json"
+
+  };
+
+  if (secret !== null) {
+
+    headers.Authorization =
+      `Bearer ${secret}`;
+
+  }
+
+  const options = {
+
+    method,
+
+    headers,
+
+    credentials: "same-origin",
+
+    cache: "no-store",
+
+    redirect: "error"
+
+  };
+
+  if (method === "POST") {
+
+    headers["Content-Type"] =
+      "application/json";
+
+    options.body = JSON.stringify({
+
+      limit
+
+    });
+
+  }
+
+  const response = await fetch(
+
+    ENDPOINT,
+
+    options
+
+  );
+
+  let data;
+
+  try {
+
+    data = await response.json();
+
+  } catch {
+
+    data = {
+
+      error:
+        "Processor returned a non-JSON response."
+
+    };
+
+  }
+
+  return {
+
+    httpStatus: response.status,
+
+    data: sanitizeResponse(
+
+      data,
+
+      secret || ""
+
+    )
+
+  };
+
+}
+
+
+// ========================================
+// DETECT DISABLED PROCESSOR RESPONSE
+// ========================================
+
+function isDisabledResponse(response) {
+
+  const data = response.data || {};
+
+  const code =
+    String(data.code || "").toUpperCase();
+
+  const message = [
+
+    data.error,
+
+    data.message,
+
+    data.reason,
+
+    data.status
+
+  ].filter(Boolean).join(" ");
+
+  return (
+
+    code === "PROCESSOR_DISABLED" ||
+
+    code === "EMAIL_PROCESSOR_DISABLED" ||
+
+    data.enabled === false ||
+
+    data.processorEnabled === false ||
+
+    /processor.{0,50}disabled/i.test(message) ||
+
+    /processing.{0,50}disabled/i.test(message)
+
+  );
+
+}
+
+
+// ========================================
+// TEST MISSING AUTHORIZATION
+// ========================================
+
+async function testUnauthorized() {
+
+  const response =
+    await processorRequest();
+
+  let outcome = "FAIL";
+
+  if (
+
+    response.httpStatus === 401 ||
+
+    response.httpStatus === 403
+
+  ) {
+
+    outcome = isDisabledResponse(response)
+
+      ? "INCONCLUSIVE"
+
+      : "PASS";
+
+  } else if (
+
+    isDisabledResponse(response)
+
+  ) {
+
+    outcome = "INCONCLUSIVE";
+
+  }
+
+  recordResult(
+
+    "Missing authorization",
+
+    outcome,
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// TEST INCORRECT SECRET
+// ========================================
+
+async function testInvalidSecret() {
+
+  const randomBytes =
+    new Uint8Array(32);
+
+  crypto.getRandomValues(randomBytes);
+
+  const incorrectSecret =
+
+    Array.from(randomBytes)
+
+      .map(
+
+        byte => byte
+          .toString(16)
+          .padStart(2, "0")
+
+      )
+
+      .join("");
+
+  const response =
+    await processorRequest({
+
+      secret: incorrectSecret
+
+    });
+
+  let outcome = "FAIL";
+
+  if (
+
+    response.httpStatus === 401 ||
+
+    response.httpStatus === 403
+
+  ) {
+
+    outcome = isDisabledResponse(response)
+
+      ? "INCONCLUSIVE"
+
+      : "PASS";
+
+  } else if (
+
+    isDisabledResponse(response)
+
+  ) {
+
+    outcome = "INCONCLUSIVE";
+
+  }
+
+  recordResult(
+
+    "Incorrect processor secret",
+
+    outcome,
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// TEST INVALID HTTP METHOD
+// ========================================
+
+async function testInvalidMethod() {
+
+  const response =
+    await processorRequest({
+
+      method: "GET"
+
+    });
+
+  const outcome =
+
+    response.httpStatus === 405
+
+      ? "PASS"
+
+      : response.httpStatus === 404
+
+        ? "INCONCLUSIVE"
+
+        : "FAIL";
+
+  recordResult(
+
+    "Invalid HTTP method",
+
+    outcome,
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// TEST DISABLED PROCESSOR
+// ========================================
+
+async function testDisabledProcessor() {
+
+  const confirmed = window.confirm(
+
+    "Confirm EMAIL_PROCESSOR_ENABLED " +
+
+    "is currently set to false."
+
+  );
+
+  if (!confirmed) return;
+
+  const secret = takeSecret();
+
+  const response =
+    await processorRequest({
+
+      secret,
+
+      limit: 1
+
+    });
+
+  const data = response.data || {};
+
+  const disabled =
+    isDisabledResponse(response);
+
+  const noEmailsSent =
+
+    data.emailsSent === undefined ||
+
+    data.emailsSent === 0;
+
+  const passed =
+
+    disabled &&
+
+    noEmailsSent &&
+
+    response.httpStatus !== 401 &&
+
+    response.httpStatus < 500;
+
+  recordResult(
+
+    "Disabled processor protection",
+
+    passed ? "PASS" : "FAIL",
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// CONTROLLED GENERATION TEST
+// ========================================
+
+async function runGeneration() {
+
+  if (!$("confirmGeneration").checked) {
+
+    throw new Error(
+
+      "Complete database safety checks first."
+
+    );
+
+  }
+
+  const confirmed = window.confirm(
+
+    "This processor may select any eligible " +
+
+    "queued job across workspaces. Confirm " +
+
+    "only synthetic test jobs are eligible."
+
+  );
+
+  if (!confirmed) return;
+
+  $("confirmGeneration").checked = false;
+
+  const secret = takeSecret();
+
+  const response =
+    await processorRequest({
+
+      secret,
+
+      limit: 1
+
+    });
+
+  const data = response.data || {};
+
+  let outcome = "INCONCLUSIVE";
+
+  if (
+
+    response.httpStatus !== 200 ||
+
+    data.success !== true ||
+
+    data.emailsSent !== 0
+
+  ) {
+
+    outcome = "FAIL";
+
+  } else {
+
+    outcome =
+      "DATABASE VERIFICATION REQUIRED";
+
+  }
+
+  recordResult(
+
+    "Controlled email generation",
+
+    outcome,
+
+    response
+
+  );
+
+}
+
+
+// ========================================
+// BUTTON STATE
+// ========================================
+
+function refreshButtons() {
+
+  document.querySelectorAll("button")
+
+    .forEach(button => {
+
+      button.disabled = busy;
+
+    });
+
+  $("runGeneration").disabled =
+
+    busy ||
+
+    !$("confirmGeneration").checked;
+
+}
+
+async function runTest(callback) {
+
+  if (busy) return;
+
+  busy = true;
+
+  refreshButtons();
+
+  setStatus("Running test...");
+
+  try {
+
+    await callback();
+
+    if (
+
+      $("status").textContent ===
+
+      "Running test..."
+
+    ) {
+
+      setStatus("Ready for testing.");
+
+    }
+
+  } catch {
+
+    recordResult(
+
+      "Test execution",
+
+      "ERROR",
+
+      {
+
+        error:
+
+          "Request failed or required " +
+
+          "test input was missing."
+
+      }
+
+    );
+
+  } finally {
+
+    busy = false;
+
+    refreshButtons();
+
+  }
+
+}
+
+
+// ========================================
+// EVENT HANDLERS
+// ========================================
+
+$("testUnauthorized").onclick = () =>
+
+  runTest(testUnauthorized);
+
+$("testInvalidSecret").onclick = () =>
+
+  runTest(testInvalidSecret);
+
+$("testInvalidMethod").onclick = () =>
+
+  runTest(testInvalidMethod);
+
+$("testDisabled").onclick = () =>
+
+  runTest(testDisabledProcessor);
+
+$("runGeneration").onclick = () =>
+
+  runTest(runGeneration);
+
+$("confirmGeneration").onchange =
+
+  refreshButtons;
+
+$("clearSecret").onclick = () => {
+
+  clearSecret();
+
+  setStatus("Secret cleared.");
+
+};
+
+$("copyResults").onclick = async () => {
+
+  try {
+
+    await navigator.clipboard.writeText(
+
+      JSON.stringify(results, null, 2)
+
+    );
+
+    setStatus("Results copied.", "pass");
+
+  } catch {
+
+    setStatus(
+
+      "Copy failed. Copy results manually.",
+
+      "fail"
+
+    );
+
+  }
+
+};
+
+$("clearResults").onclick = () => {
+
+  results.length = 0;
+
+  $("results").textContent = "[]";
+
+  setStatus("Results cleared.");
+
+};
+
+refreshButtons();
+
+</script>
+
+</body>
+</html>
