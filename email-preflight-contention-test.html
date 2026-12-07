@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,9 +22,7 @@
   --orange: #ffad55;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -41,9 +38,7 @@ body {
   padding: 24px 16px 60px;
 }
 
-.header {
-  margin-bottom: 24px;
-}
+.header { margin-bottom: 24px; }
 
 .brand {
   color: var(--blue);
@@ -119,9 +114,7 @@ input[type="password"]:focus {
   accent-color: var(--blue);
 }
 
-.checkbox-row label {
-  margin: 0;
-}
+.checkbox-row label { margin: 0; }
 
 .buttons {
   display: flex;
@@ -210,9 +203,7 @@ button:disabled {
   border-bottom: 1px solid var(--line);
 }
 
-.test-row:last-child {
-  border-bottom: 0;
-}
+.test-row:last-child { border-bottom: 0; }
 
 .test-name {
   font-size: 14px;
@@ -248,26 +239,16 @@ pre {
   color: var(--muted);
 }
 
-a {
-  color: var(--blue);
-}
+a { color: var(--blue); }
 
 @media (max-width: 600px) {
   .metrics {
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
 
-  .panel {
-    padding: 16px;
-  }
-
-  h1 {
-    font-size: 23px;
-  }
-
-  .buttons button {
-    width: 100%;
-  }
+  .panel { padding: 16px; }
+  h1 { font-size: 23px; }
+  .buttons button { width: 100%; }
 }
 </style>
 </head>
@@ -283,7 +264,7 @@ a {
 
     <p>
       Internal automated email authorization
-      safety testing — Version 2
+      safety testing — Version 3
     </p>
 
     <a href="/">Return to Control Centre</a>
@@ -457,7 +438,8 @@ a {
 // CONFIGURATION
 // ========================================
 
-const INTERFACE_VERSION = 2;
+const INTERFACE_VERSION = 3;
+const BACKEND_VERSION = 1;
 
 const ENDPOINT =
   "/api/internal-email-preflight-contention";
@@ -555,6 +537,16 @@ const CONTENTION_TESTS = [
 const CONTENTION_NAMES = new Set(
   CONTENTION_TESTS.map(test => test.name)
 );
+
+// These codes are accepted only for
+// the losing concurrent authorization.
+// All other tests retain exact codes.
+
+const CONCURRENT_REJECTION_CODES = new Set([
+  "DELIVERY_ALREADY_ATTEMPTED",
+  "FINAL_ELIGIBILITY_REJECTED",
+  "PROVIDER_AUTHORIZATION_REJECTED"
+]);
 
 const CONFIRMED_BODY = JSON.stringify({
   testMode: true,
@@ -849,6 +841,15 @@ function sanitizeTest(data) {
       : safeCode(data?.cleanupError) ||
         "UNRECOGNIZED_CLEANUP_ERROR";
 
+  // Preserve the original response count
+  // so oversized arrays cannot be hidden
+  // by display sanitization.
+
+  result.responseCount =
+    Array.isArray(data?.responses)
+      ? data.responses.length
+      : null;
+
   result.responses =
     Array.isArray(data?.responses)
       ? data.responses
@@ -924,6 +925,14 @@ function sanitizeContentionResponse(data) {
     : safeCode(data?.error) ||
       "UNRECOGNIZED_SUITE_ERROR";
 
+  // Preserve the original number of tests
+  // before limiting the displayed report.
+
+  result.reportedTestCount =
+    Array.isArray(data?.tests)
+      ? data.tests.length
+      : null;
+
   result.tests = Array.isArray(data?.tests)
     ? data.tests.slice(0, 8).map(sanitizeTest)
     : [];
@@ -958,6 +967,7 @@ async function readBoundedJSON(response) {
   let total = 0;
 
   try {
+
     while (true) {
       const { done, value } =
         await reader.read();
@@ -1051,10 +1061,6 @@ async function requestTest({
     if (method !== "GET") {
       headers["Content-Type"] = contentType;
     }
-
-    // Version 2:
-    // Preserve same-origin browser metadata.
-    // Do not manually set the Origin header.
 
     const response = await fetch(
       endpoint.href,
@@ -1197,6 +1203,7 @@ async function runSecurityTests() {
   let secret = takeSecret();
 
   if (!secret) {
+
     setStatus(
       "securityStatus",
       "Enter a valid Email Delivery Secret.",
@@ -1302,11 +1309,15 @@ async function runSecurityTests() {
       report.security.completedTests++;
 
       if (result.success) {
+
         report.security.passedTests++;
         setTestState(test.name, "passed");
+
       } else {
+
         report.security.failedTests++;
         setTestState(test.name, "failed");
+
       }
 
       renderReport();
@@ -1412,6 +1423,7 @@ function verifyContentionTest(test, expected) {
 
   if (
     !Array.isArray(test.responses) ||
+    test.responseCount !== test.responses.length ||
     !test.responses.every(response =>
       response.providerAuthorized === false &&
       response.emailSent === false
@@ -1432,15 +1444,17 @@ function verifyContentionTest(test, expected) {
           "SIMULATED_PROVIDER_ATTEMPT_RECORDED"
     );
 
+    // Version 3 correction:
+    // A guarded atomic UPDATE can reject
+    // the losing concurrent authorization
+    // with PROVIDER_AUTHORIZATION_REJECTED.
+
     const rejected = test.responses.filter(
       response =>
         response.success === false &&
         response.simulatedAuthorization === false &&
-        (
-          response.code ===
-            "DELIVERY_ALREADY_ATTEMPTED" ||
-          response.code ===
-            "FINAL_ELIGIBILITY_REJECTED"
+        CONCURRENT_REJECTION_CODES.has(
+          response.code
         )
     );
 
@@ -1455,11 +1469,16 @@ function verifyContentionTest(test, expected) {
         "DELIVERY_ALREADY_ATTEMPTED" &&
       test.attemptCount === 1 &&
       test.simulatedAttempts === 1 &&
+      test.responseCount === 2 &&
       test.responses.length === 2 &&
       winners.length === 1 &&
       rejected.length === 1
     );
   }
+
+  // All stale eligibility scenarios
+  // must still return their exact
+  // expected rejection codes.
 
   return (
     test.staleSnapshotRejected === true &&
@@ -1467,6 +1486,7 @@ function verifyContentionTest(test, expected) {
     test.simulatedAttempts === 0 &&
     test.expectedCode === expected.code &&
     test.authorizationCode === expected.code &&
+    test.responseCount === 1 &&
     test.responses.length === 1 &&
     test.responses[0].success === false &&
     test.responses[0].simulatedAuthorization === false &&
@@ -1488,7 +1508,7 @@ function verifyCompleteSuite(httpStatus, data) {
       "PREFLIGHT_CONTENTION_TESTS_PASSED" ||
     data.suiteCode !==
       "PREFLIGHT_CONTENTION_TESTS_PASSED" ||
-    data.version !== 1 ||
+    data.version !== BACKEND_VERSION ||
     data.testMode !== true ||
     data.contentionTestExecuted !== true ||
     data.processorEnabled !== false ||
@@ -1507,6 +1527,7 @@ function verifyCompleteSuite(httpStatus, data) {
     data.reportVerified !== true ||
     data.manualReviewRequired !== false ||
     data.error !== null ||
+    data.reportedTestCount !== 8 ||
     !Array.isArray(data.tests) ||
     data.tests.length !== 8
   ) {
