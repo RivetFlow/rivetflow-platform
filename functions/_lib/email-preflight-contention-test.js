@@ -116,6 +116,10 @@ function validContentionRejection(result) {
     blockedResponse(
       result,
       "FINAL_ELIGIBILITY_REJECTED"
+    ) ||
+    blockedResponse(
+      result,
+      "PROVIDER_AUTHORIZATION_REJECTED"
     )
   );
 }
