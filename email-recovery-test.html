@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<meta name="robots"
+content="noindex, nofollow">
+
+<meta name="referrer"
+content="no-referrer">
+
+<title>RivetFlow AI | Delivery Recovery Tests</title>
+
+<style>
+
+:root {
+  --bg: #0b1018;
+  --panel: #121b27;
+  --line: #263548;
+  --text: #f2f5f9;
+  --muted: #91a0b3;
+  --blue: #4d8dff;
+  --green: #35c98b;
+  --red: #ff6b6b;
+  --orange: #ffad55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  padding: 24px 16px 60px;
+}
+
+h1 {
+  font-size: 25px;
+  margin-bottom: 6px;
+}
+
+h2 {
+  font-size: 18px;
+  margin-top: 0;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.warning {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+input[type="password"] {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #182433;
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--blue);
+  color: white;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.checkbox input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.status {
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 8px;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+
+.pass {
+  color: var(--green);
+}
+
+.fail {
+  color: var(--red);
+}
+
+.pending {
+  color: var(--orange);
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  min-height: 100px;
+}
+
+.test-row {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+.test-row:last-child {
+  border-bottom: none;
+}
+
+.test-name {
+  font-weight: bold;
+}
+
+.test-detail {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>RivetFlow AI</h1>
+
+  <div class="subtitle">
+    Delivery Recovery Security Tests — Version 1
+  </div>
+
+
+  <!-- SAFETY NOTICE -->
+
+  <div class="panel warning">
+
+    <strong>Controlled development testing only</strong>
+
+    <p>
+      Both automation switches must remain disabled.
+      This page creates temporary synthetic database
+      records. No actual emails are sent.
+    </p>
+
+    <div>EMAIL_PROCESSOR_ENABLED = false</div>
+
+    <div>EMAIL_DELIVERY_ENABLED = false</div>
+
+  </div>
+
+
+  <!-- AUTHORIZATION -->
+
+  <div class="panel">
+
+    <h2>Authorization</h2>
+
+    <label for="secret">
+      Email Delivery Secret
+    </label>
+
+    <input
+      id="secret"
+      type="password"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      placeholder="Enter existing delivery secret">
+
+    <p class="small">
+
+      Your secret is not intentionally stored.
+      It is cleared after each authenticated request.
+
+    </p>
+
+  </div>
+
+
+  <!-- SECURITY TESTS -->
+
+  <div class="panel">
+
+    <h2>Endpoint Security Tests</h2>
+
+    <button id="missingAuth">
+
+      Test Missing Authorization
+
+    </button>
+
+    <button id="incorrectSecret">
+
+      Test Incorrect Secret
+
+    </button>
+
+    <button id="invalidMethod">
+
+      Test Invalid HTTP Method
+
+    </button>
+
+    <button id="missingConfirmation">
+
+      Test Missing Confirmation
+
+    </button>
+
+    <button id="unsupportedField">
+
+      Test Tenant Override Protection
+
+    </button>
+
+    <button id="invalidJson">
+
+      Test Invalid JSON
+
+    </button>
+
+    <button id="invalidContentType">
+
+      Test Invalid Content Type
+
+    </button>
+
+  </div>
+
+
+  <!-- RECOVERY TESTS -->
+
+  <div class="panel">
+
+    <h2>Delivery Recovery Test Suite</h2>
+
+    <p class="small">
+
+      Executes nine recovery scenarios using isolated
+      synthetic records and verifies their cleanup.
+
+    </p>
+
+    <div class="test-row">
+      1. Stale claim before sending
+    </div>
+
+    <div class="test-row">
+      2. Stale claim after provider request
+    </div>
+
+    <div class="test-row">
+      3. Fresh processing claim
+    </div>
+
+    <div class="test-row">
+      4. Stopped sequence
+    </div>
+
+    <div class="test-row">
+      5. Paused sequence
+    </div>
+
+    <div class="test-row">
+      6. Incorrect tenant scope
+    </div>
+
+    <div class="test-row">
+      7. Repeated recovery
+    </div>
+
+    <div class="test-row">
+      8. Existing delivery evidence
+    </div>
+
+    <div class="test-row">
+      9. Stopped sequence with provider activity
+    </div>
+
+    <label class="checkbox">
+
+      <input
+        id="confirmSafety"
+        type="checkbox">
+
+      <span>
+
+        I confirm that both automation switches
+        are disabled and I authorize the creation
+        and cleanup of synthetic test records.
+
+      </span>
+
+    </label>
+
+    <button
+      id="runRecovery"
+      class="primary">
+
+      Run All Nine Recovery Tests
+
+    </button>
+
+    <div
+      id="status"
+      class="status"
+      role="status">
+
+      Ready for testing.
+
+    </div>
+
+  </div>
+
+
+  <!-- INDIVIDUAL RESULTS -->
+
+  <div class="panel">
+
+    <h2>Individual Recovery Results</h2>
+
+    <div id="individualResults">
+
+      No recovery tests executed.
+
+    </div>
+
+  </div>
+
+
+  <!-- FULL REPORT -->
+
+  <div class="panel">
+
+    <h2>Test Results</h2>
+
+    <button id="copyResults">
+
+      Copy Results
+
+    </button>
+
+    <button id="clearResults">
+
+      Clear Results
+
+    </button>
+
+    <pre id="results">[]</pre>
+
+  </div>
+
+</div>
+
+
+<script>
+
+"use strict";
+
+const ENDPOINT =
+  "/api/internal-email-recovery";
+
+const EXPECTED_TESTS = [
+
+  "staleClaimBeforeSending",
+
+  "staleClaimAfterProviderRequest",
+
+  "freshProcessingClaim",
+
+  "stoppedSequence",
+
+  "pausedSequence",
+
+  "incorrectTenantScope",
+
+  "repeatedRecovery",
+
+  "existingDeliveryEvidence",
+
+  "stoppedSequenceWithProviderActivity"
+
+];
+
+const REQUIRED_CHECKS = [
+
+  "fixtureVerified",
+
+  "statusVerified",
+
+  "claimStateVerified",
+
+  "deliveryEvidencePreserved",
+
+  "sequenceStatePreserved",
+
+  "recoveryMetadataVerified",
+
+  "cleanupSuccessful"
+
+];
+
+const secretInput =
+  document.getElementById("secret");
+
+const statusElement =
+  document.getElementById("status");
+
+const resultsElement =
+  document.getElementById("results");
+
+const individualResults =
+  document.getElementById("individualResults");
+
+const confirmSafety =
+  document.getElementById("confirmSafety");
+
+let busy = false;
+
+let reports = [];
+
+
+// ========================================
+// STATUS MANAGEMENT
+// ========================================
+
+function setStatus(message, type = "") {
+
+  statusElement.textContent = message;
+
+  statusElement.className =
+    "status " + type;
+
+}
+
+function setBusy(value) {
+
+  busy = value;
+
+  document.querySelectorAll("button")
+    .forEach(button => {
+
+      button.disabled = value;
+
+    });
+
+  secretInput.disabled = value;
+
+  confirmSafety.disabled = value;
+
+}
+
+
+// ========================================
+// SECRET VALIDATION
+// ========================================
+
+function getSecret() {
+
+  const secret = secretInput.value;
+
+  if (
+
+    secret.length < 32 ||
+
+    secret.length > 512 ||
+
+    !/^[\x21-\x7E]+$/.test(secret)
+
+  ) {
+
+    throw new Error(
+
+      "Enter your existing valid email delivery secret."
+
+    );
+
+  }
+
+  return secret;
+
+}
+
+
+// ========================================
+// SANITIZE SERVER RESPONSE
+// ========================================
+
+function sanitizeResponse(data) {
+
+  if (!data || typeof data !== "object") {
+
+    return null;
+
+  }
+
+  const allowedFields = [
+
+    "success",
+
+    "code",
+
+    "testMode",
+
+    "recoveryTestExecuted",
+
+    "processorEnabled",
+
+    "deliveryEnabled",
+
+    "tenantVerified",
+
+    "startedAt",
+
+    "completedAt",
+
+    "expectedTests",
+
+    "testsExecuted",
+
+    "passedTests",
+
+    "failedTests",
+
+    "cleanupFailures",
+
+    "manualReviewRequired",
+
+    "emailsSent"
+
+  ];
+
+  const clean = {};
+
+  for (const key of allowedFields) {
+
+    const value = data[key];
+
+    if (
+
+      typeof value === "boolean" ||
+
+      typeof value === "number" ||
+
+      value === null
+
+    ) {
+
+      clean[key] = value;
+
+    } else if (typeof value === "string") {
+
+      clean[key] = value.slice(0, 150);
+
+    }
+
+  }
+
+  if (Array.isArray(data.results)) {
+
+    clean.results = data.results
+      .slice(0, 9)
+      .map(item => {
+
+        const result = {};
+
+        const fields = [
+
+          "name",
+
+          "queueId",
+
+          "leadId",
+
+          "sequenceId",
+
+          "expectedStatus",
+
+          "actualStatus",
+
+          "recoveredRows",
+
+          "repeatedRecoveryRows",
+
+          ...REQUIRED_CHECKS,
+
+          "success",
+
+          "error",
+
+          "emailsSent"
+
+        ];
+
+        for (const key of fields) {
+
+          const value = item?.[key];
+
+          if (
+
+            typeof value === "boolean" ||
+
+            typeof value === "number" ||
+
+            value === null
+
+          ) {
+
+            result[key] = value;
+
+          } else if (
+
+            typeof value === "string"
+
+          ) {
+
+            result[key] = value.slice(0, 150);
+
+          }
+
+        }
+
+        return result;
+
+      });
+
+  }
+
+  return clean;
+
+}
+
+
+// ========================================
+// SECURE SAME-ORIGIN REQUEST
+// ========================================
+
+async function recoveryRequest(options = {}) {
+
+  const method = options.method || "POST";
+
+  const headers = {};
+
+  if (options.secret) {
+
+    headers.Authorization =
+      "Bearer " + options.secret;
+
+  }
+
+  if (method !== "GET") {
+
+    headers["Content-Type"] =
+
+      options.contentType ||
+
+      "application/json";
+
+  }
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+
+    () => controller.abort(),
+
+    90000
+
+  );
+
+  const started = performance.now();
+
+  try {
+
+    const response = await fetch(
+
+      ENDPOINT,
+
+      {
+
+        method,
+
+        headers,
+
+        credentials: "omit",
+
+        cache: "no-store",
+
+        redirect: "error",
+
+        signal: controller.signal,
+
+        body: method === "GET"
+
+          ? undefined
+
+          : options.rawBody !== undefined
+
+            ? options.rawBody
+
+            : JSON.stringify(
+
+                options.body || {}
+
+              )
+
+      }
+
+    );
+
+    let data = null;
+
+    try {
+
+      data = await response.json();
+
+    } catch {
+
+      data = null;
+
+    }
+
+    return {
+
+      httpStatus: response.status,
+
+      durationMs: Math.round(
+
+        performance.now() - started
+
+      ),
+
+      response: sanitizeResponse(data)
+
+    };
+
+  } finally {
+
+    clearTimeout(timeout);
+
+  }
+
+}
+
+
+// ========================================
+// STORE TEST REPORT
+// ========================================
+
+function addReport(report) {
+
+  reports.push(report);
+
+  resultsElement.textContent =
+
+    JSON.stringify(reports, null, 2);
+
+}
+
+
+// ========================================
+// SECURITY TEST EXECUTION
+// ========================================
+
+async function runSecurityTest(config) {
+
+  if (busy) return;
+
+  let secret = null;
+
+  try {
+
+    if (config.requiresSecret) {
+
+      secret = getSecret();
+
+    } else if (config.incorrectSecret) {
+
+      secret =
+
+        crypto.randomUUID() +
+
+        crypto.randomUUID();
+
+    }
+
+  } catch (error) {
+
+    setStatus(error.message, "fail");
+
+    return;
+
+  }
+
+  setBusy(true);
+
+  setStatus(
+
+    "Running " + config.name + "...",
+
+    "pending"
+
+  );
+
+  try {
+
+    const result = await recoveryRequest({
+
+      secret,
+
+      method: config.method || "POST",
+
+      body: config.body || {},
+
+      rawBody: config.rawBody,
+
+      contentType: config.contentType
+
+    });
+
+    const data = result.response;
+
+    const passed = Boolean(
+
+      result.httpStatus === config.expectedHttp &&
+
+      data?.success === false &&
+
+      data?.code === config.expectedCode &&
+
+      data?.recoveryTestExecuted === false &&
+
+      data?.emailsSent === 0
+
+    );
+
+    addReport({
+
+      test: config.name,
+
+      timestamp: new Date().toISOString(),
+
+      outcome: passed ? "PASS" : "FAIL",
+
+      expectedHttp: config.expectedHttp,
+
+      expectedCode: config.expectedCode,
+
+      ...result
+
+    });
+
+    setStatus(
+
+      config.name +
+
+      ": " +
+
+      (passed ? "PASS" : "FAIL"),
+
+      passed ? "pass" : "fail"
+
+    );
+
+  } catch {
+
+    addReport({
+
+      test: config.name,
+
+      timestamp: new Date().toISOString(),
+
+      outcome: "INCONCLUSIVE",
+
+      error: "REQUEST_FAILED_OR_TIMED_OUT"
+
+    });
+
+    setStatus(
+
+      "Request failed or timed out.",
+
+      "fail"
+
+    );
+
+  } finally {
+
+    if (config.requiresSecret) {
+
+      secretInput.value = "";
+
+    }
+
+    secret = null;
+
+    setBusy(false);
+
+  }
+
+}
+
+
+// ========================================
+// DISPLAY INDIVIDUAL RECOVERY RESULTS
+// ========================================
+
+function renderIndividualResults(results) {
+
+  individualResults.replaceChildren();
+
+  if (!Array.isArray(results) || !results.length) {
+
+    individualResults.textContent =
+
+      "No individual recovery results returned.";
+
+    return;
+
+  }
+
+  for (const result of results) {
+
+    const row = document.createElement("div");
+
+    row.className = "test-row";
+
+    const name = document.createElement("div");
+
+    name.className = "test-name";
+
+    name.textContent = result.name || "Unknown test";
+
+    const outcome = document.createElement("div");
+
+    outcome.className = result.success
+
+      ? "pass"
+
+      : "fail";
+
+    outcome.textContent = result.success
+
+      ? "PASS"
+
+      : "FAIL";
+
+    const detail = document.createElement("div");
+
+    detail.className = "test-detail";
+
+    detail.textContent =
+
+      "Expected: " +
+
+      String(result.expectedStatus) +
+
+      " | Actual: " +
+
+      String(result.actualStatus) +
+
+      " | Cleanup: " +
+
+      (
+
+        result.cleanupSuccessful
+
+          ? "Successful"
+
+          : "Review required"
+
+      );
+
+    row.append(name, outcome, detail);
+
+    individualResults.appendChild(row);
+
+  }
+
+}
+
+
+// ========================================
+// EXECUTE ALL NINE RECOVERY TESTS
+// ========================================
+
+async function runRecoveryTests() {
+
+  if (busy) return;
+
+  if (!confirmSafety.checked) {
+
+    setStatus(
+
+      "Confirm the safety requirements first.",
+
+      "fail"
+
+    );
+
+    return;
+
+  }
+
+  let secret;
+
+  try {
+
+    secret = getSecret();
+
+  } catch (error) {
+
+    setStatus(error.message, "fail");
+
+    return;
+
+  }
+
+  const confirmed = window.confirm(
+
+    "Run all nine controlled recovery tests? " +
+
+    "Both automation switches must be false. " +
+
+    "Temporary synthetic records will be created."
+
+  );
+
+  if (!confirmed) return;
+
+  setBusy(true);
+
+  setStatus(
+
+    "Executing nine recovery tests. Please wait...",
+
+    "pending"
+
+  );
+
+  try {
+
+    const result = await recoveryRequest({
+
+      secret,
+
+      body: {
+
+        testMode: true,
+
+        confirmRecoveryTest: true
+
+      }
+
+    });
+
+    const data = result.response;
+
+    const cases = Array.isArray(data?.results)
+
+      ? data.results
+
+      : [];
+
+    const correctTestNames = (
+
+      cases.length === EXPECTED_TESTS.length &&
+
+      cases.every(
+
+        (item, index) =>
+
+          item.name === EXPECTED_TESTS[index]
+
+      )
+
+    );
+
+    const allChecksPassed = (
+
+      cases.length === 9 &&
+
+      cases.every(item =>
+
+        item.success === true &&
+
+        item.emailsSent === 0 &&
+
+        item.expectedStatus === item.actualStatus &&
+
+        REQUIRED_CHECKS.every(
+
+          key => item[key] === true
+
+        )
+
+      )
+
+    );
+
+    const passed = Boolean(
+
+      result.httpStatus === 200 &&
+
+      data?.success === true &&
+
+      data?.code === "DELIVERY_RECOVERY_TESTS_PASSED" &&
+
+      data?.testMode === true &&
+
+      data?.recoveryTestExecuted === true &&
+
+      data?.processorEnabled === false &&
+
+      data?.deliveryEnabled === false &&
+
+      data?.tenantVerified === true &&
+
+      data?.expectedTests === 9 &&
+
+      data?.testsExecuted === 9 &&
+
+      data?.passedTests === 9 &&
+
+      data?.failedTests === 0 &&
+
+      data?.cleanupFailures === 0 &&
+
+      data?.manualReviewRequired === false &&
+
+      data?.emailsSent === 0 &&
+
+      correctTestNames &&
+
+      allChecksPassed
+
+    );
+
+    renderIndividualResults(cases);
+
+    addReport({
+
+      test: "deliveryRecoverySuite",
+
+      timestamp: new Date().toISOString(),
+
+      outcome: passed
+
+        ? "PASS - DATABASE VERIFICATION REQUIRED"
+
+        : "FAIL - REVIEW REQUIRED",
+
+      correctTestNames,
+
+      allChecksPassed,
+
+      ...result
+
+    });
+
+    setStatus(
+
+      passed
+
+        ? "All nine recovery tests passed. Database verification required."
+
+        : "Recovery test failed. Do not rerun until reviewed.",
+
+      passed ? "pass" : "fail"
+
+    );
+
+  } catch {
+
+    addReport({
+
+      test: "deliveryRecoverySuite",
+
+      timestamp: new Date().toISOString(),
+
+      outcome: "INCONCLUSIVE - DATABASE REVIEW REQUIRED",
+
+      error: "REQUEST_FAILED_OR_TIMED_OUT"
+
+    });
+
+    setStatus(
+
+      "Request interrupted. Do not rerun until database cleanup is verified.",
+
+      "fail"
+
+    );
+
+  } finally {
+
+    secretInput.value = "";
+
+    secret = null;
+
+    confirmSafety.checked = false;
+
+    setBusy(false);
+
+  }
+
+}
+
+
+// ========================================
+// SECURITY TEST BUTTONS
+// ========================================
+
+document.getElementById("missingAuth")
+  .addEventListener("click", () => {
+
+    runSecurityTest({
+
+      name: "missingAuthorization",
+
+      expectedHttp: 401,
+
+      expectedCode: "UNAUTHORIZED"
+
+    });
+
+  });
+
+
+document.getElementById("incorrectSecret")
+  .addEventListener("click", () => {
+
+    runSecurityTest({
+
+      name: "incorrectSecret",
+
+      incorrectSecret: true,
+
+      expectedHttp: 401,
+
+      expectedCode: "UNAUTHORIZED"
+
+    });
+
+  });
+
+
+document.getElementById("invalidMethod")
+  .addEventListener("click", () => {
+
+    runSecurityTest({
+
+      name: "invalidHttpMethod",
+
+      method: "GET",
+
+      expectedHttp: 405,
+
+      expectedCode: "METHOD_NOT_ALLOWED"
+
+    });
+
+  });
+
+
+document.getElementById("missingConfirmation")
+  .addEventListener("click", () => {
+
+    runSecurityTest({
+
+      name: "missingConfirmation",
+
+      requiresSecret: true,
+
+      body: {
+
+        testMode: true
+
+      },
+
+      expectedHttp: 400,
+
+      expectedCode: "TEST_CONFIRMATION_REQUIRED"
+
+    });
+
+  });
+
+
+document.getElementById("unsupportedField")
+  .addEventListener("click", () => {
+
+    runSecurityTest({
+
+      name: "tenantOverrideProtection",
+
+      requiresSecret: true,
+
+      body: {
+
+        testMode: true,
+
+        confirmRecoveryTest: false,
+
+        tenantId: "unauthorized-override"
+
+      },
+
+      expectedHttp: 400,
+
+      expectedCode: "UNSUPPORTED_REQUEST_FIELD"
+
+    });
+
+  });
+
+
+document.getElementById("invalidJson")
+  .addEventListener("click", () => {
+
+    runSecurityTest({
+
+      name: "invalidJson",
+
+      requiresSecret: true,
+
+      rawBody: "{invalid-json",
+
+      expectedHttp: 400,
+
+      expectedCode: "INVALID_JSON"
+
+    });
+
+  });
+
+
+document.getElementById("invalidContentType")
+  .addEventListener("click", () => {
+
+    runSecurityTest({
+
+      name: "invalidContentType",
+
+      requiresSecret: true,
+
+      contentType: "text/plain",
+
+      rawBody: "invalid-content-type",
+
+      expectedHttp: 415,
+
+      expectedCode: "INVALID_CONTENT_TYPE"
+
+    });
+
+  });
+
+
+// ========================================
+// RECOVERY TEST BUTTON
+// ========================================
+
+document.getElementById("runRecovery")
+  .addEventListener(
+
+    "click",
+
+    runRecoveryTests
+
+  );
+
+
+// ========================================
+// COPY AND CLEAR RESULTS
+// ========================================
+
+document.getElementById("copyResults")
+  .addEventListener("click", async () => {
+
+    try {
+
+      await navigator.clipboard.writeText(
+
+        JSON.stringify(reports, null, 2)
+
+      );
+
+      setStatus("Results copied.", "pass");
+
+    } catch {
+
+      setStatus(
+
+        "Copy unavailable. Select the results manually.",
+
+        "pending"
+
+      );
+
+    }
+
+  });
+
+
+document.getElementById("clearResults")
+  .addEventListener("click", () => {
+
+    if (busy) return;
+
+    reports = [];
+
+    resultsElement.textContent = "[]";
+
+    individualResults.textContent =
+
+      "No recovery tests executed.";
+
+    setStatus("Results cleared.");
+
+  });
+
+</script>
+
+</body>
+</html>
