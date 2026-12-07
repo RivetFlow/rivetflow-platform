@@ -1,3 +1,4 @@
+
 import {
   validateSimulatedDelivery,
   simulateProviderAttempt,
@@ -2160,3 +2161,33 @@ export function getPreflightTestConfiguration() {
     }))
   };
 }
+
+
+// ========================================
+// SHARED INTERNAL PREFLIGHT TEST HELPERS
+// ========================================
+
+export {
+  uuid,
+  nowISO,
+  validId,
+  switchesDisabled,
+  requireCondition,
+  safeError,
+  sameState,
+  createTestEnvironment,
+  loadSourceConfiguration,
+  verifyNoExistingFixtures,
+  buildFixture,
+  createFixture,
+  verifyFixtureIdentity,
+  loadQueue,
+  noExternalEvidence,
+  noAttemptRecorded,
+  simulationRecorded,
+  safeSimulationResponse,
+  simulationSucceeded,
+  blockedResponse,
+  applyScenario,
+  cleanupFixture
+};
