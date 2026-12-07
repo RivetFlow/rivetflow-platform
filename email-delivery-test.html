@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+
+<title>RivetFlow | Delivery Security Testing</title>
+
+<style>
+:root {
+  --bg: #0b1018;
+  --panel: #121b27;
+  --line: #263548;
+  --text: #f2f5f9;
+  --muted: #91a0b3;
+  --blue: #4d8dff;
+  --green: #35c98b;
+  --red: #ff6b6b;
+  --orange: #ffad55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 24px 16px;
+}
+
+h1 {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+h2 {
+  font-size: 18px;
+  margin-top: 0;
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.warning {
+  color: var(--orange);
+  border-color: var(--orange);
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+input[type="password"] {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.checkbox-row input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.checkbox-row label {
+  line-height: 1.5;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(220px, 1fr)
+  );
+  gap: 10px;
+}
+
+button {
+  padding: 13px 16px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #182433;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.status {
+  padding: 12px;
+  margin-bottom: 15px;
+  background: var(--bg);
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.pass {
+  color: var(--green);
+}
+
+.fail {
+  color: var(--red);
+}
+
+.pending {
+  color: var(--orange);
+}
+
+pre {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 15px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 650px;
+  overflow-y: auto;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>RivetFlow Delivery Security Testing</h1>
+
+<p>
+Controlled automated email delivery testing.
+</p>
+
+<div class="panel warning">
+
+<strong>Development testing only</strong>
+
+<p>
+This page tests delivery authentication and
+queue claiming. The current delivery engine
+does not send emails through Resend.
+</p>
+
+<p>
+Keep delivery disabled unless instructed
+to perform a controlled claim test.
+</p>
+
+</div>
+
+<div class="panel">
+
+<h2>Processor Authentication</h2>
+
+<label for="secret">
+Delivery processor secret
+</label>
+
+<input
+  id="secret"
+  type="password"
+  autocomplete="off"
+  autocapitalize="off"
+  spellcheck="false"
+  placeholder="Enter EMAIL_DELIVERY_SECRET"
+>
+
+<p>
+The secret is not embedded in this page,
+saved to browser storage or included
+in test results. It is cleared after
+authenticated tests.
+</p>
+
+<div class="checkbox-row">
+
+<input
+  id="safetyConfirmed"
+  type="checkbox"
+>
+
+<label for="safetyConfirmed">
+I confirm that the database contains only
+the intended synthetic approved delivery
+jobs for controlled claim testing.
+</label>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Authentication and Safety Tests</h2>
+
+<div class="buttons">
+
+<button id="missingAuth">
+Test Missing Authorization
+</button>
+
+<button id="incorrectSecret">
+Test Incorrect Secret
+</button>
+
+<button id="invalidMethod">
+Test Invalid HTTP Method
+</button>
+
+<button id="disabledDelivery">
+Test Disabled Delivery
+</button>
+
+<button id="missingConfirmation">
+Test Missing Confirmation
+</button>
+
+<button id="invalidBatch">
+Test Invalid Batch Size
+</button>
+
+<button id="unsupportedField">
+Test Unsupported Request Field
+</button>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Controlled Delivery Claim Tests</h2>
+
+<div class="buttons">
+
+<button
+  id="singleClaim"
+  class="primary"
+>
+Test One Delivery Claim
+</button>
+
+<button
+  id="concurrentClaim"
+  class="primary"
+>
+Test Concurrent Claims
+</button>
+
+</div>
+
+<p>
+Claim testing requires delivery to be
+temporarily enabled and a synthetic
+approved email to be ready in the queue.
+</p>
+
+</div>
+
+<div class="panel">
+
+<h2>Test Results</h2>
+
+<div id="status" class="status">
+Ready for testing.
+</div>
+
+<div class="buttons">
+
+<button id="copyResults">
+Copy Results
+</button>
+
+<button id="clearResults">
+Clear Results
+</button>
+
+</div>
+
+<pre id="results">[]</pre>
+
+</div>
+
+<div class="footer">
+RivetFlow Technologies — Internal Development Testing
+</div>
+
+</div>
+
+<script>
+"use strict";
+
+const ENDPOINT = "/api/internal-email-delivery";
+
+const TIMEOUT_MS = 90000;
+
+const results = [];
+
+let busy = false;
+
+const secretInput =
+  document.getElementById("secret");
+
+const safetyConfirmed =
+  document.getElementById("safetyConfirmed");
+
+const statusElement =
+  document.getElementById("status");
+
+const resultsElement =
+  document.getElementById("results");
+
+
+// ========================================
+// INTERFACE HELPERS
+// ========================================
+
+function validSecret(value) {
+
+  return (
+
+    typeof value === "string" &&
+
+    value.length >= 32 &&
+
+    value.length <= 512 &&
+
+    /^[\x21-\x7E]+$/.test(value)
+
+  );
+
+}
+
+function setStatus(message, type = "") {
+
+  statusElement.textContent = message;
+
+  statusElement.className =
+    "status " + type;
+
+}
+
+function refreshButtons() {
+
+  const authenticatedButtons = [
+
+    "disabledDelivery",
+
+    "missingConfirmation",
+
+    "invalidBatch",
+
+    "unsupportedField"
+
+  ];
+
+  const claimButtons = [
+
+    "singleClaim",
+
+    "concurrentClaim"
+
+  ];
+
+  const basicButtons = [
+
+    "missingAuth",
+
+    "incorrectSecret",
+
+    "invalidMethod"
+
+  ];
+
+  const hasSecret = validSecret(
+    secretInput.value.trim()
+  );
+
+  for (const id of basicButtons) {
+
+    document.getElementById(id).disabled =
+      busy;
+
+  }
+
+  for (const id of authenticatedButtons) {
+
+    document.getElementById(id).disabled =
+      busy || !hasSecret;
+
+  }
+
+  for (const id of claimButtons) {
+
+    document.getElementById(id).disabled =
+
+      busy ||
+
+      !hasSecret ||
+
+      !safetyConfirmed.checked;
+
+  }
+
+  secretInput.disabled = busy;
+
+  safetyConfirmed.disabled = busy;
+
+  document.getElementById(
+    "clearResults"
+  ).disabled = busy;
+
+  document.getElementById(
+    "copyResults"
+  ).disabled = busy || results.length === 0;
+
+}
+
+function recordResult(
+  test,
+  outcome,
+  response
+) {
+
+  results.push({
+
+    test,
+
+    outcome,
+
+    timestamp: new Date().toISOString(),
+
+    response
+
+  });
+
+  resultsElement.textContent =
+    JSON.stringify(results, null, 2);
+
+  const type =
+
+    outcome === "PASS"
+
+      ? "pass"
+
+      : outcome === "FAIL"
+
+        ? "fail"
+
+        : "pending";
+
+  setStatus(
+    test + ": " + outcome,
+    type
+  );
+
+}
+
+
+// ========================================
+// SAFE RESPONSE FILTERING
+// ========================================
+
+function sanitizeResponse(data) {
+
+  if (!data || typeof data !== "object") {
+
+    return null;
+
+  }
+
+  const allowedFields = [
+
+    "success",
+
+    "code",
+
+    "deliveryEnabled",
+
+    "testMode",
+
+    "startedAt",
+
+    "completedAt",
+
+    "jobsFound",
+
+    "claimsTested",
+
+    "claimsNotCompleted",
+
+    "emailsSent"
+
+  ];
+
+  const output = {};
+
+  for (const field of allowedFields) {
+
+    const value = data[field];
+
+    if (
+
+      typeof value === "boolean" ||
+
+      typeof value === "number" ||
+
+      (
+
+        typeof value === "string" &&
+
+        value.length <= 100 &&
+
+        /^[a-zA-Z0-9_.:+-]+$/.test(value)
+
+      )
+
+    ) {
+
+      output[field] = value;
+
+    }
+
+  }
+
+  if (Array.isArray(data.results)) {
+
+    output.results = data.results.map(
+      item => ({
+
+        queueId:
+
+          typeof item.queueId === "string" &&
+
+          /^[a-zA-Z0-9-]{1,100}$/.test(
+            item.queueId
+          )
+
+            ? item.queueId
+
+            : null,
+
+        success: item.success === true,
+
+        code:
+
+          typeof item.code === "string" &&
+
+          /^[A-Z0-9_]{1,100}$/.test(
+            item.code
+          )
+
+            ? item.code
+
+            : "UNKNOWN_RESULT",
+
+        claimed: item.claimed === true,
+
+        released: item.released === true,
+
+        emailSent: item.emailSent === true
+
+      })
+    );
+
+  }
+
+  return output;
+
+}
+
+
+// ========================================
+// PROCESSOR REQUEST
+// ========================================
+
+async function deliveryRequest({
+
+  method = "POST",
+
+  secret = null,
+
+  body = {
+
+    limit: 1,
+
+    testMode: true
+
+  }
+
+} = {}) {
+
+  const controller =
+    new AbortController();
+
+  const timeout = setTimeout(
+
+    () => controller.abort(),
+
+    TIMEOUT_MS
+
+  );
+
+  const startedAt = Date.now();
+
+  try {
+
+    const headers = {
+
+      "Accept": "application/json"
+
+    };
+
+    if (method === "POST") {
+
+      headers["Content-Type"] =
+        "application/json";
+
+    }
+
+    if (secret) {
+
+      headers.Authorization =
+        "Bearer " + secret;
+
+    }
+
+    const response = await fetch(
+
+      ENDPOINT,
+
+      {
+
+        method,
+
+        headers,
+
+        body:
+
+          method === "POST"
+
+            ? JSON.stringify(body)
+
+            : undefined,
+
+        credentials: "same-origin",
+
+        cache: "no-store",
+
+        redirect: "error",
+
+        signal: controller.signal
+
+      }
+
+    );
+
+    let data = null;
+
+    try {
+
+      data = await response.json();
+
+    } catch {
+
+      data = null;
+
+    }
+
+    return {
+
+      httpStatus: response.status,
+
+      durationMs: Date.now() - startedAt,
+
+      response: sanitizeResponse(data)
+
+    };
+
+  } catch (error) {
+
+    return {
+
+      httpStatus: null,
+
+      durationMs: Date.now() - startedAt,
+
+      code:
+
+        error?.name === "AbortError"
+
+          ? "REQUEST_TIMEOUT"
+
+          : "REQUEST_FAILED"
+
+    };
+
+  } finally {
+
+    clearTimeout(timeout);
+
+  }
+
+}
+
+
+// ========================================
+// TEST EXECUTION WRAPPER
+// ========================================
+
+async function runTest(
+  name,
+  requiresSecret,
+  callback
+) {
+
+  if (busy) return;
+
+  let secret = requiresSecret
+
+    ? secretInput.value.trim()
+
+    : null;
+
+  if (
+    requiresSecret &&
+    !validSecret(secret)
+  ) {
+
+    setStatus(
+      "Enter a valid delivery secret.",
+      "fail"
+    );
+
+    return;
+
+  }
+
+  busy = true;
+
+  refreshButtons();
+
+  setStatus(
+    "Running " + name + "...",
+    "pending"
+  );
+
+  try {
+
+    const result = await callback(secret);
+
+    recordResult(
+
+      name,
+
+      result.outcome,
+
+      result.response
+
+    );
+
+  } catch {
+
+    recordResult(
+
+      name,
+
+      "ERROR",
+
+      {
+        code: "TEST_EXECUTION_ERROR"
+      }
+
+    );
+
+  } finally {
+
+    secret = null;
+
+    if (requiresSecret) {
+
+      secretInput.value = "";
+
+    }
+
+    busy = false;
+
+    refreshButtons();
+
+  }
+
+}
+
+
+// ========================================
+// TEST MISSING AUTHORIZATION
+// ========================================
+
+document.getElementById(
+  "missingAuth"
+).onclick = () => runTest(
+
+  "Missing authorization protection",
+
+  false,
+
+  async () => {
+
+    const result =
+      await deliveryRequest();
+
+    return {
+
+      outcome:
+
+        result.httpStatus === 401 &&
+
+        result.response?.code ===
+          "UNAUTHORIZED" &&
+
+        result.response?.emailsSent === 0
+
+          ? "PASS"
+
+          : "FAIL",
+
+      response: result
+
+    };
+
+  }
+
+);
+
+
+// ========================================
+// TEST INCORRECT SECRET
+// ========================================
+
+document.getElementById(
+  "incorrectSecret"
+).onclick = () => runTest(
+
+  "Incorrect secret protection",
+
+  false,
+
+  async () => {
+
+    const bytes = crypto.getRandomValues(
+      new Uint8Array(32)
+    );
+
+    const incorrectSecret = Array.from(
+
+      bytes,
+
+      byte => byte.toString(16)
+        .padStart(2, "0")
+
+    ).join("");
+
+    const result = await deliveryRequest({
+
+      secret: incorrectSecret
+
+    });
+
+    return {
+
+      outcome:
+
+        result.httpStatus === 401 &&
+
+        result.response?.code ===
+          "UNAUTHORIZED" &&
+
+        result.response?.emailsSent === 0
+
+          ? "PASS"
+
+          : "FAIL",
+
+      response: result
+
+    };
+
+  }
+
+);
+
+
+// ========================================
+// TEST INVALID HTTP METHOD
+// ========================================
+
+document.getElementById(
+  "invalidMethod"
+).onclick = () => runTest(
+
+  "Invalid HTTP method protection",
+
+  false,
+
+  async () => {
+
+    const result = await deliveryRequest({
+
+      method: "GET"
+
+    });
+
+    return {
+
+      outcome:
+
+        result.httpStatus === 405 &&
+
+        result.response?.code ===
+          "METHOD_NOT_ALLOWED" &&
+
+        result.response?.emailsSent === 0
+
+          ? "PASS"
+
+          : "FAIL",
+
+      response: result
+
+    };
+
+  }
+
+);
+
+
+// ========================================
+// TEST DISABLED DELIVERY
+// ========================================
+
+document.getElementById(
+  "disabledDelivery"
+).onclick = () => {
+
+  if (!confirm(
+
+    "Confirm EMAIL_DELIVERY_ENABLED is false."
+
+  )) return;
+
+  runTest(
+
+    "Disabled delivery protection",
+
+    true,
+
+    async secret => {
+
+      // No test confirmation is supplied,
+      // preventing a claim if enabled.
+
+      const result = await deliveryRequest({
+
+        secret,
+
+        body: {
+
+          limit: 1,
+
+          testMode: false
+
+        }
+
+      });
+
+      const data = result.response;
+
+      return {
+
+        outcome:
+
+          result.httpStatus === 200 &&
+
+          data?.success === true &&
+
+          data?.code === "DELIVERY_DISABLED" &&
+
+          data?.deliveryEnabled === false &&
+
+          data?.jobsFound === 0 &&
+
+          data?.claimsTested === 0 &&
+
+          data?.emailsSent === 0
+
+            ? "PASS"
+
+            : "FAIL",
+
+        response: result
+
+      };
+
+    }
+
+  );
+
+};
+
+
+// ========================================
+// REQUEST VALIDATION TESTS
+// ========================================
+
+function validationTest(
+  name,
+  body,
+  expectedCode
+) {
+
+  runTest(
+
+    name,
+
+    true,
+
+    async secret => {
+
+      const result = await deliveryRequest({
+
+        secret,
+
+        body
+
+      });
+
+      if (
+        result.response?.code ===
+          "DELIVERY_DISABLED"
+      ) {
+
+        return {
+
+          outcome: "DELIVERY DISABLED",
+
+          response: result
+
+        };
+
+      }
+
+      return {
+
+        outcome:
+
+          result.httpStatus === 400 &&
+
+          result.response?.code ===
+            expectedCode &&
+
+          result.response?.emailsSent === 0
+
+            ? "PASS"
+
+            : "FAIL",
+
+        response: result
+
+      };
+
+    }
+
+  );
+
+}
+
+document.getElementById(
+  "missingConfirmation"
+).onclick = () => validationTest(
+
+  "Missing test confirmation",
+
+  {
+    limit: 1
+  },
+
+  "TEST_CONFIRMATION_REQUIRED"
+
+);
+
+document.getElementById(
+  "invalidBatch"
+).onclick = () => validationTest(
+
+  "Invalid batch size protection",
+
+  {
+
+    limit: 999,
+
+    testMode: true
+
+  },
+
+  "INVALID_BATCH_SIZE"
+
+);
+
+document.getElementById(
+  "unsupportedField"
+).onclick = () => validationTest(
+
+  "Unsupported request field protection",
+
+  {
+
+    limit: 1,
+
+    testMode: true,
+
+    tenantId: "unauthorized-override"
+
+  },
+
+  "UNSUPPORTED_REQUEST_FIELD"
+
+);
+
+
+// ========================================
+// TEST ONE DELIVERY CLAIM
+// ========================================
+
+document.getElementById(
+  "singleClaim"
+).onclick = () => {
+
+  if (!safetyConfirmed.checked) return;
+
+  if (!confirm(
+
+    "Run one synthetic delivery claim test? " +
+
+    "No actual email will be sent by the " +
+
+    "current test-only engine."
+
+  )) return;
+
+  runTest(
+
+    "Single delivery claim",
+
+    true,
+
+    async secret => {
+
+      const result = await deliveryRequest({
+
+        secret,
+
+        body: {
+
+          limit: 1,
+
+          testMode: true
+
+        }
+
+      });
+
+      const data = result.response;
+
+      if (data?.code === "DELIVERY_DISABLED") {
+
+        return {
+
+          outcome: "DELIVERY DISABLED",
+
+          response: result
+
+        };
+
+      }
+
+      if (
+
+        result.httpStatus === 200 &&
+
+        data?.jobsFound === 0 &&
+
+        data?.emailsSent === 0
+
+      ) {
+
+        return {
+
+          outcome: "NO ELIGIBLE TEST JOB",
+
+          response: result
+
+        };
+
+      }
+
+      const item = data?.results?.[0];
+
+      const passed =
+
+        result.httpStatus === 200 &&
+
+        data?.success === true &&
+
+        data?.deliveryEnabled === true &&
+
+        data?.testMode === true &&
+
+        data?.jobsFound === 1 &&
+
+        data?.claimsTested === 1 &&
+
+        data?.emailsSent === 0 &&
+
+        data?.results?.length === 1 &&
+
+        item?.success === true &&
+
+        item?.claimed === true &&
+
+        item?.released === true &&
+
+        item?.emailSent === false &&
+
+        item?.code ===
+          "DELIVERY_CLAIM_TEST_PASSED";
+
+      return {
+
+        outcome:
+
+          passed
+
+            ? "PASS - DATABASE VERIFICATION REQUIRED"
+
+            : "FAIL",
+
+        response: result
+
+      };
+
+    }
+
+  );
+
+};
+
+
+// ========================================
+// CONCURRENT CLAIM OBSERVATION
+// ========================================
+
+document.getElementById(
+  "concurrentClaim"
+).onclick = () => {
+
+  if (!safetyConfirmed.checked) return;
+
+  if (!confirm(
+
+    "Run two simultaneous controlled " +
+
+    "delivery claim requests?"
+
+  )) return;
+
+  runTest(
+
+    "Concurrent delivery claim observation",
+
+    true,
+
+    async secret => {
+
+      const responses = await Promise.all([
+
+        deliveryRequest({
+
+          secret,
+
+          body: {
+
+            limit: 1,
+
+            testMode: true
+
+          }
+
+        }),
+
+        deliveryRequest({
+
+          secret,
+
+          body: {
+
+            limit: 1,
+
+            testMode: true
+
+          }
+
+        })
+
+      ]);
+
+      const validResponses = responses.every(
+
+        item =>
+
+          item.httpStatus === 200 &&
+
+          item.response?.success === true &&
+
+          item.response?.emailsSent === 0
+
+      );
+
+      const allDisabled = responses.every(
+
+        item => item.response?.code ===
+          "DELIVERY_DISABLED"
+
+      );
+
+      const claimsCompleted = responses.reduce(
+
+        (total, item) =>
+
+          total + Number(
+            item.response?.claimsTested || 0
+          ),
+
+        0
+
+      );
+
+      let outcome;
+
+      if (!validResponses) {
+
+        outcome = "FAIL";
+
+      } else if (allDisabled) {
+
+        outcome = "DELIVERY DISABLED";
+
+      } else {
+
+        // A released claim can be acquired
+        // by another request sequentially.
+        // These results alone cannot prove
+        // exclusive concurrent ownership.
+
+        outcome =
+          "INCONCLUSIVE - REVIEW REQUIRED";
+
+      }
+
+      return {
+
+        outcome,
+
+        response: {
+
+          claimsCompleted,
+
+          responses,
+
+          note:
+
+            "Claim release permits sequential " +
+
+            "reclaiming. Exclusive concurrent " +
+
+            "ownership requires a separate " +
+
+            "controlled contention test."
+
+        }
+
+      };
+
+    }
+
+  );
+
+};
+
+
+// ========================================
+// COPY AND CLEAR RESULTS
+// ========================================
+
+document.getElementById(
+  "copyResults"
+).onclick = async () => {
+
+  try {
+
+    await navigator.clipboard.writeText(
+
+      JSON.stringify(results, null, 2)
+
+    );
+
+    setStatus(
+      "Results copied.",
+      "pass"
+    );
+
+  } catch {
+
+    setStatus(
+
+      "Unable to copy automatically. " +
+
+      "Select and copy the results manually.",
+
+      "fail"
+
+    );
+
+  }
+
+};
+
+document.getElementById(
+  "clearResults"
+).onclick = () => {
+
+  if (busy) return;
+
+  results.length = 0;
+
+  resultsElement.textContent = "[]";
+
+  setStatus("Results cleared.");
+
+  refreshButtons();
+
+};
+
+secretInput.addEventListener(
+
+  "input",
+
+  refreshButtons
+
+);
+
+safetyConfirmed.addEventListener(
+
+  "change",
+
+  refreshButtons
+
+);
+
+window.addEventListener(
+
+  "pagehide",
+
+  () => {
+
+    secretInput.value = "";
+
+  }
+
+);
+
+refreshButtons();
+
+</script>
+
+</body>
+</html>
