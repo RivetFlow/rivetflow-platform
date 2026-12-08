@@ -1,9 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="same-origin">
+
 <title>RivetFlow AI | Preflight Safety Tests</title>
 
 <style>
@@ -20,9 +22,7 @@
   --orange: #ffad55;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -54,11 +54,9 @@ h2 {
   margin: 0 0 15px;
 }
 
-p {
-  color: var(--muted);
-}
+p { color: var(--muted); }
 
-.version {
+.small, .version {
   color: var(--muted);
   font-size: 12px;
 }
@@ -84,11 +82,10 @@ p {
 label {
   display: block;
   margin-bottom: 8px;
-  font-weight: bold;
   font-size: 14px;
 }
 
-input[type="password"] {
+input[type="password"], select {
   width: 100%;
   background: var(--bg);
   color: var(--text);
@@ -96,11 +93,6 @@ input[type="password"] {
   border-radius: 8px;
   padding: 13px;
   font-size: 16px;
-  outline: none;
-}
-
-input[type="password"]:focus {
-  border-color: var(--blue);
 }
 
 .checkbox-row {
@@ -117,10 +109,7 @@ input[type="password"]:focus {
   accent-color: var(--blue);
 }
 
-.checkbox-row label {
-  font-weight: normal;
-  margin: 0;
-}
+.checkbox-row label { margin: 0; }
 
 .actions {
   display: flex;
@@ -164,21 +153,13 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-.status.pass {
-  color: var(--green);
-}
-
-.status.fail {
-  color: var(--red);
-}
-
-.status.running {
-  color: var(--orange);
-}
+.status.pass { color: var(--green); }
+.status.fail { color: var(--red); }
+.status.running { color: var(--orange); }
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4,1fr);
   gap: 12px;
 }
 
@@ -200,17 +181,8 @@ button:disabled {
   margin-top: 5px;
 }
 
-.green {
-  color: var(--green);
-}
-
-.red {
-  color: var(--red);
-}
-
-.orange {
-  color: var(--orange);
-}
+.green { color: var(--green); }
+.red { color: var(--red); }
 
 .progress-track {
   background: var(--bg);
@@ -297,31 +269,16 @@ pre {
   overflow: auto;
 }
 
-.small {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-a {
-  color: var(--blue);
-}
+a { color: var(--blue); }
 
 @media (max-width: 650px) {
   .stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2,1fr);
   }
 
-  .actions button {
-    width: 100%;
-  }
-
-  .panel {
-    padding: 15px;
-  }
-
-  h1 {
-    font-size: 23px;
-  }
+  .actions button { width: 100%; }
+  .panel { padding: 15px; }
+  h1 { font-size: 23px; }
 }
 </style>
 </head>
@@ -335,25 +292,29 @@ a {
   <h1>Email Delivery Preflight Safety Tests</h1>
 
   <div class="version">
-    Internal Testing Interface — Version 1.0
+    Internal Testing Interface — Version 2.0
   </div>
 
   <p>
-    Validate final email delivery authorization,
-    consent enforcement, cancellation protection,
-    subscription requirements and duplicate
-    delivery prevention.
+    Email authorization safety, consent,
+    cancellation, duplicate prevention and
+    distributed execution lock verification.
   </p>
 
   <div class="warning">
-    INTERNAL TESTING ONLY<br><br>
-    Both EMAIL_PROCESSOR_ENABLED and
-    EMAIL_DELIVERY_ENABLED must remain set
-    to false.<br><br>
-    This interface does not send emails.
-    Run only one testing session at a time.
-    Do not refresh or close this page while
-    a test is running.
+    <strong>INTERNAL TESTING ONLY</strong>
+    <br><br>
+    EMAIL_PROCESSOR_ENABLED and
+    EMAIL_DELIVERY_ENABLED must remain false.
+    <br><br>
+    Normal execution requires no other test
+    session to be running. Expected lock
+    rejection mode requires an intentionally
+    held shared test lock.
+    <br><br>
+    A timed-out request may still be executing.
+    Never remove a lock without independent
+    database verification.
   </div>
 
   <section class="panel">
@@ -369,88 +330,88 @@ a {
       id="secret"
       placeholder="Enter existing delivery secret"
       autocomplete="off"
-      autocapitalize="off"
+      autocapitalize="none"
       spellcheck="false"
     >
 
     <p class="small">
-      Your secret is not saved to browser storage
-      or included in test reports. The input is
-      cleared when a test begins.
+      The secret is cleared when testing begins.
+      It is not saved to browser storage or
+      included in reports.
     </p>
 
     <div class="actions">
-
       <button id="securityButton">
         Run All Security Tests
       </button>
-
     </div>
 
-    <div
-      id="securityStatus"
-      class="status"
-      role="status"
-      aria-live="polite"
-    >
+    <div id="securityStatus"
+         class="status"
+         role="status"
+         aria-live="polite">
       Security tests have not been executed.
     </div>
 
   </section>
 
   <section class="panel">
-
     <h2>2. API Security Results</h2>
-
     <div id="securityResults"></div>
-
   </section>
 
   <section class="panel">
 
-    <h2>3. Preflight Safety Test Suite</h2>
+    <h2>3. Preflight Execution</h2>
 
-    <p>
-      All seven API security tests must pass
-      before the preflight safety suite can
-      be executed.
+    <label for="executionMode">
+      Expected execution outcome
+    </label>
+
+    <select id="executionMode" disabled>
+      <option value="normal">
+        Normal — All 14 safety tests
+      </option>
+
+      <option value="lock">
+        Expected shared lock rejection
+      </option>
+    </select>
+
+    <p id="modeDescription" class="small">
+      Run the complete safety suite and verify
+      successful distributed lock release.
     </p>
 
     <div class="checkbox-row">
 
-      <input
-        type="checkbox"
-        id="confirmation"
-        disabled
-      >
+      <input type="checkbox"
+             id="confirmation"
+             disabled>
 
-      <label for="confirmation">
-        I confirm both automation switches
-        are disabled, no other test session
-        is running, and this is a controlled
-        synthetic database test.
+      <label for="confirmation"
+             id="confirmationLabel">
+        I confirm both automation switches are
+        false, no other suite is running, and
+        this is an authorized synthetic test.
       </label>
 
     </div>
 
     <div class="actions">
 
-      <button
-        id="preflightButton"
-        class="success"
-        disabled
-      >
+      <button id="preflightButton"
+              class="success"
+              disabled>
         Run All 14 Preflight Tests
       </button>
 
     </div>
 
-    <div
-      id="preflightStatus"
-      class="status"
-      role="status"
-      aria-live="polite"
-    >
+    <div id="preflightStatus"
+         class="status"
+         role="status"
+         aria-live="polite">
       Waiting for API security verification.
     </div>
 
@@ -469,88 +430,88 @@ a {
 
       <div class="stat">
         <div class="stat-label">Passed</div>
-        <div id="passedCount" class="stat-value green">
-          0
-        </div>
+        <div id="passedCount"
+             class="stat-value green">0</div>
       </div>
 
       <div class="stat">
         <div class="stat-label">Failed</div>
-        <div id="failedCount" class="stat-value red">
-          0
-        </div>
+        <div id="failedCount"
+             class="stat-value red">0</div>
       </div>
 
       <div class="stat">
         <div class="stat-label">Emails Sent</div>
-        <div id="emailsSent" class="stat-value">
-          —
-        </div>
+        <div id="emailsSent"
+             class="stat-value">—</div>
       </div>
 
     </div>
 
     <div class="progress-track">
-      <div
-        id="progressFill"
-        class="progress-fill"
-      ></div>
+      <div id="progressFill"
+           class="progress-fill"></div>
     </div>
 
     <div id="summaryStatus" class="small">
-      No preflight test results available.
+      No preflight results available.
     </div>
 
   </section>
 
   <section class="panel">
-
     <h2>5. Individual Safety Tests</h2>
-
     <div id="preflightResults"></div>
-
   </section>
 
   <section class="panel">
+    <h2>6. Distributed Lock Verification</h2>
+    <div id="lockResults"></div>
+  </section>
 
-    <h2>6. Final Safety Verification</h2>
+  <section class="panel">
+    <h2>7. Database Fixture Verification</h2>
+    <div id="fixtureResults"></div>
+  </section>
 
+  <section class="panel">
+    <h2>8. Final Safety Verification</h2>
     <div id="verificationResults"></div>
-
   </section>
 
   <section class="panel">
 
-    <h2>7. Complete Test Report</h2>
+    <h2>9. Complete Test Report</h2>
 
     <div class="actions">
 
-      <button
-        id="copyButton"
-        class="secondary"
-        disabled
-      >
+      <button id="copyButton"
+              class="secondary"
+              disabled>
         Copy Results
       </button>
 
-      <button
-        id="clearButton"
-        class="secondary"
-      >
+      <button id="clearButton"
+              class="secondary">
         Clear Displayed Results
       </button>
 
     </div>
 
-    <div
-      id="copyStatus"
-      class="small"
-      aria-live="polite"
-    ></div>
+    <div id="copyStatus"
+         class="small"
+         aria-live="polite"></div>
 
     <pre id="reportOutput">No results yet.</pre>
 
   </section>
+
+  <div class="warning">
+    Independent database verification is
+    required after every execution attempt.
+    A successful browser report does not
+    replace direct database inspection.
+  </div>
 
   <p class="small">
     Temporary internal testing page.
@@ -568,486 +529,408 @@ a {
 // CONFIGURATION
 // ========================================
 
+const INTERFACE_VERSION = "2.0";
+const BACKEND_VERSION = 2;
+
 const ENDPOINT =
   "/api/internal-email-preflight";
 
 const REQUEST_TIMEOUT = 120000;
+const MAX_RESPONSE_BYTES = 262144;
 
 const SECURITY_TESTS = [
-
   {
-    name: "Missing authorization",
-    expectedStatus: 401,
-    expectedCode: "UNAUTHORIZED",
-    type: "missingAuthorization"
+    name: "missingAuthorization",
+    label: "Missing authorization",
+    status: 401,
+    code: "UNAUTHORIZED"
   },
-
   {
-    name: "Incorrect delivery secret",
-    expectedStatus: 401,
-    expectedCode: "UNAUTHORIZED",
-    type: "incorrectSecret"
+    name: "incorrectSecret",
+    label: "Incorrect delivery secret",
+    status: 401,
+    code: "UNAUTHORIZED"
   },
-
   {
-    name: "Unsupported HTTP method",
-    expectedStatus: 405,
-    expectedCode: "METHOD_NOT_ALLOWED",
-    type: "invalidMethod"
+    name: "invalidMethod",
+    label: "Unsupported HTTP method",
+    status: 405,
+    code: "METHOD_NOT_ALLOWED"
   },
-
   {
-    name: "Missing explicit confirmation",
-    expectedStatus: 400,
-    expectedCode: "TEST_CONFIRMATION_REQUIRED",
-    type: "missingConfirmation"
+    name: "missingConfirmation",
+    label: "Missing explicit confirmation",
+    status: 400,
+    code: "TEST_CONFIRMATION_REQUIRED"
   },
-
   {
-    name: "Unauthorized tenant override",
-    expectedStatus: 400,
-    expectedCode: "UNSUPPORTED_REQUEST_FIELD",
-    type: "tenantOverride"
+    name: "tenantOverride",
+    label: "Unauthorized tenant override",
+    status: 400,
+    code: "UNSUPPORTED_REQUEST_FIELD"
   },
-
   {
-    name: "Malformed JSON request",
-    expectedStatus: 400,
-    expectedCode: "INVALID_JSON",
-    type: "invalidJSON"
+    name: "invalidJSON",
+    label: "Malformed JSON request",
+    status: 400,
+    code: "INVALID_JSON"
   },
-
   {
-    name: "Unsupported content type",
-    expectedStatus: 415,
-    expectedCode: "INVALID_CONTENT_TYPE",
-    type: "invalidContentType"
+    name: "invalidContentType",
+    label: "Unsupported content type",
+    status: 415,
+    code: "INVALID_CONTENT_TYPE"
   }
-
 ];
 
 const PREFLIGHT_TESTS = [
-
   {
     name: "validDeliveryClaim",
-    label: "Valid delivery claim"
+    label: "Valid delivery claim",
+    attempts: 1
   },
-
   {
     name: "incorrectClaimToken",
-    label: "Incorrect claim token"
+    label: "Incorrect claim token",
+    attempts: 0
   },
-
   {
     name: "expiredDeliveryClaim",
-    label: "Expired delivery claim"
+    label: "Expired delivery claim",
+    attempts: 0
   },
-
   {
     name: "cancelledEmail",
-    label: "Cancelled email"
+    label: "Cancelled email",
+    attempts: 0
   },
-
   {
     name: "stoppedSequence",
-    label: "Stopped follow-up sequence"
+    label: "Stopped follow-up sequence",
+    attempts: 0
   },
-
   {
     name: "withdrawnConsent",
-    label: "Withdrawn customer consent"
+    label: "Withdrawn customer consent",
+    attempts: 0
   },
-
   {
     name: "expiredConsent",
-    label: "Expired customer consent"
+    label: "Expired customer consent",
+    attempts: 0
   },
-
   {
     name: "customerAlreadyReplied",
-    label: "Customer already replied"
+    label: "Customer already replied",
+    attempts: 0
   },
-
   {
     name: "inactiveSubscription",
-    label: "Inactive subscription"
+    label: "Inactive subscription",
+    attempts: 0
   },
-
   {
     name: "unverifiedSender",
-    label: "Unverified business sender"
+    label: "Unverified business sender",
+    attempts: 0
   },
-
   {
     name: "removedApprovingOwner",
-    label: "Removed approving owner"
+    label: "Removed approving owner",
+    attempts: 0
   },
-
   {
     name: "dailyLimitExceeded",
-    label: "Daily sending limit exceeded"
+    label: "Daily sending limit exceeded",
+    attempts: 0
   },
-
   {
     name: "duplicateProviderAuthorization",
-    label: "Duplicate provider authorization"
+    label: "Duplicate provider authorization",
+    attempts: 1
   },
-
   {
     name: "reservedRecipientAddress",
-    label: "Reserved recipient address"
+    label: "Reserved recipient address",
+    attempts: 0
   }
-
 ];
 
+const TEST_NAMES = new Set(
+  PREFLIGHT_TESTS.map(test => test.name)
+);
+
+const FIXTURE_CATEGORIES = [
+  "tenants",
+  "users",
+  "memberships",
+  "subscriptions",
+  "email_settings",
+  "inboxes",
+  "automation_settings",
+  "leads",
+  "permissions",
+  "sequences",
+  "delivery_queue",
+  "inbox_messages",
+  "communications",
+  "accounts",
+  "sessions"
+];
+
+const FIXTURE_LABELS = {
+  tenants: "Synthetic tenants",
+  users: "Synthetic users",
+  memberships: "Tenant memberships",
+  subscriptions: "Subscriptions",
+  email_settings: "Email settings",
+  inboxes: "Tenant inboxes",
+  automation_settings: "Automation settings",
+  leads: "Leads",
+  permissions: "Email permissions",
+  sequences: "Follow-up sequences",
+  delivery_queue: "Delivery queue",
+  inbox_messages: "Inbox messages",
+  communications: "Lead communications",
+  accounts: "Authentication accounts",
+  sessions: "Authentication sessions"
+};
+
+const CONFIRMED_BODY = JSON.stringify({
+  testMode: true,
+  confirmPreflightTest: true
+});
+
 
 // ========================================
-// PAGE STATE
+// STATE
 // ========================================
+
+const $ = id => document.getElementById(id);
 
 let busy = false;
-
 let securityPassed = false;
-
 let executionLocked = false;
+
+function createEmptyReport() {
+  return {
+    interfaceVersion: INTERFACE_VERSION,
+    securityTests: {
+      startedAt: null,
+      completedAt: null,
+      totalTests: 7,
+      passedTests: 0,
+      failedTests: 0,
+      success: false,
+      results: [],
+      error: null
+    },
+    preflightSuite: null
+  };
+}
 
 let report = createEmptyReport();
 
-function createEmptyReport() {
-
-  return {
-
-    interfaceVersion: "1.0",
-
-    securityTests: {
-
-      startedAt: null,
-
-      completedAt: null,
-
-      totalTests: 7,
-
-      passedTests: 0,
-
-      failedTests: 0,
-
-      success: false,
-
-      results: []
-
-    },
-
-    preflightSuite: null
-
-  };
-
-}
-
 
 // ========================================
-// ELEMENT REFERENCES
-// ========================================
-
-const elements = {
-
-  secret:
-    document.getElementById("secret"),
-
-  securityButton:
-    document.getElementById("securityButton"),
-
-  preflightButton:
-    document.getElementById("preflightButton"),
-
-  confirmation:
-    document.getElementById("confirmation"),
-
-  securityStatus:
-    document.getElementById("securityStatus"),
-
-  preflightStatus:
-    document.getElementById("preflightStatus"),
-
-  securityResults:
-    document.getElementById("securityResults"),
-
-  preflightResults:
-    document.getElementById("preflightResults"),
-
-  verificationResults:
-    document.getElementById("verificationResults"),
-
-  passedCount:
-    document.getElementById("passedCount"),
-
-  failedCount:
-    document.getElementById("failedCount"),
-
-  emailsSent:
-    document.getElementById("emailsSent"),
-
-  progressFill:
-    document.getElementById("progressFill"),
-
-  summaryStatus:
-    document.getElementById("summaryStatus"),
-
-  reportOutput:
-    document.getElementById("reportOutput"),
-
-  copyButton:
-    document.getElementById("copyButton"),
-
-  clearButton:
-    document.getElementById("clearButton"),
-
-  copyStatus:
-    document.getElementById("copyStatus")
-
-};
-
-
-// ========================================
-// BASIC HELPERS
+// SAFE HELPERS
 // ========================================
 
 function nowISO() {
-
   return new Date().toISOString();
-
 }
 
-function validSecret(value) {
-
+function safeCode(value) {
   return (
-
     typeof value === "string" &&
-
-    value.length >= 32 &&
-
-    value.length <= 512 &&
-
-    /^[\x21-\x7E]+$/.test(value)
-
-  );
-
+    /^[A-Z][A-Z0-9_]{0,149}$/.test(value)
+  ) ? value : null;
 }
 
-function setStatus(element, message, type = "") {
+function safeId(value) {
+  return (
+    typeof value === "string" &&
+    /^[a-zA-Z0-9_-]{1,128}$/.test(value)
+  ) ? value : null;
+}
+
+function safeTimestamp(value) {
+  return (
+    typeof value === "string" &&
+    value.length <= 40 &&
+    Number.isFinite(Date.parse(value))
+  ) ? value : null;
+}
+
+function safeNumber(value) {
+  return (
+    Number.isSafeInteger(value) &&
+    value >= 0
+  ) ? value : null;
+}
+
+function safeBoolean(value) {
+  return typeof value === "boolean"
+    ? value
+    : null;
+}
+
+function safeError(value, fallback) {
+  return value === null
+    ? null
+    : safeCode(value) || fallback;
+}
+
+function takeSecret() {
+  const value = $("secret").value;
+
+  $("secret").value = "";
+
+  return /^[\x21-\x7E]{32,512}$/.test(value)
+    ? value
+    : null;
+}
+
+function setStatus(id, message, type = "") {
+  const element = $(id);
 
   element.textContent = message;
 
   element.className =
     "status" + (type ? " " + type : "");
-
-}
-
-function safeCode(value) {
-
-  return (
-
-    typeof value === "string" &&
-
-    /^[A-Z][A-Z0-9_]{0,149}$/.test(value)
-
-  ) ? value : null;
-
-}
-
-function safeId(value) {
-
-  return (
-
-    typeof value === "string" &&
-
-    /^[a-zA-Z0-9_-]{1,128}$/.test(value)
-
-  ) ? value : null;
-
-}
-
-function safeTimestamp(value) {
-
-  if (
-
-    typeof value !== "string" ||
-
-    value.length > 40 ||
-
-    !/^\d{4}-\d{2}-\d{2}T/.test(value) ||
-
-    !Number.isFinite(Date.parse(value))
-
-  ) {
-
-    return null;
-
-  }
-
-  return value;
-
-}
-
-function safeNumber(value) {
-
-  return (
-
-    Number.isSafeInteger(value) &&
-
-    value >= 0
-
-  ) ? value : null;
-
-}
-
-function safeBoolean(value) {
-
-  return typeof value === "boolean"
-
-    ? value
-
-    : null;
-
-}
-
-function takeSecret() {
-
-  const value = elements.secret.value;
-
-  elements.secret.value = "";
-
-  return value;
-
 }
 
 
 // ========================================
-// BUTTON STATE MANAGEMENT
+// CONTROLS
 // ========================================
 
 function updateButtons() {
+  const locked = busy || executionLocked;
 
-  elements.secret.disabled = busy;
+  $("secret").disabled = locked;
 
-  elements.securityButton.disabled =
+  $("securityButton").disabled = locked;
 
-    busy || executionLocked;
+  $("executionMode").disabled =
+    locked || !securityPassed;
 
-  elements.confirmation.disabled =
+  $("confirmation").disabled =
+    locked || !securityPassed;
 
-    busy ||
-
+  $("preflightButton").disabled =
+    locked ||
     !securityPassed ||
+    !$("confirmation").checked;
 
-    executionLocked;
+  $("clearButton").disabled = busy;
 
-  elements.preflightButton.disabled =
-
+  $("copyButton").disabled =
     busy ||
-
-    !securityPassed ||
-
-    !elements.confirmation.checked ||
-
-    executionLocked;
-
-  elements.clearButton.disabled = busy;
-
-  elements.copyButton.disabled =
-
-    busy ||
-
     (
-
       report.securityTests.results.length === 0 &&
-
       !report.preflightSuite
-
     );
+}
 
+function updateMode() {
+  const lockMode =
+    $("executionMode").value === "lock";
+
+  $("confirmation").checked = false;
+
+  $("modeDescription").textContent =
+    lockMode
+      ? "Verify that an intentionally held shared lock prevents execution. This request still carries full execution confirmation. If the lock is absent, the suite may execute."
+      : "Run all 14 safety tests and verify acquisition, ownership, cleanup and automatic lock release.";
+
+  $("confirmationLabel").textContent =
+    lockMode
+      ? "I confirm both automation switches are false, the shared test lock has been independently verified as held, and I authorize this rejection test."
+      : "I confirm both automation switches are false, no other suite is running, and this is an authorized synthetic test.";
+
+  $("preflightButton").textContent =
+    lockMode
+      ? "Test Expected Lock Rejection"
+      : "Run All 14 Preflight Tests";
+
+  updateButtons();
 }
 
 function updateReport() {
-
-  elements.reportOutput.textContent =
-
+  $("reportOutput").textContent =
     JSON.stringify(report, null, 2);
 
   updateButtons();
-
 }
 
 
 // ========================================
-// SAFE RESULT ROW RENDERING
+// RESULT ROWS
 // ========================================
 
 function createResultRow(
-
   name,
-
   status,
-
   detail = ""
-
 ) {
-
   const row = document.createElement("div");
-
   row.className = "test-row";
 
   const header = document.createElement("div");
-
   header.className = "test-header";
 
   const title = document.createElement("div");
-
   title.className = "test-name";
-
   title.textContent = name;
 
   const badge = document.createElement("span");
-
   badge.className = "badge " + status;
 
   const labels = {
-
     pending: "PENDING",
-
     pass: "PASS",
-
     fail: "FAIL",
-
     running: "RUNNING"
-
   };
 
   badge.textContent =
-
     labels[status] || "UNKNOWN";
 
-  header.appendChild(title);
-
-  header.appendChild(badge);
-
+  header.append(title, badge);
   row.appendChild(header);
 
   if (detail) {
-
     const description =
-
       document.createElement("div");
 
     description.className = "test-detail";
-
     description.textContent = detail;
 
     row.appendChild(description);
-
   }
 
   return row;
+}
 
+function renderChecks(id, checks, available) {
+  const container = $(id);
+
+  container.replaceChildren();
+
+  for (const check of checks) {
+    container.appendChild(
+      createResultRow(
+        check.label,
+        !available
+          ? "pending"
+          : check.passed
+            ? "pass"
+            : "fail",
+        check.detail || ""
+      )
+    );
+  }
 }
 
 
@@ -1056,67 +939,40 @@ function createResultRow(
 // ========================================
 
 function renderSecurityResults(
-
   runningIndex = -1
-
 ) {
+  const container = $("securityResults");
 
-  elements.securityResults.replaceChildren();
+  container.replaceChildren();
 
   SECURITY_TESTS.forEach((test, index) => {
-
     const result =
-
       report.securityTests.results[index];
 
-    let status = "pending";
+    const status = result
+      ? result.success ? "pass" : "fail"
+      : index === runningIndex
+        ? "running"
+        : "pending";
 
-    let detail =
-
-      "Expected HTTP " +
-
-      test.expectedStatus +
-
-      " — " +
-
-      test.expectedCode;
-
-    if (result) {
-
-      status = result.success ? "pass" : "fail";
-
-      detail =
-
-        "HTTP " +
-
+    const detail = result
+      ? "HTTP " +
         (result.httpStatus ?? "unknown") +
-
         " — " +
+        (result.code || "NO_RESPONSE_CODE")
+      : "Expected HTTP " +
+        test.status +
+        " — " +
+        test.code;
 
-        (result.code || "NO_RESPONSE_CODE");
-
-    } else if (index === runningIndex) {
-
-      status = "running";
-
-    }
-
-    elements.securityResults.appendChild(
-
+    container.appendChild(
       createResultRow(
-
-        test.name,
-
+        test.label,
         status,
-
         detail
-
       )
-
     );
-
   });
-
 }
 
 
@@ -1125,1419 +981,1330 @@ function renderSecurityResults(
 // ========================================
 
 function renderPreflightResults() {
+  const container = $("preflightResults");
 
-  elements.preflightResults.replaceChildren();
+  container.replaceChildren();
 
   const suite = report.preflightSuite;
+  const results = suite?.tests || [];
 
-  const results =
-
-    suite?.tests || [];
-
-  PREFLIGHT_TESTS.forEach(test => {
-
-    const result = results.find(
-
-      item => item.test === test.name
-
+  for (const expected of PREFLIGHT_TESTS) {
+    const matches = results.filter(
+      test => test.test === expected.name
     );
 
-    let status = "pending";
+    const result = matches[0];
 
+    let status = "pending";
     let detail = "Not executed.";
 
     if (result) {
-
-      status = result.success
-
-        ? "pass"
-
-        : "fail";
+      status =
+        matches.length === 1 &&
+        verifyIndividualTest(result, expected)
+          ? "pass"
+          : "fail";
 
       detail = [
-
         "Preflight: " +
-
           (result.preflightCode || "none"),
 
         "Authorization: " +
-
           (result.authorizationCode || "none"),
 
-        "Positive control: " +
-
-          (result.positiveControlPassed
-
-            ? "passed"
-
-            : "not verified"),
+        "Simulated attempts: " +
+          (result.simulatedAttempts ?? "unknown"),
 
         "Cleanup: " +
-
           (result.cleanupSuccessful
-
             ? "verified"
-
             : "not verified")
-
       ].join(" | ");
 
       if (result.error) {
-
         detail += " | Error: " + result.error;
-
       }
 
       if (result.cleanupError) {
-
         detail +=
-
           " | Cleanup error: " +
-
           result.cleanupError;
-
       }
-
     }
 
-    elements.preflightResults.appendChild(
-
+    container.appendChild(
       createResultRow(
-
-        test.label,
-
+        expected.label,
         status,
-
         detail
-
       )
-
     );
-
-  });
-
+  }
 }
 
 
 // ========================================
-// FINAL VERIFICATION RESULTS
+// LOCK RESULTS
+// ========================================
+
+function renderLockResults() {
+  const suite = report.preflightSuite;
+
+  const expectedRejection =
+    suite?.executionMode === "lock";
+
+  const checks = expectedRejection
+    ? [
+        {
+          label: "Distributed lock implemented",
+          passed:
+            suite?.distributedSuiteLockImplemented === true
+        },
+        {
+          label: "Shared lock rejected execution",
+          passed:
+            suite?.httpStatus === 409 &&
+            suite?.code === "INTERNAL_TEST_LOCK_HELD"
+        },
+        {
+          label: "No new lock acquired",
+          passed:
+            suite?.distributedLockAcquired === false
+        },
+        {
+          label: "Existing lock not released by request",
+          passed:
+            suite?.distributedLockReleased === false
+        },
+        {
+          label: "Safety suite did not execute",
+          passed:
+            suite?.preflightTestExecuted === false
+        }
+      ]
+    : [
+        {
+          label: "Distributed lock implemented",
+          passed:
+            suite?.distributedSuiteLockImplemented === true
+        },
+        {
+          label: "Distributed lock acquired",
+          passed:
+            suite?.distributedLockAcquired === true
+        },
+        {
+          label: "Lock ownership verified",
+          passed:
+            suite?.lockOwnershipVerified === true
+        },
+        {
+          label: "Distributed lock released",
+          passed:
+            suite?.distributedLockReleased === true
+        },
+        {
+          label: "Successful lock release code",
+          passed:
+            suite?.lockCode ===
+              "INTERNAL_TEST_LOCK_RELEASED"
+        }
+      ];
+
+  renderChecks(
+    "lockResults",
+    checks,
+    Boolean(suite)
+  );
+}
+
+
+// ========================================
+// FIXTURE RESULTS
+// ========================================
+
+function renderFixtureResults() {
+  const suite = report.preflightSuite;
+
+  const available =
+    suite?.preflightTestExecuted === true;
+
+  const checks = FIXTURE_CATEGORIES.map(key => ({
+    label: FIXTURE_LABELS[key],
+    passed: suite?.fixtureCounts?.[key] === 0,
+    detail: available
+      ? "Remaining: " +
+        (suite?.fixtureCounts?.[key] ?? "unknown")
+      : "Not checked by this execution."
+  }));
+
+  renderChecks(
+    "fixtureResults",
+    checks,
+    available
+  );
+}
+
+
+// ========================================
+// FINAL VERIFICATION
 // ========================================
 
 function renderVerificationResults() {
-
-  elements.verificationResults.replaceChildren();
-
   const suite = report.preflightSuite;
 
-  const checks = [
-
-    {
-
-      label: "All 14 safety tests passed",
-
-      passed:
-
-        suite?.passedTests === 14 &&
-
-        suite?.completedTests === 14 &&
-
-        suite?.failedTests === 0
-
-    },
-
-    {
-
-      label: "All positive controls verified",
-
-      passed:
-
-        suite?.tests?.length === 14 &&
-
-        suite.tests.every(
-
-          test =>
-
-            test.positiveControlPassed === true
-
-        )
-
-    },
-
-    {
-
-      label: "All database states verified",
-
-      passed:
-
-        suite?.tests?.length === 14 &&
-
-        suite.tests.every(
-
-          test =>
-
-            test.databaseStateVerified === true
-
-        )
-
-    },
-
-    {
-
-      label: "All synthetic fixtures removed",
-
-      passed:
-
-        suite?.databaseCleanupVerified === true &&
-
-        suite?.remainingFixtures === 0 &&
-
-        suite?.cleanupFailures === 0
-
-    },
-
-    {
-
-      label: "No provider requests reported",
-
-      passed:
-
-        suite?.providerRequestsMade === 0
-
-    },
-
-    {
-
-      label: "No emails sent reported",
-
-      passed:
-
-        suite?.emailsSent === 0
-
-    },
-
-    {
-
-      label: "Both automation switches disabled",
-
-      passed:
-
-        suite?.processorEnabled === false &&
-
-        suite?.deliveryEnabled === false &&
-
-        suite?.safetySwitchesVerified === true
-
-    },
-
-    {
-
-      label: "No manual review required",
-
-      passed:
-
-        suite?.manualReviewRequired === false
-
-    }
-
-  ];
-
-  checks.forEach(check => {
-
-    elements.verificationResults.appendChild(
-
-      createResultRow(
-
-        check.label,
-
-        !suite
-
-          ? "pending"
-
-          : check.passed
-
-            ? "pass"
-
-            : "fail"
-
-      )
-
-    );
-
-  });
-
+  const expectedRejection =
+    suite?.executionMode === "lock";
+
+  const checks = expectedRejection
+    ? [
+        {
+          label: "Expected lock rejection verified",
+          passed:
+            suite?.expectedLockRejectionPassed === true
+        },
+        {
+          label: "No suite execution",
+          passed:
+            suite?.preflightTestExecuted === false
+        },
+        {
+          label: "No provider requests reported",
+          passed:
+            suite?.providerRequestsMade === 0
+        },
+        {
+          label: "No emails sent reported",
+          passed:
+            suite?.emailsSent === 0
+        }
+      ]
+    : [
+        {
+          label: "All 14 safety tests passed",
+          passed:
+            suite?.passedTests === 14 &&
+            suite?.completedTests === 14 &&
+            suite?.failedTests === 0
+        },
+        {
+          label: "All individual tests verified",
+          passed:
+            suite?.tests?.length === 14 &&
+            suite.tests.every(test => {
+              const expected = PREFLIGHT_TESTS.find(
+                item => item.name === test.test
+              );
+
+              return verifyIndividualTest(
+                test,
+                expected
+              );
+            })
+        },
+        {
+          label: "Exactly two simulated attempts",
+          passed:
+            suite?.simulatedAttempts === 2
+        },
+        {
+          label: "All 15 fixture categories verified",
+          passed:
+            verifyFixtureCounts(suite)
+        },
+        {
+          label: "Database cleanup verified",
+          passed:
+            suite?.databaseCleanupVerified === true &&
+            suite?.remainingFixtures === 0 &&
+            suite?.cleanupFailures === 0
+        },
+        {
+          label: "No provider requests reported",
+          passed:
+            suite?.providerRequestsMade === 0
+        },
+        {
+          label: "No emails sent reported",
+          passed:
+            suite?.emailsSent === 0
+        },
+        {
+          label: "Both automation switches disabled",
+          passed:
+            suite?.processorEnabled === false &&
+            suite?.deliveryEnabled === false &&
+            suite?.safetySwitchesVerified === true
+        },
+        {
+          label: "Server report verified",
+          passed:
+            suite?.reportVerified === true
+        },
+        {
+          label: "Client report verified",
+          passed:
+            suite?.clientVerificationPassed === true
+        },
+        {
+          label: "No server manual review required",
+          passed:
+            suite?.manualReviewRequired === false
+        }
+      ];
+
+  renderChecks(
+    "verificationResults",
+    checks,
+    Boolean(suite)
+  );
 }
 
 
 // ========================================
-// SUMMARY RENDERING
+// SUMMARY
 // ========================================
 
 function renderSummary() {
-
   const suite = report.preflightSuite;
 
-  const passed = suite?.passedTests ?? 0;
+  $("passedCount").textContent =
+    suite?.passedTests ?? 0;
 
-  const failed = suite?.failedTests ?? 0;
+  $("failedCount").textContent =
+    suite?.failedTests ?? 0;
 
-  const completed = suite?.completedTests ?? 0;
-
-  elements.passedCount.textContent = passed;
-
-  elements.failedCount.textContent = failed;
-
-  elements.emailsSent.textContent =
-
+  $("emailsSent").textContent =
     suite?.emailsSent ?? "—";
 
-  elements.progressFill.style.width =
+  $("progressFill").style.width =
+    Math.min(
+      100,
+      (suite?.completedTests ?? 0) / 14 * 100
+    ) + "%";
 
-    Math.min(100, completed / 14 * 100) + "%";
+  if (!suite) {
+    $("summaryStatus").textContent =
+      "No preflight results available.";
 
-  elements.summaryStatus.textContent =
+    return;
+  }
 
-    suite
+  if (suite.expectedLockRejectionPassed) {
+    $("summaryStatus").textContent =
+      "Expected lock rejection passed. " +
+      "The 14 safety tests were not executed.";
 
-      ? completed +
+    return;
+  }
 
-        " of 14 tests completed. " +
+  $("summaryStatus").textContent =
+    (suite.completedTests ?? 0) +
+    " of 14 tests completed. " +
+    (suite.code || "Result unavailable.");
+}
 
-        (suite.code || "Result unavailable.")
-
-      : "No preflight test results available.";
-
+function renderAll() {
+  renderSecurityResults();
+  renderPreflightResults();
+  renderLockResults();
+  renderFixtureResults();
+  renderVerificationResults();
+  renderSummary();
 }
 
 
 // ========================================
-// CONTROLLED API REQUEST
+// BOUNDED RESPONSE READER
 // ========================================
 
-async function requestAPI({
+async function readBoundedJSON(response) {
+  const contentType =
+    response.headers.get("Content-Type") || "";
 
-  method = "POST",
-
-  secret = null,
-
-  contentType = "application/json",
-
-  body = null
-
-}) {
-
-  const headers = new Headers();
-
-  headers.set("Accept", "application/json");
-
-  if (secret !== null) {
-
-    headers.set(
-
-      "Authorization",
-
-      "Bearer " + secret
-
-    );
-
+  if (
+    contentType.split(";")[0]
+      .trim()
+      .toLowerCase() !== "application/json"
+  ) {
+    throw new Error("INVALID_RESPONSE_TYPE");
   }
 
-  if (method !== "GET") {
-
-    headers.set(
-
-      "Content-Type",
-
-      contentType
-
-    );
-
+  if (!response.body) {
+    throw new Error("EMPTY_RESPONSE");
   }
 
-  const controller = new AbortController();
+  const reader = response.body.getReader();
 
-  const timeout = setTimeout(
-
-    () => controller.abort(),
-
-    REQUEST_TIMEOUT
-
-  );
-
-  const started = performance.now();
+  const chunks = [];
+  let total = 0;
 
   try {
+    while (true) {
+      const { done, value } =
+        await reader.read();
 
-    const response = await fetch(ENDPOINT, {
+      if (done) break;
 
-      method,
+      total += value.byteLength;
 
-      headers,
+      if (total > MAX_RESPONSE_BYTES) {
+        await reader.cancel();
 
-      body: method === "GET" ? undefined : body,
+        throw new Error("RESPONSE_TOO_LARGE");
+      }
 
-      credentials: "same-origin",
+      chunks.push(value);
+    }
 
-      cache: "no-store",
+    const bytes = new Uint8Array(total);
 
-      redirect: "error",
+    let offset = 0;
 
-      signal: controller.signal
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
 
-    });
+    const raw = new TextDecoder(
+      "utf-8",
+      { fatal: true }
+    ).decode(bytes);
 
     let data;
 
     try {
-
-      data = await response.json();
-
+      data = JSON.parse(raw);
     } catch {
-
-      return {
-
-        httpStatus: response.status,
-
-        durationMs:
-
-          Math.round(performance.now() - started),
-
-        data: null,
-
-        error: "INVALID_JSON_RESPONSE"
-
-      };
-
+      throw new Error("INVALID_RESPONSE_JSON");
     }
 
+    if (
+      !data ||
+      typeof data !== "object" ||
+      Array.isArray(data)
+    ) {
+      throw new Error("INVALID_RESPONSE_BODY");
+    }
+
+    return data;
+
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+
+// ========================================
+// CONTROLLED HTTP REQUEST
+// ========================================
+
+async function requestAPI({
+  method = "POST",
+  secret = null,
+  contentType = "application/json",
+  body = CONFIRMED_BODY
+} = {}) {
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    REQUEST_TIMEOUT
+  );
+
+  const started = performance.now();
+
+  let httpStatus = null;
+
+  try {
+    const endpoint = new URL(
+      ENDPOINT,
+      window.location.origin
+    );
+
+    if (
+      endpoint.origin !== window.location.origin ||
+      endpoint.protocol !== "https:"
+    ) {
+      throw new Error("UNSAFE_ENDPOINT_ORIGIN");
+    }
+
+    const headers = {
+      Accept: "application/json"
+    };
+
+    if (secret !== null) {
+      headers.Authorization =
+        "Bearer " + secret;
+    }
+
+    if (method !== "GET") {
+      headers["Content-Type"] = contentType;
+    }
+
+    const response = await fetch(
+      endpoint.href,
+      {
+        method,
+        headers,
+        body: method === "GET"
+          ? undefined
+          : body,
+        credentials: "same-origin",
+        mode: "same-origin",
+        cache: "no-store",
+        redirect: "error",
+        referrerPolicy: "same-origin",
+        signal: controller.signal
+      }
+    );
+
+    httpStatus = response.status;
+
+    const data =
+      await readBoundedJSON(response);
+
     return {
-
-      httpStatus: response.status,
-
+      httpStatus,
       durationMs:
-
         Math.round(performance.now() - started),
-
       data,
-
       error: null
-
     };
 
   } catch (error) {
+    const allowedErrors = new Set([
+      "UNSAFE_ENDPOINT_ORIGIN",
+      "INVALID_RESPONSE_TYPE",
+      "EMPTY_RESPONSE",
+      "RESPONSE_TOO_LARGE",
+      "INVALID_RESPONSE_JSON",
+      "INVALID_RESPONSE_BODY"
+    ]);
 
     return {
-
-      httpStatus: null,
-
+      httpStatus,
       durationMs:
-
         Math.round(performance.now() - started),
-
       data: null,
-
       error:
-
-        error?.name === "AbortError"
-
+        controller.signal.aborted
           ? "REQUEST_TIMEOUT"
-
-          : "NETWORK_REQUEST_FAILED"
-
+          : allowedErrors.has(error?.message)
+            ? error.message
+            : "NETWORK_REQUEST_FAILED"
     };
 
   } finally {
-
     clearTimeout(timeout);
-
   }
-
 }
 
 
 // ========================================
-// SECURITY REQUEST BUILDER
+// SECURITY REQUESTS
 // ========================================
 
+function incorrectSecret(actualSecret) {
+  const bytes = crypto.getRandomValues(
+    new Uint8Array(32)
+  );
+
+  const candidate = Array.from(
+    bytes,
+    byte => byte.toString(16).padStart(2, "0")
+  ).join("");
+
+  return candidate === actualSecret
+    ? candidate + "x"
+    : candidate;
+}
+
 function buildSecurityRequest(test, secret) {
-
-  // Negative security tests deliberately omit
-  // the execution confirmation, even when
-  // testing another security boundary.
-
-  const unconfirmedBody = JSON.stringify({
-
-    testMode: true,
-
-    confirmPreflightTest: false
-
-  });
-
   const request = {
-
     method: "POST",
-
     secret,
-
     contentType: "application/json",
-
-    body: unconfirmedBody
-
+    body: JSON.stringify({
+      testMode: true,
+      confirmPreflightTest: false
+    })
   };
 
-  switch (test.type) {
-
+  switch (test.name) {
     case "missingAuthorization":
-
       request.secret = null;
-
       break;
 
     case "incorrectSecret":
-
-      request.secret =
-
-        crypto.randomUUID() +
-
-        crypto.randomUUID();
-
+      request.secret = incorrectSecret(secret);
       break;
 
     case "invalidMethod":
-
       request.method = "GET";
-
       request.body = null;
-
       break;
 
     case "missingConfirmation":
-
       request.body = JSON.stringify({
-
         testMode: true
-
       });
-
       break;
 
     case "tenantOverride":
-
       request.body = JSON.stringify({
-
         testMode: true,
-
         confirmPreflightTest: false,
-
         tenantId: "unauthorized-test-tenant"
-
       });
-
       break;
 
     case "invalidJSON":
-
       request.body = '{"testMode":';
-
       break;
 
     case "invalidContentType":
-
       request.contentType = "text/plain";
-
       request.body = "Invalid test request";
-
       break;
 
     default:
-
       throw new Error("UNKNOWN_SECURITY_TEST");
-
   }
 
   return request;
-
 }
 
 
 // ========================================
-// RUN API SECURITY TESTS
+// RUN SECURITY TESTS
 // ========================================
 
 async function runSecurityTests() {
-
-  if (busy || executionLocked) {
-
-    return;
-
-  }
+  if (busy || executionLocked) return;
 
   let secret = takeSecret();
 
-  if (!validSecret(secret)) {
-
+  if (!secret) {
     setStatus(
-
-      elements.securityStatus,
-
+      "securityStatus",
       "Enter your existing delivery secret.",
-
       "fail"
-
     );
 
     return;
-
   }
 
   busy = true;
-
   securityPassed = false;
 
-  elements.confirmation.checked = false;
+  $("confirmation").checked = false;
 
   report = createEmptyReport();
 
   report.securityTests.startedAt = nowISO();
 
   updateButtons();
-
-  renderSecurityResults();
-
-  renderPreflightResults();
-
-  renderVerificationResults();
-
-  renderSummary();
+  renderAll();
 
   try {
-
     for (
-
       let index = 0;
-
       index < SECURITY_TESTS.length;
-
       index++
-
     ) {
-
       const test = SECURITY_TESTS[index];
 
       setStatus(
-
-        elements.securityStatus,
-
+        "securityStatus",
         "Running security test " +
-
-          (index + 1) +
-
-          " of 7: " +
-
-          test.name,
-
+        (index + 1) +
+        " of 7: " +
+        test.label,
         "running"
-
       );
 
       renderSecurityResults(index);
 
       const response = await requestAPI(
-
         buildSecurityRequest(test, secret)
-
       );
 
       const data = response.data;
 
       const success = Boolean(
-
-        !response.error &&
-
-        response.httpStatus ===
-
-          test.expectedStatus &&
-
-        data?.code === test.expectedCode &&
-
+        response.error === null &&
+        response.httpStatus === test.status &&
+        data?.code === test.code &&
         data?.success === false &&
-
         data?.testMode === true &&
-
         data?.preflightTestExecuted === false &&
-
         data?.providerRequestsMade === 0 &&
-
         data?.emailsSent === 0
-
       );
 
       const result = {
-
         test: test.name,
-
-        expectedStatus: test.expectedStatus,
-
-        expectedCode: test.expectedCode,
-
+        expectedStatus: test.status,
+        expectedCode: test.code,
         httpStatus: response.httpStatus,
-
         durationMs: response.durationMs,
-
         code: safeCode(data?.code),
-
         success,
-
-        testMode:
-
-          safeBoolean(data?.testMode),
-
+        testMode: safeBoolean(data?.testMode),
         preflightTestExecuted:
-
-          safeBoolean(
-
-            data?.preflightTestExecuted
-
-          ),
-
+          safeBoolean(data?.preflightTestExecuted),
         providerRequestsMade:
-
-          safeNumber(
-
-            data?.providerRequestsMade
-
-          ),
-
+          safeNumber(data?.providerRequestsMade),
         emailsSent:
-
           safeNumber(data?.emailsSent),
-
         error: safeCode(response.error)
-
       };
 
       report.securityTests.results.push(result);
 
       if (success) {
-
         report.securityTests.passedTests++;
-
       } else {
-
         report.securityTests.failedTests++;
+      }
 
+      if (
+        response.error !== null ||
+        data?.preflightTestExecuted !== false ||
+        data?.providerRequestsMade !== 0 ||
+        data?.emailsSent !== 0
+      ) {
+        executionLocked = true;
       }
 
       renderSecurityResults();
-
       updateReport();
 
-      // Unexpected execution or activity
-      // requires investigation before retry.
-
-      if (
-
-        data?.preflightTestExecuted === true ||
-
-        (
-
-          typeof data?.providerRequestsMade === "number" &&
-
-          data.providerRequestsMade !== 0
-
-        ) ||
-
-        (
-
-          typeof data?.emailsSent === "number" &&
-
-          data.emailsSent !== 0
-
-        )
-
-      ) {
-
-        executionLocked = true;
-
-      }
-
-      if (!success) {
-
-        break;
-
-      }
-
+      if (!success) break;
     }
 
     securityPassed = (
-
       report.securityTests.passedTests === 7 &&
-
       report.securityTests.failedTests === 0 &&
-
       report.securityTests.results.length === 7 &&
-
       !executionLocked
-
     );
 
-    report.securityTests.success = securityPassed;
+    report.securityTests.success =
+      securityPassed;
 
     if (securityPassed) {
-
       setStatus(
-
-        elements.securityStatus,
-
+        "securityStatus",
         "PASS — All 7 API security tests passed.",
-
         "pass"
-
       );
 
       setStatus(
-
-        elements.preflightStatus,
-
-        "Security verified. Re-enter your delivery " +
-
-        "secret and confirm the safety checkbox."
-
+        "preflightStatus",
+        "Security verified. Select execution mode, re-enter the secret and confirm."
       );
 
     } else {
-
       setStatus(
-
-        elements.securityStatus,
-
-        "FAIL — Security verification stopped. " +
-
-        "Copy the results for review.",
-
+        "securityStatus",
+        "FAIL — Security verification stopped. Copy results for review.",
         "fail"
-
       );
 
       setStatus(
-
-        elements.preflightStatus,
-
+        "preflightStatus",
         "Preflight execution remains locked.",
-
         "fail"
-
       );
-
     }
 
   } catch {
-
     securityPassed = false;
+    executionLocked = true;
 
     report.securityTests.success = false;
 
     report.securityTests.error =
-
       "SECURITY_TEST_RUNTIME_ERROR";
 
     setStatus(
-
-      elements.securityStatus,
-
-      "Security testing failed unexpectedly.",
-
+      "securityStatus",
+      "Unexpected security testing error. Manual review required.",
       "fail"
-
     );
 
   } finally {
+    secret = null;
 
-    secret = "";
+    $("secret").value = "";
 
-    elements.secret.value = "";
-
-    report.securityTests.completedAt = nowISO();
+    report.securityTests.completedAt =
+      nowISO();
 
     busy = false;
 
     renderSecurityResults();
-
     updateReport();
-
   }
-
 }
 
 
 // ========================================
-// SANITIZE INDIVIDUAL PREFLIGHT TEST
+// SANITIZE INDIVIDUAL TEST
 // ========================================
 
 function sanitizePreflightTest(test) {
+  const result = {
+    test: TEST_NAMES.has(test?.test)
+      ? test.test
+      : null,
 
-  const knownTest = PREFLIGHT_TESTS.find(
-
-    item => item.name === test?.test
-
-  );
-
-  if (!knownTest) {
-
-    return null;
-
-  }
-
-  const expectedValues = [
-
-    "authorized",
-
-    "blocked",
-
-    "duplicate_blocked"
-
-  ];
-
-  return {
-
-    test: knownTest.name,
-
-    expected:
-
-      expectedValues.includes(test.expected)
-
-        ? test.expected
-
-        : null,
+    expected: [
+      "authorized",
+      "simulated",
+      "blocked",
+      "duplicate_blocked"
+    ].includes(test?.expected)
+      ? test.expected
+      : null,
 
     startedAt:
-
-      safeTimestamp(test.startedAt),
+      safeTimestamp(test?.startedAt),
 
     completedAt:
-
-      safeTimestamp(test.completedAt),
-
-    success:
-
-      safeBoolean(test.success),
-
-    initialStateVerified:
-
-      safeBoolean(test.initialStateVerified),
-
-    positiveControlPassed:
-
-      safeBoolean(test.positiveControlPassed),
-
-    scenarioApplied:
-
-      safeBoolean(test.scenarioApplied),
-
-    preflightCode:
-
-      safeCode(test.preflightCode),
-
-    authorizationCode:
-
-      safeCode(test.authorizationCode),
-
-    duplicateAuthorizationCode:
-
-      safeCode(test.duplicateAuthorizationCode),
-
-    expectedOutcomeVerified:
-
-      safeBoolean(test.expectedOutcomeVerified),
-
-    databaseStateVerified:
-
-      safeBoolean(test.databaseStateVerified),
-
-    zeroExternalProviderActivity:
-
-      safeBoolean(test.zeroExternalProviderActivity),
-
-    cleanupSuccessful:
-
-      safeBoolean(test.cleanupSuccessful),
-
-    manualReviewRequired:
-
-      safeBoolean(test.manualReviewRequired),
-
-    providerRequestsMade:
-
-      safeNumber(test.providerRequestsMade),
-
-    emailsSent:
-
-      safeNumber(test.emailsSent),
-
-    error:
-
-      safeCode(test.error),
-
-    cleanupError:
-
-      safeCode(test.cleanupError),
-
-    fixture: {
-
-      tenantId:
-
-        safeId(test.fixture?.tenantId),
-
-      leadId:
-
-        safeId(test.fixture?.leadId),
-
-      sequenceId:
-
-        safeId(test.fixture?.sequenceId),
-
-      queueId:
-
-        safeId(test.fixture?.queueId)
-
-    }
-
+      safeTimestamp(test?.completedAt)
   };
 
+  const booleanFields = [
+    "success",
+    "initialStateVerified",
+    "productionDeliveryBlocked",
+    "positiveControlPassed",
+    "scenarioApplied",
+    "expectedOutcomeVerified",
+    "databaseStateVerified",
+    "zeroExternalProviderActivity",
+    "cleanupSuccessful",
+    "manualReviewRequired"
+  ];
+
+  const countFields = [
+    "simulatedAttempts",
+    "providerRequestsMade",
+    "emailsSent"
+  ];
+
+  const codeFields = [
+    "expectedCode",
+    "preflightCode",
+    "authorizationCode",
+    "duplicateAuthorizationCode"
+  ];
+
+  for (const field of booleanFields) {
+    result[field] =
+      safeBoolean(test?.[field]);
+  }
+
+  for (const field of countFields) {
+    result[field] =
+      safeNumber(test?.[field]);
+  }
+
+  for (const field of codeFields) {
+    result[field] =
+      safeCode(test?.[field]);
+  }
+
+  result.error = safeError(
+    test?.error,
+    "UNRECOGNIZED_TEST_ERROR"
+  );
+
+  result.cleanupError = safeError(
+    test?.cleanupError,
+    "UNRECOGNIZED_CLEANUP_ERROR"
+  );
+
+  result.fixture = {
+    tenantId:
+      safeId(test?.fixture?.tenantId),
+    leadId:
+      safeId(test?.fixture?.leadId),
+    sequenceId:
+      safeId(test?.fixture?.sequenceId),
+    queueId:
+      safeId(test?.fixture?.queueId)
+  };
+
+  return result;
 }
 
 
 // ========================================
-// SANITIZE COMPLETE PREFLIGHT RESPONSE
+// SANITIZE FIXTURE COUNTS
 // ========================================
 
-function sanitizePreflightResponse(response) {
+function sanitizeFixtureCounts(data) {
+  const counts = {};
 
+  for (const key of FIXTURE_CATEGORIES) {
+    counts[key] = safeNumber(data?.[key]);
+  }
+
+  return counts;
+}
+
+function countFixtureKeys(data) {
+  return (
+    data &&
+    typeof data === "object" &&
+    !Array.isArray(data)
+  )
+    ? Object.keys(data).length
+    : null;
+}
+
+
+// ========================================
+// SANITIZE COMPLETE RESPONSE
+// ========================================
+
+function sanitizePreflightResponse(
+  response,
+  executionMode
+) {
   const data = response.data || {};
 
-  return {
+  const result = {
+    executionMode,
 
     httpStatus:
-
       response.httpStatus,
 
     durationMs:
-
       response.durationMs,
 
-    success:
-
-      safeBoolean(data.success),
-
     code:
-
       safeCode(data.code) ||
-
       safeCode(response.error) ||
-
       "PREFLIGHT_RESPONSE_UNAVAILABLE",
 
-    testMode:
-
-      safeBoolean(data.testMode),
-
-    preflightTestExecuted:
-
-      safeBoolean(data.preflightTestExecuted),
+    lockCode:
+      safeCode(data.lockCode),
 
     startedAt:
-
       safeTimestamp(data.startedAt),
 
     completedAt:
-
-      safeTimestamp(data.completedAt),
-
-    processorEnabled:
-
-      safeBoolean(data.processorEnabled),
-
-    deliveryEnabled:
-
-      safeBoolean(data.deliveryEnabled),
-
-    totalTests:
-
-      safeNumber(data.totalTests),
-
-    completedTests:
-
-      safeNumber(data.completedTests),
-
-    passedTests:
-
-      safeNumber(data.passedTests),
-
-    failedTests:
-
-      safeNumber(data.failedTests),
-
-    cleanupFailures:
-
-      safeNumber(data.cleanupFailures),
-
-    manualReviewRequired:
-
-      safeBoolean(data.manualReviewRequired),
-
-    providerRequestsMade:
-
-      safeNumber(data.providerRequestsMade),
-
-    emailsSent:
-
-      safeNumber(data.emailsSent),
-
-    remainingFixtures:
-
-      safeNumber(data.remainingFixtures),
-
-    databaseCleanupVerified:
-
-      safeBoolean(data.databaseCleanupVerified),
-
-    safetySwitchesVerified:
-
-      safeBoolean(data.safetySwitchesVerified),
-
-    error:
-
-      safeCode(data.error) ||
-
-      safeCode(response.error),
-
-    tests:
-
-      Array.isArray(data.tests)
-
-        ? data.tests
-
-            .slice(0, 14)
-
-            .map(sanitizePreflightTest)
-
-            .filter(Boolean)
-
-        : []
-
+      safeTimestamp(data.completedAt)
   };
 
+  const booleanFields = [
+    "success",
+    "testMode",
+    "preflightTestExecuted",
+    "processorEnabled",
+    "deliveryEnabled",
+    "manualReviewRequired",
+    "databaseCleanupVerified",
+    "safetySwitchesVerified",
+    "reportVerified",
+    "distributedSuiteLockImplemented",
+    "distributedLockAcquired",
+    "distributedLockReleased",
+    "lockOwnershipVerified"
+  ];
+
+  const countFields = [
+    "version",
+    "totalTests",
+    "completedTests",
+    "passedTests",
+    "failedTests",
+    "cleanupFailures",
+    "simulatedAttempts",
+    "providerRequestsMade",
+    "emailsSent",
+    "remainingFixtures",
+    "fixtureCategoriesChecked"
+  ];
+
+  for (const field of booleanFields) {
+    result[field] =
+      safeBoolean(data[field]);
+  }
+
+  for (const field of countFields) {
+    result[field] =
+      safeNumber(data[field]);
+  }
+
+  result.fixtureCounts =
+    sanitizeFixtureCounts(
+      data.fixtureCounts
+    );
+
+  result.fixtureCountKeys =
+    countFixtureKeys(
+      data.fixtureCounts
+    );
+
+  result.reportedTestCount =
+    Array.isArray(data.tests)
+      ? data.tests.length
+      : null;
+
+  result.tests =
+    Array.isArray(data.tests)
+      ? data.tests
+          .slice(0, 14)
+          .map(sanitizePreflightTest)
+      : [];
+
+  result.error =
+    response.error !== null
+      ? safeCode(response.error) ||
+        "PREFLIGHT_REQUEST_FAILED"
+      : data.error === undefined &&
+        data.preflightTestExecuted === false
+        ? null
+        : safeError(
+            data.error,
+            "UNRECOGNIZED_SUITE_ERROR"
+          );
+
+  result.clientVerificationPassed = false;
+
+  result.expectedLockRejectionPassed = false;
+
+  result.independentDatabaseReviewRequired =
+    true;
+
+  result.clientManualReviewRequired = true;
+
+  return result;
 }
 
 
 // ========================================
-// INDEPENDENT CLIENT RESULT VALIDATION
+// VERIFY FIXTURE COUNTS
+// ========================================
+
+function verifyFixtureCounts(suite) {
+  return Boolean(
+    suite &&
+    suite.fixtureCategoriesChecked === 15 &&
+    suite.fixtureCountKeys === 15 &&
+    suite.remainingFixtures === 0 &&
+    FIXTURE_CATEGORIES.every(
+      key => suite.fixtureCounts?.[key] === 0
+    )
+  );
+}
+
+
+// ========================================
+// VERIFY INDIVIDUAL SAFETY TEST
+// ========================================
+
+function verifyIndividualTest(test, expected) {
+  if (!test || !expected) return false;
+
+  return Boolean(
+    test.test === expected.name &&
+    test.success === true &&
+    test.initialStateVerified === true &&
+    test.productionDeliveryBlocked === true &&
+    test.positiveControlPassed === true &&
+    test.scenarioApplied === true &&
+    test.expectedOutcomeVerified === true &&
+    test.databaseStateVerified === true &&
+    test.zeroExternalProviderActivity === true &&
+    test.cleanupSuccessful === true &&
+    test.manualReviewRequired === false &&
+    test.simulatedAttempts === expected.attempts &&
+    test.providerRequestsMade === 0 &&
+    test.emailsSent === 0 &&
+    test.error === null &&
+    test.cleanupError === null
+  );
+}
+
+
+// ========================================
+// VERIFY COMPLETE SAFETY SUITE
 // ========================================
 
 function verifyCompleteSuite(suite) {
+  if (
+    !suite ||
+    suite.httpStatus !== 200 ||
+    suite.success !== true ||
+    suite.code !==
+      "PREFLIGHT_SAFETY_TESTS_PASSED" ||
+    suite.version !== BACKEND_VERSION ||
+    suite.testMode !== true ||
+    suite.preflightTestExecuted !== true ||
+    suite.totalTests !== 14 ||
+    suite.completedTests !== 14 ||
+    suite.passedTests !== 14 ||
+    suite.failedTests !== 0 ||
+    suite.cleanupFailures !== 0 ||
+    suite.simulatedAttempts !== 2 ||
+    suite.providerRequestsMade !== 0 ||
+    suite.emailsSent !== 0 ||
+    suite.processorEnabled !== false ||
+    suite.deliveryEnabled !== false ||
+    suite.databaseCleanupVerified !== true ||
+    suite.safetySwitchesVerified !== true ||
+    suite.reportVerified !== true ||
+    suite.distributedSuiteLockImplemented !== true ||
+    suite.distributedLockAcquired !== true ||
+    suite.distributedLockReleased !== true ||
+    suite.lockOwnershipVerified !== true ||
+    suite.lockCode !==
+      "INTERNAL_TEST_LOCK_RELEASED" ||
+    suite.manualReviewRequired !== false ||
+    suite.error !== null ||
+    suite.reportedTestCount !== 14 ||
+    !Array.isArray(suite.tests) ||
+    suite.tests.length !== 14 ||
+    !verifyFixtureCounts(suite)
+  ) {
+    return false;
+  }
 
-  const uniqueTests = new Set(
+  const seen = new Set();
 
-    suite.tests.map(test => test.test)
+  for (const test of suite.tests) {
+    if (
+      !TEST_NAMES.has(test.test) ||
+      seen.has(test.test)
+    ) {
+      return false;
+    }
 
-  );
+    seen.add(test.test);
 
-  const allTestsPresent =
-
-    PREFLIGHT_TESTS.every(
-
-      test => uniqueTests.has(test.name)
-
+    const expected = PREFLIGHT_TESTS.find(
+      item => item.name === test.test
     );
 
-  return Boolean(
+    if (
+      !verifyIndividualTest(
+        test,
+        expected
+      )
+    ) {
+      return false;
+    }
+  }
 
-    suite.httpStatus === 200 &&
-
-    suite.success === true &&
-
-    suite.code ===
-
-      "PREFLIGHT_SAFETY_TESTS_PASSED" &&
-
-    suite.testMode === true &&
-
-    suite.preflightTestExecuted === true &&
-
-    suite.totalTests === 14 &&
-
-    suite.completedTests === 14 &&
-
-    suite.passedTests === 14 &&
-
-    suite.failedTests === 0 &&
-
-    suite.cleanupFailures === 0 &&
-
-    suite.manualReviewRequired === false &&
-
-    suite.providerRequestsMade === 0 &&
-
-    suite.emailsSent === 0 &&
-
-    suite.processorEnabled === false &&
-
-    suite.deliveryEnabled === false &&
-
-    suite.remainingFixtures === 0 &&
-
-    suite.databaseCleanupVerified === true &&
-
-    suite.safetySwitchesVerified === true &&
-
-    suite.tests.length === 14 &&
-
-    uniqueTests.size === 14 &&
-
-    allTestsPresent &&
-
-    suite.tests.every(test => (
-
-      test.success === true &&
-
-      test.initialStateVerified === true &&
-
-      test.positiveControlPassed === true &&
-
-      test.scenarioApplied === true &&
-
-      test.expectedOutcomeVerified === true &&
-
-      test.databaseStateVerified === true &&
-
-      test.zeroExternalProviderActivity === true &&
-
-      test.cleanupSuccessful === true &&
-
-      test.manualReviewRequired === false &&
-
-      test.providerRequestsMade === 0 &&
-
-      test.emailsSent === 0 &&
-
-      test.error === null &&
-
-      test.cleanupError === null
-
-    ))
-
-  );
-
+  return seen.size === 14;
 }
 
 
 // ========================================
-// RUN ALL 14 PREFLIGHT SAFETY TESTS
+// VERIFY EXPECTED LOCK REJECTION
+// ========================================
+
+function verifyExpectedLockRejection(suite) {
+  return Boolean(
+    suite &&
+    suite.httpStatus === 409 &&
+    suite.success === false &&
+    suite.code === "INTERNAL_TEST_LOCK_HELD" &&
+    suite.testMode === true &&
+    suite.preflightTestExecuted === false &&
+    suite.distributedSuiteLockImplemented === true &&
+    suite.distributedLockAcquired === false &&
+    suite.distributedLockReleased === false &&
+    suite.manualReviewRequired === false &&
+    suite.providerRequestsMade === 0 &&
+    suite.emailsSent === 0 &&
+    suite.tests.length === 0 &&
+    (
+      suite.reportedTestCount === null ||
+      suite.reportedTestCount === 0
+    ) &&
+    suite.error === null
+  );
+}
+
+
+// ========================================
+// EXECUTE PREFLIGHT REQUEST
 // ========================================
 
 async function runPreflightTests() {
+  if (
+    busy ||
+    executionLocked ||
+    !securityPassed ||
+    !$("confirmation").checked
+  ) {
+    return;
+  }
+
+  const executionMode =
+    $("executionMode").value;
 
   if (
-
-    busy ||
-
-    executionLocked ||
-
-    !securityPassed ||
-
-    !elements.confirmation.checked
-
+    executionMode !== "normal" &&
+    executionMode !== "lock"
   ) {
-
     return;
-
   }
 
   let secret = takeSecret();
 
-  if (!validSecret(secret)) {
-
+  if (!secret) {
     setStatus(
-
-      elements.preflightStatus,
-
+      "preflightStatus",
       "Re-enter your existing delivery secret.",
-
       "fail"
-
     );
 
     return;
-
   }
 
+  const lockMode =
+    executionMode === "lock";
+
   const confirmed = window.confirm(
-
-    "Run all 14 synthetic preflight safety tests?\n\n" +
-
-    "Both automation switches must remain false.\n" +
-
-    "Do not refresh or close this page during testing."
-
+    lockMode
+      ? "Test expected shared lock rejection?\n\n" +
+        "Both automation switches must remain false.\n" +
+        "The shared lock must already be held.\n\n" +
+        "WARNING: If the lock is absent, this request may execute the full synthetic suite."
+      : "Run all 14 synthetic safety tests?\n\n" +
+        "Both automation switches must remain false.\n" +
+        "No other suite may be running.\n\n" +
+        "Independent database verification is required afterward."
   );
 
   if (!confirmed) {
-
-    secret = "";
-
+    secret = null;
     return;
-
   }
 
   busy = true;
-
-  // Prevent accidental repeat execution.
-  // This is a browser-session lock, not a
-  // distributed server-side execution lock.
-
   executionLocked = true;
 
-  elements.confirmation.checked = false;
+  $("confirmation").checked = false;
 
   updateButtons();
 
   setStatus(
-
-    elements.preflightStatus,
-
-    "Running all 14 preflight safety tests. " +
-
-    "Waiting for the server to complete testing " +
-
-    "and database cleanup...",
-
+    "preflightStatus",
+    lockMode
+      ? "Checking expected shared lock rejection..."
+      : "Running all 14 safety tests and distributed lock verification...",
     "running"
-
   );
 
   try {
-
     const response = await requestAPI({
-
       method: "POST",
-
       secret,
-
-      contentType: "application/json",
-
-      body: JSON.stringify({
-
-        testMode: true,
-
-        confirmPreflightTest: true
-
-      })
-
+      body: CONFIRMED_BODY
     });
 
     const suite =
+      sanitizePreflightResponse(
+        response,
+        executionMode
+      );
 
-      sanitizePreflightResponse(response);
+    if (lockMode) {
+      suite.expectedLockRejectionPassed =
+        verifyExpectedLockRejection(suite);
 
-    suite.clientVerificationPassed =
+      suite.clientVerificationPassed =
+        suite.expectedLockRejectionPassed;
 
-      verifyCompleteSuite(suite);
+    } else {
+      suite.clientVerificationPassed =
+        verifyCompleteSuite(suite);
+    }
+
+    suite.clientManualReviewRequired =
+      !suite.clientVerificationPassed ||
+      suite.manualReviewRequired !== false;
 
     report.preflightSuite = suite;
 
-    renderPreflightResults();
-
-    renderVerificationResults();
-
-    renderSummary();
-
-    if (suite.clientVerificationPassed) {
-
+    if (
+      lockMode &&
+      suite.expectedLockRejectionPassed
+    ) {
       setStatus(
-
-        elements.preflightStatus,
-
-        "PASS — All 14 preflight safety tests passed. " +
-
-        "Database cleanup verified. " +
-
-        "Zero provider requests and zero emails " +
-
-        "sent reported. Copy results for independent " +
-
-        "database verification.",
-
+        "preflightStatus",
+        "PASS — Shared lock correctly rejected execution. No safety tests ran and no emails were sent. Independently verify that the original lock remains unchanged.",
         "pass"
+      );
 
+    } else if (
+      !lockMode &&
+      suite.clientVerificationPassed
+    ) {
+      setStatus(
+        "preflightStatus",
+        "PASS — All 14 safety tests passed. Two simulated attempts, zero provider requests, zero emails, all 15 fixture categories clean and distributed lock released. Independent database verification is required.",
+        "pass"
+      );
+
+    } else if (
+      lockMode &&
+      suite.preflightTestExecuted === true
+    ) {
+      setStatus(
+        "preflightStatus",
+        "FAIL — The suite executed when lock rejection was expected. Do not rerun. Inspect the database and copy the report.",
+        "fail"
       );
 
     } else {
-
       setStatus(
-
-        elements.preflightStatus,
-
-        "FAIL OR INCOMPLETE — Do not rerun. " +
-
-        "Copy results for review. " +
-
-        "A timed-out request may still be running " +
-
-        "on the server.",
-
+        "preflightStatus",
+        "FAIL OR INCOMPLETE — Do not rerun. Copy results for review. A timed-out request may still be executing.",
         "fail"
-
       );
-
     }
 
   } catch {
-
     report.preflightSuite = {
-
+      executionMode,
       success: false,
-
       code: "PREFLIGHT_INTERFACE_RUNTIME_ERROR",
-
-      manualReviewRequired: true,
-
+      clientVerificationPassed: false,
+      expectedLockRejectionPassed: false,
+      clientManualReviewRequired: true,
+      independentDatabaseReviewRequired: true,
       providerRequestsMade: null,
-
       emailsSent: null,
-
       tests: []
-
     };
 
     setStatus(
-
-      elements.preflightStatus,
-
-      "Unexpected interface error. " +
-
-      "Do not rerun until the database is reviewed.",
-
+      "preflightStatus",
+      "Unexpected interface error. Do not rerun until the database is reviewed.",
       "fail"
-
     );
 
   } finally {
+    secret = null;
 
-    secret = "";
-
-    elements.secret.value = "";
+    $("secret").value = "";
 
     busy = false;
 
-    renderPreflightResults();
-
-    renderVerificationResults();
-
-    renderSummary();
-
+    renderAll();
     updateReport();
-
   }
-
 }
 
 
@@ -2546,67 +2313,50 @@ async function runPreflightTests() {
 // ========================================
 
 async function copyResults() {
+  if (busy) return;
 
-  const content = JSON.stringify(
-
-    report,
-
-    null,
-
-    2
-
-  );
+  const content =
+    JSON.stringify(report, null, 2);
 
   try {
+    await navigator.clipboard.writeText(
+      content
+    );
 
-    await navigator.clipboard.writeText(content);
-
-    elements.copyStatus.textContent =
-
+    $("copyStatus").textContent =
       "Test results copied successfully.";
 
   } catch {
-
-    const field = document.createElement("textarea");
+    const field =
+      document.createElement("textarea");
 
     field.value = content;
-
     field.style.position = "fixed";
-
     field.style.opacity = "0";
 
     document.body.appendChild(field);
 
     field.focus();
-
     field.select();
 
     let copied = false;
 
     try {
-
-      copied = document.execCommand("copy");
+      copied =
+        document.execCommand("copy");
 
     } catch {
-
       copied = false;
 
     } finally {
-
       field.remove();
-
     }
 
-    elements.copyStatus.textContent = copied
-
-      ? "Test results copied successfully."
-
-      : "Automatic copying unavailable. " +
-
-        "Select and copy the report manually.";
-
+    $("copyStatus").textContent =
+      copied
+        ? "Test results copied successfully."
+        : "Select and copy the report manually.";
   }
-
 }
 
 
@@ -2615,71 +2365,45 @@ async function copyResults() {
 // ========================================
 
 function clearResults() {
-
-  if (busy) {
-
-    return;
-
-  }
+  if (busy) return;
 
   if (executionLocked) {
-
     window.alert(
-
       "Results are locked for review. " +
-
       "Copy the report and complete independent " +
-
       "database verification before starting " +
-
       "another testing session."
-
     );
 
     return;
-
   }
 
   report = createEmptyReport();
 
   securityPassed = false;
 
-  elements.secret.value = "";
-
-  elements.confirmation.checked = false;
-
-  elements.copyStatus.textContent = "";
+  $("secret").value = "";
+  $("confirmation").checked = false;
+  $("executionMode").value = "normal";
+  $("copyStatus").textContent = "";
 
   setStatus(
-
-    elements.securityStatus,
-
+    "securityStatus",
     "Security tests have not been executed."
-
   );
 
   setStatus(
-
-    elements.preflightStatus,
-
+    "preflightStatus",
     "Waiting for API security verification."
-
   );
 
-  renderSecurityResults();
+  updateMode();
+  renderAll();
 
-  renderPreflightResults();
-
-  renderVerificationResults();
-
-  renderSummary();
-
-  elements.reportOutput.textContent =
-
+  $("reportOutput").textContent =
     "No results yet.";
 
   updateButtons();
-
 }
 
 
@@ -2687,77 +2411,53 @@ function clearResults() {
 // EVENT LISTENERS
 // ========================================
 
-elements.securityButton.addEventListener(
-
+$("securityButton").addEventListener(
   "click",
-
   runSecurityTests
-
 );
 
-elements.preflightButton.addEventListener(
-
+$("preflightButton").addEventListener(
   "click",
-
   runPreflightTests
-
 );
 
-elements.confirmation.addEventListener(
-
+$("confirmation").addEventListener(
   "change",
-
   updateButtons
-
 );
 
-elements.copyButton.addEventListener(
+$("executionMode").addEventListener(
+  "change",
+  updateMode
+);
 
+$("copyButton").addEventListener(
   "click",
-
   copyResults
-
 );
 
-elements.clearButton.addEventListener(
-
+$("clearButton").addEventListener(
   "click",
-
   clearResults
-
 );
 
 window.addEventListener(
-
   "beforeunload",
-
   event => {
-
     if (busy) {
-
       event.preventDefault();
-
       event.returnValue = "";
-
     }
-
   }
-
 );
 
 
 // ========================================
-// INITIALIZE PAGE
+// INITIALIZATION
 // ========================================
 
-renderSecurityResults();
-
-renderPreflightResults();
-
-renderVerificationResults();
-
-renderSummary();
-
+updateMode();
+renderAll();
 updateButtons();
 
 </script>
