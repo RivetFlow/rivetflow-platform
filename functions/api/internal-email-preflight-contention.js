@@ -1,4 +1,3 @@
-
 import {
   requireTenant
 } from "../_lib/tenant.js";
@@ -7,6 +6,12 @@ import {
   runPreflightContentionTests
 } from "../_lib/email-preflight-contention-test.js";
 
+import {
+  acquireInternalTestLock,
+  verifyInternalTestLock,
+  releaseInternalTestLock
+} from "../_lib/internal-test-lock.js";
+
 
 // ========================================
 // CONFIGURATION
@@ -14,6 +19,8 @@ import {
 
 const PRIVATE_TENANT_ID =
   "75367c65-ad62-4e1f-8bf5-a270c23b081c";
+
+const SUITE_NAME = "preflight-contention";
 
 const EXPECTED_TEST_COUNT = 8;
 const MAX_REQUEST_BYTES = 4096;
@@ -93,6 +100,12 @@ function safeTimestamp(value) {
     value.length <= 40 &&
     Number.isFinite(Date.parse(value))
   )
+    ? value
+    : null;
+}
+
+function safeBoolean(value) {
+  return typeof value === "boolean"
     ? value
     : null;
 }
@@ -185,8 +198,12 @@ function sameOrigin(request) {
     return false;
   }
 
-  return origin ===
-    new URL(request.url).origin;
+  try {
+    return origin ===
+      new URL(request.url).origin;
+  } catch {
+    return false;
+  }
 }
 
 function validContentType(request) {
@@ -244,7 +261,9 @@ async function readRequestBody(request) {
 
       if (totalBytes > MAX_REQUEST_BYTES) {
 
-        await reader.cancel();
+        try {
+          await reader.cancel();
+        } catch {}
 
         return {
           ok: false,
@@ -344,42 +363,129 @@ async function readRequestBody(request) {
 
 
 // ========================================
-// EXISTING FIXTURE CHECK
+// INDEPENDENT FIXTURE VERIFICATION
 // ========================================
 
 async function countExistingFixtures(db) {
+
   const result = await db.prepare(`
     SELECT
-      (
-        SELECT COUNT(*)
-        FROM tenants
+
+      (SELECT COUNT(*) FROM tenants
         WHERE id LIKE 'preflight-test-%'
-      ) +
-      (
-        SELECT COUNT(*)
-        FROM "user"
+      ) AS tenants,
+
+      (SELECT COUNT(*) FROM "user"
         WHERE id LIKE 'preflight-test-%'
-      ) +
-      (
-        SELECT COUNT(*)
-        FROM email_delivery_queue
-        WHERE idempotency_key
-          LIKE 'preflight-test-%'
-      ) AS total
+      ) AS users,
+
+      (SELECT COUNT(*) FROM tenant_members
+        WHERE tenant_id LIKE 'preflight-test-%'
+        OR user_id LIKE 'preflight-test-%'
+      ) AS memberships,
+
+      (SELECT COUNT(*) FROM tenant_subscriptions
+        WHERE tenant_id LIKE 'preflight-test-%'
+      ) AS subscriptions,
+
+      (SELECT COUNT(*) FROM tenant_email_settings
+        WHERE tenant_id LIKE 'preflight-test-%'
+      ) AS email_settings,
+
+      (SELECT COUNT(*) FROM tenant_inboxes
+        WHERE tenant_id LIKE 'preflight-test-%'
+      ) AS inboxes,
+
+      (SELECT COUNT(*) FROM tenant_email_automation_settings
+        WHERE tenant_id LIKE 'preflight-test-%'
+      ) AS automation_settings,
+
+      (SELECT COUNT(*) FROM leads
+        WHERE tenant_id LIKE 'preflight-test-%'
+      ) AS leads,
+
+      (SELECT COUNT(*) FROM customer_email_permissions
+        WHERE tenant_id LIKE 'preflight-test-%'
+      ) AS permissions,
+
+      (SELECT COUNT(*) FROM email_follow_up_sequences
+        WHERE tenant_id LIKE 'preflight-test-%'
+      ) AS sequences,
+
+      (SELECT COUNT(*) FROM email_delivery_queue
+        WHERE tenant_id LIKE 'preflight-test-%'
+        OR idempotency_key LIKE 'preflight-test-%'
+      ) AS delivery_queue,
+
+      (SELECT COUNT(*) FROM inbox_messages
+        WHERE tenant_id LIKE 'preflight-test-%'
+      ) AS inbox_messages,
+
+      (SELECT COUNT(*) FROM lead_communications
+        WHERE tenant_id LIKE 'preflight-test-%'
+      ) AS communications,
+
+      (SELECT COUNT(*) FROM account
+        WHERE userId LIKE 'preflight-test-%'
+      ) AS accounts,
+
+      (SELECT COUNT(*) FROM session
+        WHERE userId LIKE 'preflight-test-%'
+      ) AS sessions
+
   `).first();
 
-  const total = Number(result?.total);
+  const fields = [
+    "tenants",
+    "users",
+    "memberships",
+    "subscriptions",
+    "email_settings",
+    "inboxes",
+    "automation_settings",
+    "leads",
+    "permissions",
+    "sequences",
+    "delivery_queue",
+    "inbox_messages",
+    "communications",
+    "accounts",
+    "sessions"
+  ];
 
-  if (
-    !Number.isSafeInteger(total) ||
-    total < 0
-  ) {
+  if (!result) {
     throw new Error(
       "FIXTURE_COUNT_VERIFICATION_FAILED"
     );
   }
 
-  return total;
+  let total = 0;
+
+  const counts = {};
+
+  for (const field of fields) {
+
+    const count = result[field];
+
+    if (
+      !Number.isSafeInteger(count) ||
+      count < 0
+    ) {
+      throw new Error(
+        "INVALID_FIXTURE_COUNT"
+      );
+    }
+
+    counts[field] = count;
+
+    total += count;
+  }
+
+  return {
+    total,
+    counts,
+    categoriesChecked: fields.length
+  };
 }
 
 
@@ -398,20 +504,55 @@ const ALLOWED_TEST_NAMES = new Set([
   "senderUnverifiedAfterValidation"
 ]);
 
+const CONCURRENT_REJECTION_CODES = new Set([
+  "DELIVERY_ALREADY_ATTEMPTED",
+  "FINAL_ELIGIBILITY_REJECTED",
+  "PROVIDER_AUTHORIZATION_REJECTED"
+]);
+
+const EXPECTED_REJECTION_CODES = Object.freeze({
+  consentWithdrawnAfterValidation:
+    "FINAL_ELIGIBILITY_REJECTED",
+
+  emailCancelledAfterValidation:
+    "DELIVERY_CLAIM_NOT_FOUND",
+
+  sequenceStoppedAfterValidation:
+    "SEQUENCE_NOT_ACTIVE",
+
+  customerRepliedAfterValidation:
+    "FINAL_ELIGIBILITY_REJECTED",
+
+  subscriptionDisabledAfterValidation:
+    "FINAL_ELIGIBILITY_REJECTED",
+
+  ownerRemovedAfterValidation:
+    "FINAL_ELIGIBILITY_REJECTED",
+
+  senderUnverifiedAfterValidation:
+    "SENDER_NOT_VERIFIED"
+});
+
 function sanitizeResponse(result) {
   return {
-    success: result?.success === true,
+    success:
+      safeBoolean(result?.success),
 
-    code: safeCode(result?.code),
+    code:
+      safeCode(result?.code),
 
     providerAuthorized:
-      result?.providerAuthorized === true,
+      safeBoolean(
+        result?.providerAuthorized
+      ),
 
     simulatedAuthorization:
-      result?.simulatedAuthorization === true,
+      safeBoolean(
+        result?.simulatedAuthorization
+      ),
 
     emailSent:
-      result?.emailSent === true
+      safeBoolean(result?.emailSent)
   };
 }
 
@@ -503,6 +644,11 @@ function sanitizeTest(test) {
     expectedCode:
       safeCode(test?.expectedCode),
 
+    responseCount:
+      Array.isArray(test?.responses)
+        ? test.responses.length
+        : null,
+
     responses:
       Array.isArray(test?.responses)
         ? test.responses
@@ -537,6 +683,56 @@ function sanitizeTest(test) {
     }
 
   };
+}
+
+
+// ========================================
+// VERIFY AUTHORIZATION RESPONSES
+// ========================================
+
+function safeSimulationResponse(response) {
+  return (
+    response &&
+    response.providerAuthorized === false &&
+    response.emailSent === false &&
+    !Object.prototype.hasOwnProperty.call(
+      response,
+      "message"
+    )
+  );
+}
+
+function simulatedWinner(response) {
+  return (
+    safeSimulationResponse(response) &&
+    response.success === true &&
+    response.code ===
+      "SIMULATED_PROVIDER_ATTEMPT_RECORDED" &&
+    response.simulatedAuthorization === true
+  );
+}
+
+function blockedAuthorization(
+  response,
+  expectedCode
+) {
+  return (
+    safeSimulationResponse(response) &&
+    response.success === false &&
+    response.simulatedAuthorization === false &&
+    response.code === expectedCode
+  );
+}
+
+function concurrentRejection(response) {
+  return (
+    safeSimulationResponse(response) &&
+    response.success === false &&
+    response.simulatedAuthorization === false &&
+    CONCURRENT_REJECTION_CODES.has(
+      response.code
+    )
+  );
 }
 
 
@@ -599,7 +795,10 @@ function verifyCompleteReport(report) {
       test.providerRequestsMade !== 0 ||
       test.emailsSent !== 0 ||
       test.error !== null ||
-      test.cleanupError !== null
+      test.cleanupError !== null ||
+      test.preflightCode !==
+        "DELIVERY_PREFLIGHT_PASSED" ||
+      !Array.isArray(test.responses)
     ) {
       return false;
     }
@@ -618,19 +817,46 @@ function verifyCompleteReport(report) {
         test.retryCode !==
           "DELIVERY_ALREADY_ATTEMPTED" ||
         test.attemptCount !== 1 ||
-        test.simulatedAttempts !== 1
+        test.simulatedAttempts !== 1 ||
+        test.responses.length !== 2
+      ) {
+        return false;
+      }
+
+      const winners =
+        test.responses.filter(
+          simulatedWinner
+        );
+
+      const rejected =
+        test.responses.filter(
+          concurrentRejection
+        );
+
+      if (
+        winners.length !== 1 ||
+        rejected.length !== 1
       ) {
         return false;
       }
 
     } else {
 
+      const expectedCode =
+        EXPECTED_REJECTION_CODES[test.test];
+
       if (
+        !expectedCode ||
         test.staleSnapshotRejected !== true ||
         test.attemptCount !== 0 ||
         test.simulatedAttempts !== 0 ||
-        test.authorizationCode !==
-          test.expectedCode
+        test.authorizationCode !== expectedCode ||
+        test.expectedCode !== expectedCode ||
+        test.responses.length !== 1 ||
+        !blockedAuthorization(
+          test.responses[0],
+          expectedCode
+        )
       ) {
         return false;
       }
@@ -648,9 +874,19 @@ function verifyCompleteReport(report) {
 // ========================================
 
 export async function onRequest(context) {
+
   const { request, env } = context;
 
-  let lockAcquired = false;
+  let localLockAcquired = false;
+
+  let distributedLockAcquired = false;
+
+  let distributedLockReleased = false;
+
+  let lockAcquisitionAttempted = false;
+
+  let ownerToken = null;
+
   let suiteStarted = false;
 
   try {
@@ -664,6 +900,7 @@ export async function onRequest(context) {
       );
     }
 
+
     // Require the existing delivery secret.
 
     if (!(await authorized(request, env))) {
@@ -672,6 +909,7 @@ export async function onRequest(context) {
         401
       );
     }
+
 
     // Both automation switches must
     // explicitly remain disabled.
@@ -689,6 +927,7 @@ export async function onRequest(context) {
         503
       );
     }
+
 
     // Restrict execution to same-origin
     // requests from the private platform.
@@ -717,6 +956,7 @@ export async function onRequest(context) {
       );
     }
 
+
     // Require an authenticated owner.
 
     const access =
@@ -740,8 +980,9 @@ export async function onRequest(context) {
       );
     }
 
-    // Prevent overlapping executions
-    // inside this Worker isolate.
+
+    // Prevent overlapping execution
+    // within this Worker isolate.
 
     if (testRunning) {
       return failure(
@@ -751,38 +992,153 @@ export async function onRequest(context) {
     }
 
     testRunning = true;
-    lockAcquired = true;
 
-    // Refuse execution if any previous
-    // preflight fixtures remain.
+    localLockAcquired = true;
 
-    const existingFixtures =
-      await countExistingFixtures(env.DB);
 
-    if (existingFixtures !== 0) {
+    // Acquire the shared database lock
+    // before inspecting or creating fixtures.
+
+    lockAcquisitionAttempted = true;
+
+    const lock =
+      await acquireInternalTestLock(
+        env,
+        SUITE_NAME
+      );
+
+    if (
+      lock.success !== true ||
+      lock.acquired !== true
+    ) {
+
+      const code =
+        safeCode(lock.code) ||
+        "TEST_LOCK_ACQUISITION_ERROR";
+
       return failure(
-        "EXISTING_PREFLIGHT_FIXTURES_REQUIRE_REVIEW",
+        code,
+        code === "INTERNAL_TEST_LOCK_HELD"
+          ? 409
+          : 503,
+        {
+          distributedSuiteLockImplemented: true,
+
+          distributedLockAcquired: false,
+
+          distributedLockReleased: false,
+
+          manualReviewRequired:
+            lock.manualReviewRequired === true
+        }
+      );
+    }
+
+    distributedLockAcquired = true;
+
+    ownerToken = lock.ownerToken;
+
+
+    // Verify ownership before proceeding.
+
+    const ownershipVerified =
+      await verifyInternalTestLock(
+        env,
+        ownerToken,
+        SUITE_NAME
+      );
+
+    if (!ownershipVerified) {
+
+      return failure(
+        "TEST_LOCK_OWNERSHIP_REJECTED",
         409,
         {
-          existingFixtures,
+          distributedSuiteLockImplemented: true,
+          distributedLockAcquired: true,
+          distributedLockReleased: false,
           manualReviewRequired: true
         }
       );
     }
 
+
+    // Verify all 15 fixture categories
+    // while holding the shared lock.
+
+    const existingFixtures =
+      await countExistingFixtures(env.DB);
+
+    if (existingFixtures.total !== 0) {
+
+      return failure(
+        "EXISTING_PREFLIGHT_FIXTURES_REQUIRE_REVIEW",
+        409,
+        {
+          existingFixtures:
+            existingFixtures.total,
+
+          fixtureCounts:
+            existingFixtures.counts,
+
+          manualReviewRequired: true,
+
+          distributedSuiteLockImplemented: true,
+
+          distributedLockAcquired: true,
+
+          distributedLockReleased: false
+        }
+      );
+    }
+
+
     // Recheck switches immediately
     // before starting the suite.
 
     if (!switchesDisabled(env)) {
+
       return failure(
         "AUTOMATION_SWITCHES_MUST_BE_DISABLED",
-        409
+        409,
+        {
+          distributedSuiteLockImplemented: true,
+          distributedLockAcquired: true,
+          distributedLockReleased: false,
+          manualReviewRequired: true
+        }
       );
     }
 
+
+    // Reconfirm ownership immediately
+    // before executing the suite.
+
+    const executionOwnershipVerified =
+      await verifyInternalTestLock(
+        env,
+        ownerToken,
+        SUITE_NAME
+      );
+
+    if (!executionOwnershipVerified) {
+
+      return failure(
+        "TEST_LOCK_OWNERSHIP_REJECTED",
+        409,
+        {
+          distributedSuiteLockImplemented: true,
+          distributedLockAcquired: true,
+          distributedLockReleased: false,
+          manualReviewRequired: true
+        }
+      );
+    }
+
+
     // Pass only the database binding
     // and disabled automation switches.
-    // No provider secrets are included.
+    // No provider credentials are included.
 
     const restrictedEnv = Object.freeze({
       DB: env.DB,
@@ -803,11 +1159,20 @@ export async function onRequest(context) {
         }
       );
 
-    // Independently check fixture cleanup
-    // after the suite has finished.
+
+    // Independently verify fixture cleanup.
+
+    const remaining =
+      await countExistingFixtures(env.DB);
 
     const remainingFixtures =
-      await countExistingFixtures(env.DB);
+      remaining.total;
+
+    const databaseCleanupVerified = (
+      report?.databaseCleanupVerified === true &&
+      remainingFixtures === 0 &&
+      remaining.categoriesChecked === 15
+    );
 
     const reportVerified =
       verifyCompleteReport(report);
@@ -815,17 +1180,32 @@ export async function onRequest(context) {
     const safetySwitchesVerified =
       switchesDisabled(env);
 
-    const success = Boolean(
+    const lockOwnershipVerified =
+      await verifyInternalTestLock(
+        env,
+        ownerToken,
+        SUITE_NAME
+      );
+
+
+    // Every safety condition must pass
+    // before the lock can be released.
+
+    const verifiedSuccess = Boolean(
       reportVerified &&
-      remainingFixtures === 0 &&
-      safetySwitchesVerified
+      databaseCleanupVerified &&
+      safetySwitchesVerified &&
+      lockOwnershipVerified
     );
 
-    return jsonResponse({
 
-      success,
+    // Construct the sanitized response.
 
-      code: success
+    const result = {
+
+      success: verifiedSuccess,
+
+      code: verifiedSuccess
         ? "PREFLIGHT_CONTENTION_TESTS_PASSED"
         : "PREFLIGHT_CONTENTION_TESTS_FAILED",
 
@@ -877,19 +1257,40 @@ export async function onRequest(context) {
 
       remainingFixtures,
 
-      databaseCleanupVerified:
-        report?.databaseCleanupVerified === true &&
-        remainingFixtures === 0,
+      fixtureCounts:
+        remaining.counts,
+
+      fixtureCategoriesChecked:
+        remaining.categoriesChecked,
+
+      databaseCleanupVerified,
 
       safetySwitchesVerified,
 
       reportVerified,
 
-      distributedSuiteLockImplemented: false,
+      distributedSuiteLockImplemented:
+        true,
+
+      distributedLockAcquired:
+        true,
+
+      distributedLockReleased:
+        false,
+
+      lockOwnershipVerified,
+
+      lockCode:
+        null,
 
       manualReviewRequired:
-        !success ||
+        !verifiedSuccess ||
         report?.manualReviewRequired !== false,
+
+      reportedTestCount:
+        Array.isArray(report?.tests)
+          ? report.tests.length
+          : null,
 
       tests:
         Array.isArray(report?.tests)
@@ -904,12 +1305,83 @@ export async function onRequest(context) {
           : safeCode(report.error) ||
             "UNRECOGNIZED_SUITE_ERROR"
 
-    }, success ? 200 : 409);
+    };
+
+
+    // Retain the lock after failed
+    // or uncertain execution.
+
+    if (!verifiedSuccess) {
+
+      result.success = false;
+
+      result.manualReviewRequired = true;
+
+      result.lockCode =
+        "TEST_LOCK_RETAINED_FOR_REVIEW";
+
+      return jsonResponse(result, 409);
+    }
+
+
+    // Release only after successful
+    // execution and verified cleanup.
+
+    const release =
+      await releaseInternalTestLock(
+        env,
+        ownerToken,
+        SUITE_NAME,
+        {
+          executionCompleted: true,
+
+          databaseCleanupVerified:
+            databaseCleanupVerified,
+
+          manualReviewRequired: false
+        }
+      );
+
+    result.lockCode =
+      safeCode(release.code);
+
+    if (
+      release.success !== true ||
+      release.released !== true
+    ) {
+
+      result.success = false;
+
+      result.code =
+        "PREFLIGHT_CONTENTION_LOCK_RELEASE_FAILED";
+
+      result.manualReviewRequired = true;
+
+      result.distributedLockReleased = false;
+
+      return jsonResponse(result, 409);
+    }
+
+    distributedLockReleased = true;
+
+    result.distributedLockReleased = true;
+
+    result.manualReviewRequired = false;
+
+
+    // All eight tests passed and the
+    // shared lock was safely released.
+
+    return jsonResponse(result, 200);
 
   } catch {
 
     // Do not expose database errors,
-    // credentials or internal stack traces.
+    // credentials or lock ownership tokens.
+
+    console.error(
+      "Internal preflight contention endpoint failed."
+    );
 
     return jsonResponse({
 
@@ -929,6 +1401,15 @@ export async function onRequest(context) {
       deliveryEnabled:
         env?.EMAIL_DELIVERY_ENABLED === "true",
 
+      distributedSuiteLockImplemented:
+        true,
+
+      distributedLockAcquired:
+        distributedLockAcquired,
+
+      distributedLockReleased:
+        distributedLockReleased,
+
       providerRequestsMade:
         suiteStarted ? null : 0,
 
@@ -936,15 +1417,22 @@ export async function onRequest(context) {
         suiteStarted ? null : 0,
 
       manualReviewRequired:
+        lockAcquisitionAttempted ||
         suiteStarted
 
     }, 500);
 
   } finally {
 
-    if (lockAcquired) {
+    // Clear only the local isolate lock.
+    // Never automatically release the
+    // distributed lock from finally.
+
+    if (localLockAcquired) {
       testRunning = false;
     }
+
+    ownerToken = null;
 
   }
 }
