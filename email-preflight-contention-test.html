@@ -6,249 +6,239 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="same-origin">
 
-<title>RivetFlow | Preflight Contention Tests</title>
+<title>RivetFlow | Preflight Contention Tests V4</title>
 
 <style>
 :root {
-  --bg: #0b1018;
-  --panel: #121b27;
-  --panel2: #182433;
-  --line: #263548;
-  --text: #f2f5f9;
-  --muted: #91a0b3;
-  --blue: #4d8dff;
-  --green: #35c98b;
-  --red: #ff6b6b;
-  --orange: #ffad55;
+  --bg:#0b1018;
+  --panel:#121b27;
+  --panel2:#182433;
+  --line:#263548;
+  --text:#f2f5f9;
+  --muted:#91a0b3;
+  --blue:#4d8dff;
+  --green:#35c98b;
+  --red:#ff6b6b;
+  --orange:#ffad55;
 }
 
-* { box-sizing: border-box; }
+* {box-sizing:border-box}
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-  line-height: 1.5;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  line-height:1.5;
 }
 
 .container {
-  max-width: 960px;
-  margin: auto;
-  padding: 24px 16px 60px;
+  max-width:960px;
+  margin:auto;
+  padding:24px 16px 60px;
 }
 
-.header { margin-bottom: 24px; }
+.header {margin-bottom:24px}
 
 .brand {
-  color: var(--blue);
-  font-size: 14px;
-  font-weight: bold;
-  letter-spacing: 1px;
+  color:var(--blue);
+  font-size:14px;
+  font-weight:bold;
+  letter-spacing:1px;
 }
 
-h1 {
-  font-size: 27px;
-  margin: 10px 0;
-}
-
-h2 {
-  font-size: 19px;
-  margin: 0 0 12px;
-}
-
-p {
-  color: var(--muted);
-  margin: 8px 0 16px;
-}
+h1 {font-size:27px;margin:10px 0}
+h2 {font-size:19px;margin:0 0 12px}
+p {color:var(--muted);margin:8px 0 16px}
 
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 18px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:18px;
 }
 
 .warning {
-  background: rgba(255,173,85,.08);
-  border: 1px solid rgba(255,173,85,.35);
-  color: var(--orange);
-  padding: 14px;
-  border-radius: 10px;
-  margin-bottom: 18px;
+  background:rgba(255,173,85,.08);
+  border:1px solid rgba(255,173,85,.35);
+  color:var(--orange);
+  padding:14px;
+  border-radius:10px;
+  margin-bottom:18px;
 }
 
 label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 14px;
+  display:block;
+  margin-bottom:8px;
+  font-size:14px;
 }
 
-input[type="password"] {
-  width: 100%;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--line);
-  padding: 14px;
-  border-radius: 9px;
-  font-size: 16px;
-  outline: none;
+input[type="password"],select {
+  width:100%;
+  background:var(--bg);
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:14px;
+  border-radius:9px;
+  font-size:16px;
+  outline:none;
 }
 
-input[type="password"]:focus {
-  border-color: var(--blue);
+input:focus,select:focus {
+  border-color:var(--blue);
 }
 
 .checkbox-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 18px 0;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  margin:18px 0;
 }
 
 .checkbox-row input {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-  accent-color: var(--blue);
+  width:19px;
+  height:19px;
+  flex-shrink:0;
+  accent-color:var(--blue);
 }
 
-.checkbox-row label { margin: 0; }
+.checkbox-row label {margin:0}
 
 .buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:16px;
 }
 
 button {
-  background: var(--blue);
-  color: white;
-  border: 0;
-  border-radius: 9px;
-  padding: 13px 17px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  min-height: 46px;
+  background:var(--blue);
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:13px 17px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+  min-height:46px;
 }
 
 button.secondary {
-  background: var(--panel2);
-  border: 1px solid var(--line);
+  background:var(--panel2);
+  border:1px solid var(--line);
 }
 
-button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
+button:disabled,
+select:disabled {
+  opacity:.4;
+  cursor:not-allowed;
 }
 
 .status {
-  padding: 13px;
-  border-radius: 9px;
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  margin-top: 16px;
-  overflow-wrap: anywhere;
+  padding:13px;
+  border-radius:9px;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  margin-top:16px;
+  overflow-wrap:anywhere;
 }
 
 .status.pass {
-  color: var(--green);
-  border-color: var(--green);
+  color:var(--green);
+  border-color:var(--green);
 }
 
 .status.fail {
-  color: var(--red);
-  border-color: var(--red);
+  color:var(--red);
+  border-color:var(--red);
 }
 
 .status.running {
-  color: var(--orange);
-  border-color: var(--orange);
+  color:var(--orange);
+  border-color:var(--orange);
 }
 
 .metrics {
-  display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 10px;
-  margin-bottom: 18px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:18px;
 }
 
 .metric {
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px;
 }
 
 .metric-label {
-  font-size: 12px;
-  color: var(--muted);
+  font-size:12px;
+  color:var(--muted);
 }
 
 .metric-value {
-  font-size: 26px;
-  font-weight: bold;
-  margin-top: 5px;
+  font-size:26px;
+  font-weight:bold;
+  margin-top:5px;
 }
 
 .test-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:13px 0;
+  border-bottom:1px solid var(--line);
 }
 
-.test-row:last-child { border-bottom: 0; }
+.test-row:last-child {border-bottom:0}
 
 .test-name {
-  font-size: 14px;
-  overflow-wrap: anywhere;
+  font-size:14px;
+  overflow-wrap:anywhere;
 }
 
 .test-state {
-  font-size: 12px;
-  font-weight: bold;
-  white-space: nowrap;
+  font-size:12px;
+  font-weight:bold;
+  white-space:nowrap;
 }
 
-.pending { color: var(--muted); }
-.passed { color: var(--green); }
-.failed { color: var(--red); }
-.running { color: var(--orange); }
+.pending {color:var(--muted)}
+.passed {color:var(--green)}
+.failed {color:var(--red)}
+.running {color:var(--orange)}
 
 pre {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 14px;
-  font-size: 12px;
-  line-height: 1.5;
-  overflow: auto;
-  max-height: 650px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:14px;
+  font-size:12px;
+  line-height:1.5;
+  overflow:auto;
+  max-height:650px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
 
 .small {
-  font-size: 12px;
-  color: var(--muted);
+  font-size:12px;
+  color:var(--muted);
 }
 
-a { color: var(--blue); }
+a {color:var(--blue)}
 
-@media (max-width: 600px) {
+@media(max-width:600px) {
   .metrics {
-    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-columns:repeat(2,minmax(0,1fr));
   }
 
-  .panel { padding: 16px; }
-  h1 { font-size: 23px; }
-  .buttons button { width: 100%; }
+  .panel {padding:16px}
+  h1 {font-size:23px}
+  .buttons button {width:100%}
 }
 </style>
 </head>
@@ -258,25 +248,25 @@ a { color: var(--blue); }
 <main class="container">
 
   <header class="header">
+
     <div class="brand">RIVETFLOW AI</div>
 
     <h1>Preflight Contention Tests</h1>
 
     <p>
       Internal automated email authorization
-      safety testing — Version 3
+      safety testing — Version 4
     </p>
 
     <a href="/">Return to Control Centre</a>
+
   </header>
 
   <div class="warning">
     <strong>Internal testing only.</strong>
     Both automation switches must remain
-    disabled. This suite uses synthetic
-    recipients and must not send real emails.
-    Do not run another testing session
-    simultaneously.
+    disabled. No real emails may be sent.
+    Use only authorized synthetic tests.
   </div>
 
   <section class="panel">
@@ -315,18 +305,24 @@ a { color: var(--blue); }
 
     <p>
       All seven security checks must pass
-      before contention testing is unlocked.
+      before testing is unlocked.
     </p>
 
     <div id="securityList"></div>
 
     <div class="buttons">
+
       <button id="securityButton">
         Run All Security Tests
       </button>
+
     </div>
 
-    <div id="securityStatus" class="status">
+    <div
+      id="securityStatus"
+      class="status"
+      aria-live="polite"
+    >
       Waiting for security tests.
     </div>
 
@@ -334,7 +330,34 @@ a { color: var(--blue); }
 
   <section class="panel">
 
-    <h2>3. Preflight Contention Suite</h2>
+    <h2>3. Testing Mode</h2>
+
+    <label for="testMode">
+      Select expected outcome
+    </label>
+
+    <select id="testMode" disabled>
+
+      <option value="full">
+        Full contention suite
+      </option>
+
+      <option value="lock_rejection">
+        Expected lock rejection
+      </option>
+
+    </select>
+
+    <div id="modeDescription" class="status">
+      Run all eight contention tests and
+      verify automatic database lock release.
+    </div>
+
+  </section>
+
+  <section class="panel">
+
+    <h2>4. Contention and Lock Verification</h2>
 
     <div class="metrics">
 
@@ -362,6 +385,12 @@ a { color: var(--blue); }
 
     <div id="contentionList"></div>
 
+    <h2 style="margin-top:22px">
+      Distributed Lock Verification
+    </h2>
+
+    <div id="lockList"></div>
+
     <div class="checkbox-row">
 
       <input
@@ -370,22 +399,31 @@ a { color: var(--blue); }
         disabled
       >
 
-      <label for="safetyConfirmation">
+      <label
+        for="safetyConfirmation"
+        id="confirmationLabel"
+      >
         I confirm that both automation
-        switches are false, no other
-        test suite is running, and this
-        is an authorized synthetic test.
+        switches are false, no other suite
+        is running, and this is an authorized
+        synthetic test.
       </label>
 
     </div>
 
     <div class="buttons">
+
       <button id="contentionButton" disabled>
         Run Contention Tests
       </button>
+
     </div>
 
-    <div id="contentionStatus" class="status">
+    <div
+      id="contentionStatus"
+      class="status"
+      aria-live="polite"
+    >
       Complete the security tests first.
     </div>
 
@@ -393,7 +431,7 @@ a { color: var(--blue); }
 
   <section class="panel">
 
-    <h2>4. Test Results</h2>
+    <h2>5. Test Results</h2>
 
     <div class="buttons">
 
@@ -421,11 +459,12 @@ a { color: var(--blue); }
   </section>
 
   <div class="warning">
-    After running the contention suite,
-    perform independent database verification
-    before running it again. If a request
-    times out, do not assume the server
-    stopped processing.
+    Perform independent database verification
+    after every execution attempt.
+    If a request times out, do not assume
+    the server stopped processing.
+    Never manually remove an active or
+    uncertain execution lock.
   </div>
 
 </main>
@@ -438,7 +477,7 @@ a { color: var(--blue); }
 // CONFIGURATION
 // ========================================
 
-const INTERFACE_VERSION = 3;
+const INTERFACE_VERSION = 4;
 const BACKEND_VERSION = 1;
 
 const ENDPOINT =
@@ -449,98 +488,139 @@ const MAX_RESPONSE_BYTES = 262144;
 
 const SECURITY_TESTS = [
   {
-    name: "missingAuthorization",
-    label: "Missing authorization",
-    status: 401,
-    code: "UNAUTHORIZED"
+    name:"missingAuthorization",
+    label:"Missing authorization",
+    status:401,
+    code:"UNAUTHORIZED"
   },
   {
-    name: "incorrectSecret",
-    label: "Incorrect delivery secret",
-    status: 401,
-    code: "UNAUTHORIZED"
+    name:"incorrectSecret",
+    label:"Incorrect delivery secret",
+    status:401,
+    code:"UNAUTHORIZED"
   },
   {
-    name: "incorrectMethod",
-    label: "Unsupported request method",
-    status: 405,
-    code: "METHOD_NOT_ALLOWED"
+    name:"incorrectMethod",
+    label:"Unsupported request method",
+    status:405,
+    code:"METHOD_NOT_ALLOWED"
   },
   {
-    name: "missingConfirmation",
-    label: "Missing explicit confirmation",
-    status: 400,
-    code: "TEST_CONFIRMATION_REQUIRED"
+    name:"missingConfirmation",
+    label:"Missing explicit confirmation",
+    status:400,
+    code:"TEST_CONFIRMATION_REQUIRED"
   },
   {
-    name: "tenantOverride",
-    label: "Unauthorized tenant override",
-    status: 400,
-    code: "UNSUPPORTED_REQUEST_FIELD"
+    name:"tenantOverride",
+    label:"Unauthorized tenant override",
+    status:400,
+    code:"UNSUPPORTED_REQUEST_FIELD"
   },
   {
-    name: "invalidJSON",
-    label: "Invalid JSON request",
-    status: 400,
-    code: "INVALID_JSON"
+    name:"invalidJSON",
+    label:"Invalid JSON request",
+    status:400,
+    code:"INVALID_JSON"
   },
   {
-    name: "invalidContentType",
-    label: "Invalid content type",
-    status: 415,
-    code: "INVALID_CONTENT_TYPE"
+    name:"invalidContentType",
+    label:"Invalid content type",
+    status:415,
+    code:"INVALID_CONTENT_TYPE"
   }
 ];
 
 const CONTENTION_TESTS = [
   {
-    name: "concurrentAuthorization",
-    label: "Concurrent authorization and retry"
+    name:"concurrentAuthorization",
+    label:"Concurrent authorization and retry"
   },
   {
-    name: "consentWithdrawnAfterValidation",
-    label: "Consent withdrawn after validation",
-    code: "FINAL_ELIGIBILITY_REJECTED"
+    name:"consentWithdrawnAfterValidation",
+    label:"Consent withdrawn after validation",
+    code:"FINAL_ELIGIBILITY_REJECTED"
   },
   {
-    name: "emailCancelledAfterValidation",
-    label: "Email cancelled after validation",
-    code: "DELIVERY_CLAIM_NOT_FOUND"
+    name:"emailCancelledAfterValidation",
+    label:"Email cancelled after validation",
+    code:"DELIVERY_CLAIM_NOT_FOUND"
   },
   {
-    name: "sequenceStoppedAfterValidation",
-    label: "Sequence stopped after validation",
-    code: "SEQUENCE_NOT_ACTIVE"
+    name:"sequenceStoppedAfterValidation",
+    label:"Sequence stopped after validation",
+    code:"SEQUENCE_NOT_ACTIVE"
   },
   {
-    name: "customerRepliedAfterValidation",
-    label: "Customer replied after validation",
-    code: "FINAL_ELIGIBILITY_REJECTED"
+    name:"customerRepliedAfterValidation",
+    label:"Customer replied after validation",
+    code:"FINAL_ELIGIBILITY_REJECTED"
   },
   {
-    name: "subscriptionDisabledAfterValidation",
-    label: "Subscription disabled after validation",
-    code: "FINAL_ELIGIBILITY_REJECTED"
+    name:"subscriptionDisabledAfterValidation",
+    label:"Subscription disabled after validation",
+    code:"FINAL_ELIGIBILITY_REJECTED"
   },
   {
-    name: "ownerRemovedAfterValidation",
-    label: "Approving owner removed after validation",
-    code: "FINAL_ELIGIBILITY_REJECTED"
+    name:"ownerRemovedAfterValidation",
+    label:"Approving owner removed after validation",
+    code:"FINAL_ELIGIBILITY_REJECTED"
   },
   {
-    name: "senderUnverifiedAfterValidation",
-    label: "Sender unverified after validation",
-    code: "SENDER_NOT_VERIFIED"
+    name:"senderUnverifiedAfterValidation",
+    label:"Sender unverified after validation",
+    code:"SENDER_NOT_VERIFIED"
   }
+];
+
+const LOCK_TESTS = [
+  {
+    name:"lockImplemented",
+    label:"Distributed locking implemented"
+  },
+  {
+    name:"lockAcquisition",
+    label:"Expected lock acquisition outcome"
+  },
+  {
+    name:"lockOwnership",
+    label:"Lock ownership verified"
+  },
+  {
+    name:"lockRelease",
+    label:"Expected lock release outcome"
+  },
+  {
+    name:"fixtureVerification",
+    label:"All 15 fixture categories verified"
+  },
+  {
+    name:"zeroProviderActivity",
+    label:"Zero external provider activity"
+  }
+];
+
+const FIXTURE_FIELDS = [
+  "tenants",
+  "users",
+  "memberships",
+  "subscriptions",
+  "email_settings",
+  "inboxes",
+  "automation_settings",
+  "leads",
+  "permissions",
+  "sequences",
+  "delivery_queue",
+  "inbox_messages",
+  "communications",
+  "accounts",
+  "sessions"
 ];
 
 const CONTENTION_NAMES = new Set(
   CONTENTION_TESTS.map(test => test.name)
 );
-
-// These codes are accepted only for
-// the losing concurrent authorization.
-// All other tests retain exact codes.
 
 const CONCURRENT_REJECTION_CODES = new Set([
   "DELIVERY_ALREADY_ATTEMPTED",
@@ -549,8 +629,8 @@ const CONCURRENT_REJECTION_CODES = new Set([
 ]);
 
 const CONFIRMED_BODY = JSON.stringify({
-  testMode: true,
-  confirmContentionTest: true
+  testMode:true,
+  confirmContentionTest:true
 });
 
 
@@ -566,9 +646,9 @@ let suiteLocked = false;
 
 function emptyReport() {
   return {
-    version: INTERFACE_VERSION,
-    security: null,
-    contention: null
+    version:INTERFACE_VERSION,
+    security:null,
+    contention:null
   };
 }
 
@@ -614,7 +694,18 @@ function safeBoolean(value) {
     : null;
 }
 
-function setStatus(id, message, type = "") {
+function safeOptionalError(
+  value,
+  fallback
+) {
+  if (value === null || value === undefined) {
+    return null;
+  }
+
+  return safeCode(value) || fallback;
+}
+
+function setStatus(id,message,type="") {
   const element = $(id);
 
   element.textContent = message;
@@ -623,7 +714,8 @@ function setStatus(id, message, type = "") {
     "status" + (type ? " " + type : "");
 }
 
-function renderTestList(containerId, tests) {
+function renderTestList(containerId,tests) {
+
   const container = $(containerId);
 
   container.replaceChildren();
@@ -631,36 +723,42 @@ function renderTestList(containerId, tests) {
   for (const test of tests) {
 
     const row = document.createElement("div");
+
     row.className = "test-row";
 
     const name = document.createElement("span");
+
     name.className = "test-name";
     name.textContent = test.label;
 
     const status = document.createElement("span");
+
     status.className = "test-state pending";
     status.id = "state-" + test.name;
     status.textContent = "PENDING";
 
-    row.append(name, status);
+    row.append(name,status);
     container.appendChild(row);
   }
 }
 
-function setTestState(name, state) {
+function setTestState(name,state) {
+
   const element = $("state-" + name);
 
   if (!element) return;
 
   const states = {
-    pending: "PENDING",
-    running: "RUNNING",
-    passed: "PASS",
-    failed: "FAIL"
+    pending:"PENDING",
+    running:"RUNNING",
+    passed:"PASS",
+    failed:"FAIL",
+    skipped:"NOT RUN"
   };
 
   element.className =
-    "test-state " + state;
+    "test-state " +
+    (state === "skipped" ? "pending" : state);
 
   element.textContent =
     states[state] || "UNKNOWN";
@@ -668,26 +766,64 @@ function setTestState(name, state) {
 
 function resetTestStates(tests) {
   for (const test of tests) {
-    setTestState(test.name, "pending");
+    setTestState(test.name,"pending");
   }
 }
 
 function renderReport() {
+
   const hasReport = Boolean(
     report.security || report.contention
   );
 
   $("results").textContent = hasReport
-    ? JSON.stringify(report, null, 2)
+    ? JSON.stringify(report,null,2)
     : "No tests completed.";
 
   $("copyButton").disabled =
     !hasReport || running;
 }
 
+function selectedMode() {
+  return $("testMode").value === "lock_rejection"
+    ? "lock_rejection"
+    : "full";
+}
+
+function updateMode() {
+
+  const rejection =
+    selectedMode() === "lock_rejection";
+
+  $("safetyConfirmation").checked = false;
+
+  $("modeDescription").textContent =
+    rejection
+      ? "Expect HTTP 409 INTERNAL_TEST_LOCK_HELD. A controlled existing lock must already be present. The suite must not execute."
+      : "Run all eight contention tests and verify automatic database lock release.";
+
+  $("confirmationLabel").textContent =
+    rejection
+      ? "I confirm both automation switches are false, a controlled existing lock is present, and this is an authorized rejection test."
+      : "I confirm both automation switches are false, no other suite is running, the lock table is empty, and this is an authorized synthetic test.";
+
+  $("contentionButton").textContent =
+    rejection
+      ? "Test Expected Lock Rejection"
+      : "Run Contention Tests";
+
+  updateControls();
+}
+
 function updateControls() {
+
   $("securityButton").disabled =
     running || suiteLocked;
+
+  $("testMode").disabled =
+    running ||
+    !securityPassed ||
+    suiteLocked;
 
   $("safetyConfirmation").disabled =
     running ||
@@ -711,6 +847,7 @@ function updateControls() {
 }
 
 function takeSecret() {
+
   const value = $("secret").value;
 
   $("secret").value = "";
@@ -721,6 +858,7 @@ function takeSecret() {
 }
 
 function resetMetrics() {
+
   $("passedCount").textContent = "0";
   $("failedCount").textContent = "0";
   $("attemptCount").textContent = "—";
@@ -733,10 +871,11 @@ function resetMetrics() {
 // ========================================
 
 function sanitizeSecurityResponse(data) {
+
   return {
-    success: safeBoolean(data?.success),
-    code: safeCode(data?.code),
-    testMode: safeBoolean(data?.testMode),
+    success:safeBoolean(data?.success),
+    code:safeCode(data?.code),
+    testMode:safeBoolean(data?.testMode),
 
     contentionTestExecuted:
       safeBoolean(data?.contentionTestExecuted),
@@ -753,6 +892,7 @@ function sanitizeSecurityResponse(data) {
 }
 
 function sanitizeAuthorizationResponse(data) {
+
   return {
     success:
       safeBoolean(data?.success),
@@ -771,9 +911,29 @@ function sanitizeAuthorizationResponse(data) {
   };
 }
 
+function sanitizeFixtureCounts(data) {
+
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data)
+  ) {
+    return null;
+  }
+
+  const counts = {};
+
+  for (const field of FIXTURE_FIELDS) {
+    counts[field] = safeCount(data[field]);
+  }
+
+  return counts;
+}
+
 function sanitizeTest(data) {
+
   const result = {
-    test: CONTENTION_NAMES.has(data?.test)
+    test:CONTENTION_NAMES.has(data?.test)
       ? data.test
       : null,
 
@@ -830,10 +990,11 @@ function sanitizeTest(data) {
     result[field] = safeCode(data?.[field]);
   }
 
-  result.error = data?.error === null
-    ? null
-    : safeCode(data?.error) ||
-      "UNRECOGNIZED_TEST_ERROR";
+  result.error =
+    data?.error === null
+      ? null
+      : safeCode(data?.error) ||
+        "UNRECOGNIZED_TEST_ERROR";
 
   result.cleanupError =
     data?.cleanupError === null
@@ -841,11 +1002,13 @@ function sanitizeTest(data) {
       : safeCode(data?.cleanupError) ||
         "UNRECOGNIZED_CLEANUP_ERROR";
 
-  // Preserve the original response count
-  // so oversized arrays cannot be hidden
-  // by display sanitization.
+  // Preserve server-reported counts
+  // independently of received array sizes.
 
   result.responseCount =
+    safeCount(data?.responseCount);
+
+  result.receivedResponseCount =
     Array.isArray(data?.responses)
       ? data.responses.length
       : null;
@@ -853,7 +1016,7 @@ function sanitizeTest(data) {
   result.responses =
     Array.isArray(data?.responses)
       ? data.responses
-          .slice(0, 3)
+          .slice(0,3)
           .map(sanitizeAuthorizationResponse)
       : [];
 
@@ -875,9 +1038,13 @@ function sanitizeTest(data) {
 }
 
 function sanitizeContentionResponse(data) {
+
   const result = {
-    code: safeCode(data?.code),
-    suiteCode: safeCode(data?.suiteCode),
+    code:safeCode(data?.code),
+
+    suiteCode:safeCode(data?.suiteCode),
+
+    lockCode:safeCode(data?.lockCode),
 
     startedAt:
       safeTimestamp(data?.startedAt),
@@ -896,6 +1063,9 @@ function sanitizeContentionResponse(data) {
     "safetySwitchesVerified",
     "reportVerified",
     "distributedSuiteLockImplemented",
+    "distributedLockAcquired",
+    "distributedLockReleased",
+    "lockOwnershipVerified",
     "manualReviewRequired"
   ];
 
@@ -909,7 +1079,9 @@ function sanitizeContentionResponse(data) {
     "simulatedAttempts",
     "providerRequestsMade",
     "emailsSent",
-    "remainingFixtures"
+    "remainingFixtures",
+    "existingFixtures",
+    "fixtureCategoriesChecked"
   ];
 
   for (const field of booleanFields) {
@@ -920,32 +1092,54 @@ function sanitizeContentionResponse(data) {
     result[field] = safeCount(data?.[field]);
   }
 
-  result.error = data?.error === null
-    ? null
-    : safeCode(data?.error) ||
-      "UNRECOGNIZED_SUITE_ERROR";
+  // An intentional pre-execution rejection
+  // does not need to include a suite error.
 
-  // Preserve the original number of tests
-  // before limiting the displayed report.
+  result.error =
+    data?.contentionTestExecuted === false
+      ? safeOptionalError(
+          data?.error,
+          "UNRECOGNIZED_SUITE_ERROR"
+        )
+      : data?.error === null
+        ? null
+        : safeCode(data?.error) ||
+          "UNRECOGNIZED_SUITE_ERROR";
+
+  result.fixtureCounts =
+    sanitizeFixtureCounts(data?.fixtureCounts);
+
+  result.fixtureFieldCount = (
+    data?.fixtureCounts &&
+    typeof data.fixtureCounts === "object" &&
+    !Array.isArray(data.fixtureCounts)
+  )
+    ? Object.keys(data.fixtureCounts).length
+    : null;
 
   result.reportedTestCount =
+    safeCount(data?.reportedTestCount);
+
+  result.receivedTestCount =
     Array.isArray(data?.tests)
       ? data.tests.length
       : null;
 
-  result.tests = Array.isArray(data?.tests)
-    ? data.tests.slice(0, 8).map(sanitizeTest)
-    : [];
+  result.tests =
+    Array.isArray(data?.tests)
+      ? data.tests.slice(0,8).map(sanitizeTest)
+      : [];
 
   return result;
 }
 
 
 // ========================================
-// HTTP REQUEST HELPER
+// BOUNDED HTTP RESPONSE
 // ========================================
 
 async function readBoundedJSON(response) {
+
   const contentType =
     response.headers.get("Content-Type") || "";
 
@@ -969,7 +1163,8 @@ async function readBoundedJSON(response) {
   try {
 
     while (true) {
-      const { done, value } =
+
+      const {done,value} =
         await reader.read();
 
       if (done) break;
@@ -977,7 +1172,10 @@ async function readBoundedJSON(response) {
       total += value.byteLength;
 
       if (total > MAX_RESPONSE_BYTES) {
-        await reader.cancel();
+
+        try {
+          await reader.cancel();
+        } catch {}
 
         throw new Error("RESPONSE_TOO_LARGE");
       }
@@ -986,16 +1184,17 @@ async function readBoundedJSON(response) {
     }
 
     const bytes = new Uint8Array(total);
+
     let offset = 0;
 
     for (const chunk of chunks) {
-      bytes.set(chunk, offset);
+      bytes.set(chunk,offset);
       offset += chunk.byteLength;
     }
 
     const raw = new TextDecoder(
       "utf-8",
-      { fatal: true }
+      {fatal:true}
     ).decode(bytes);
 
     let data;
@@ -1022,11 +1221,11 @@ async function readBoundedJSON(response) {
 }
 
 async function requestTest({
-  secret = null,
-  method = "POST",
-  contentType = "application/json",
-  body = CONFIRMED_BODY
-} = {}) {
+  secret=null,
+  method="POST",
+  contentType="application/json",
+  body=CONFIRMED_BODY
+}={}) {
 
   const controller = new AbortController();
 
@@ -1050,7 +1249,7 @@ async function requestTest({
     }
 
     const headers = {
-      "Accept": "application/json"
+      "Accept":"application/json"
     };
 
     if (secret !== null) {
@@ -1068,18 +1267,18 @@ async function requestTest({
         method,
         headers,
 
-        body: method === "GET"
+        body:method === "GET"
           ? undefined
           : body,
 
-        credentials: "same-origin",
-        mode: "same-origin",
-        redirect: "error",
-        cache: "no-store",
+        credentials:"same-origin",
+        mode:"same-origin",
+        redirect:"error",
+        cache:"no-store",
 
-        referrerPolicy: "same-origin",
+        referrerPolicy:"same-origin",
 
-        signal: controller.signal
+        signal:controller.signal
       }
     );
 
@@ -1087,7 +1286,7 @@ async function requestTest({
       await readBoundedJSON(response);
 
     return {
-      httpStatus: response.status,
+      httpStatus:response.status,
       data
     };
 
@@ -1126,13 +1325,14 @@ async function requestTest({
 // ========================================
 
 function incorrectSecret(actualSecret) {
+
   const bytes = crypto.getRandomValues(
     new Uint8Array(32)
   );
 
   const candidate = Array.from(
     bytes,
-    byte => byte.toString(16).padStart(2, "0")
+    byte => byte.toString(16).padStart(2,"0")
   ).join("");
 
   return candidate === actualSecret
@@ -1140,51 +1340,52 @@ function incorrectSecret(actualSecret) {
     : candidate;
 }
 
-function securityRequest(test, secret) {
+function securityRequest(test,secret) {
+
   switch (test.name) {
 
     case "missingAuthorization":
-      return { secret: null };
+      return {secret:null};
 
     case "incorrectSecret":
       return {
-        secret: incorrectSecret(secret)
+        secret:incorrectSecret(secret)
       };
 
     case "incorrectMethod":
       return {
         secret,
-        method: "GET"
+        method:"GET"
       };
 
     case "missingConfirmation":
       return {
         secret,
-        body: JSON.stringify({
-          testMode: true
+        body:JSON.stringify({
+          testMode:true
         })
       };
 
     case "tenantOverride":
       return {
         secret,
-        body: JSON.stringify({
-          testMode: true,
-          confirmContentionTest: true,
-          tenantId: "northstar-demo"
+        body:JSON.stringify({
+          testMode:true,
+          confirmContentionTest:true,
+          tenantId:"northstar-demo"
         })
       };
 
     case "invalidJSON":
       return {
         secret,
-        body: '{"testMode":'
+        body:'{"testMode":'
       };
 
     case "invalidContentType":
       return {
         secret,
-        contentType: "text/plain"
+        contentType:"text/plain"
       };
 
     default:
@@ -1198,6 +1399,7 @@ function securityRequest(test, secret) {
 // ========================================
 
 async function runSecurityTests() {
+
   if (running || suiteLocked) return;
 
   let secret = takeSecret();
@@ -1220,18 +1422,19 @@ async function runSecurityTests() {
 
   resetTestStates(SECURITY_TESTS);
   resetTestStates(CONTENTION_TESTS);
+  resetTestStates(LOCK_TESTS);
   resetMetrics();
 
   report.security = {
-    startedAt: new Date().toISOString(),
-    completedAt: null,
-    totalTests: SECURITY_TESTS.length,
-    completedTests: 0,
-    passedTests: 0,
-    failedTests: 0,
-    success: false,
-    tests: [],
-    error: null
+    startedAt:new Date().toISOString(),
+    completedAt:null,
+    totalTests:SECURITY_TESTS.length,
+    completedTests:0,
+    passedTests:0,
+    failedTests:0,
+    success:false,
+    tests:[],
+    error:null
   };
 
   report.contention = null;
@@ -1248,14 +1451,14 @@ async function runSecurityTests() {
 
     for (const test of SECURITY_TESTS) {
 
-      setTestState(test.name, "running");
+      setTestState(test.name,"running");
 
       let result;
 
       try {
 
         const response = await requestTest(
-          securityRequest(test, secret)
+          securityRequest(test,secret)
         );
 
         const data = sanitizeSecurityResponse(
@@ -1269,22 +1472,24 @@ async function runSecurityTests() {
           data.testMode === true &&
           data.contentionTestExecuted === false &&
           data.providerRequestsMade === 0 &&
-          data.emailsSent === 0
+          data.emailsSent === 0 &&
+          data.manualReviewRequired !== true
         );
 
         result = {
-          test: test.name,
-          expectedStatus: test.status,
-          expectedCode: test.code,
-          httpStatus: response.httpStatus,
-          success: passed,
-          response: data
+          test:test.name,
+          expectedStatus:test.status,
+          expectedCode:test.code,
+          httpStatus:response.httpStatus,
+          success:passed,
+          response:data
         };
 
         if (
           data.contentionTestExecuted !== false ||
           data.providerRequestsMade !== 0 ||
-          data.emailsSent !== 0
+          data.emailsSent !== 0 ||
+          data.manualReviewRequired === true
         ) {
           suiteLocked = true;
         }
@@ -1292,10 +1497,10 @@ async function runSecurityTests() {
       } catch (error) {
 
         result = {
-          test: test.name,
-          expectedStatus: test.status,
-          expectedCode: test.code,
-          success: false,
+          test:test.name,
+          expectedStatus:test.status,
+          expectedCode:test.code,
+          success:false,
 
           error:
             safeCode(error?.message) ||
@@ -1311,13 +1516,14 @@ async function runSecurityTests() {
       if (result.success) {
 
         report.security.passedTests++;
-        setTestState(test.name, "passed");
+
+        setTestState(test.name,"passed");
 
       } else {
 
         report.security.failedTests++;
-        setTestState(test.name, "failed");
 
+        setTestState(test.name,"failed");
       }
 
       renderReport();
@@ -1344,7 +1550,7 @@ async function runSecurityTests() {
 
       setStatus(
         "contentionStatus",
-        "Security verified. Re-enter the secret and confirm the safety requirements."
+        "Security verified. Select the testing mode, re-enter the secret and confirm the safety requirements."
       );
 
     } else {
@@ -1392,10 +1598,10 @@ async function runSecurityTests() {
 
 
 // ========================================
-// VERIFY INDIVIDUAL CONTENTION TEST
+// INDIVIDUAL CONTENTION VERIFICATION
 // ========================================
 
-function verifyContentionTest(test, expected) {
+function verifyContentionTest(test,expected) {
 
   if (
     !test ||
@@ -1423,7 +1629,10 @@ function verifyContentionTest(test, expected) {
 
   if (
     !Array.isArray(test.responses) ||
-    test.responseCount !== test.responses.length ||
+    test.responseCount !==
+      test.receivedResponseCount ||
+    test.receivedResponseCount !==
+      test.responses.length ||
     !test.responses.every(response =>
       response.providerAuthorized === false &&
       response.emailSent === false
@@ -1443,11 +1652,6 @@ function verifyContentionTest(test, expected) {
         response.code ===
           "SIMULATED_PROVIDER_ATTEMPT_RECORDED"
     );
-
-    // Version 3 correction:
-    // A guarded atomic UPDATE can reject
-    // the losing concurrent authorization
-    // with PROVIDER_AUTHORIZATION_REJECTED.
 
     const rejected = test.responses.filter(
       response =>
@@ -1476,10 +1680,6 @@ function verifyContentionTest(test, expected) {
     );
   }
 
-  // All stale eligibility scenarios
-  // must still return their exact
-  // expected rejection codes.
-
   return (
     test.staleSnapshotRejected === true &&
     test.attemptCount === 0 &&
@@ -1496,10 +1696,29 @@ function verifyContentionTest(test, expected) {
 
 
 // ========================================
-// VERIFY COMPLETE CONTENTION SUITE
+// DATABASE CLEANUP VERIFICATION
 // ========================================
 
-function verifyCompleteSuite(httpStatus, data) {
+function verifyFixtureCounts(data) {
+
+  return (
+    data.fixtureCategoriesChecked === 15 &&
+    data.fixtureFieldCount === 15 &&
+    data.remainingFixtures === 0 &&
+    data.databaseCleanupVerified === true &&
+    data.fixtureCounts !== null &&
+    FIXTURE_FIELDS.every(
+      field => data.fixtureCounts[field] === 0
+    )
+  );
+}
+
+
+// ========================================
+// FULL SUITE VERIFICATION
+// ========================================
+
+function verifyCompleteSuite(httpStatus,data) {
 
   if (
     httpStatus !== 200 ||
@@ -1521,15 +1740,21 @@ function verifyCompleteSuite(httpStatus, data) {
     data.simulatedAttempts !== 1 ||
     data.providerRequestsMade !== 0 ||
     data.emailsSent !== 0 ||
-    data.remainingFixtures !== 0 ||
-    data.databaseCleanupVerified !== true ||
     data.safetySwitchesVerified !== true ||
     data.reportVerified !== true ||
+    data.distributedSuiteLockImplemented !== true ||
+    data.distributedLockAcquired !== true ||
+    data.distributedLockReleased !== true ||
+    data.lockOwnershipVerified !== true ||
+    data.lockCode !==
+      "INTERNAL_TEST_LOCK_RELEASED" ||
     data.manualReviewRequired !== false ||
     data.error !== null ||
     data.reportedTestCount !== 8 ||
+    data.receivedTestCount !== 8 ||
     !Array.isArray(data.tests) ||
-    data.tests.length !== 8
+    data.tests.length !== 8 ||
+    !verifyFixtureCounts(data)
   ) {
     return false;
   }
@@ -1551,7 +1776,7 @@ function verifyCompleteSuite(httpStatus, data) {
       item => item.name === test.test
     );
 
-    if (!verifyContentionTest(test, expected)) {
+    if (!verifyContentionTest(test,expected)) {
       return false;
     }
   }
@@ -1561,7 +1786,99 @@ function verifyCompleteSuite(httpStatus, data) {
 
 
 // ========================================
-// RUN CONTENTION SUITE
+// EXPECTED LOCK REJECTION VERIFICATION
+// ========================================
+
+function verifyLockRejection(httpStatus,data) {
+
+  return (
+    httpStatus === 409 &&
+    data.success === false &&
+    data.code === "INTERNAL_TEST_LOCK_HELD" &&
+    data.testMode === true &&
+    data.contentionTestExecuted === false &&
+    data.distributedSuiteLockImplemented === true &&
+    data.distributedLockAcquired === false &&
+    data.distributedLockReleased === false &&
+    data.providerRequestsMade === 0 &&
+    data.emailsSent === 0 &&
+    data.manualReviewRequired === false &&
+    data.error === null &&
+    data.suiteCode === null &&
+    data.reportedTestCount === null &&
+    (
+      data.receivedTestCount === null ||
+      data.receivedTestCount === 0
+    ) &&
+    data.tests.length === 0
+  );
+}
+
+
+// ========================================
+// LOCK RESULT DISPLAY
+// ========================================
+
+function buildLockChecks(data,mode) {
+
+  const rejection =
+    mode === "lock_rejection";
+
+  return {
+
+    lockImplemented:
+      data.distributedSuiteLockImplemented === true,
+
+    lockAcquisition:
+      rejection
+        ? data.distributedLockAcquired === false
+        : data.distributedLockAcquired === true,
+
+    lockOwnership:
+      rejection
+        ? null
+        : data.lockOwnershipVerified === true,
+
+    lockRelease:
+      rejection
+        ? data.distributedLockReleased === false
+        : (
+            data.distributedLockReleased === true &&
+            data.lockCode ===
+              "INTERNAL_TEST_LOCK_RELEASED"
+          ),
+
+    fixtureVerification:
+      rejection
+        ? null
+        : verifyFixtureCounts(data),
+
+    zeroProviderActivity:
+      data.providerRequestsMade === 0 &&
+      data.emailsSent === 0
+  };
+}
+
+function renderLockChecks(checks) {
+
+  for (const test of LOCK_TESTS) {
+
+    const value = checks[test.name];
+
+    setTestState(
+      test.name,
+      value === null
+        ? "skipped"
+        : value === true
+          ? "passed"
+          : "failed"
+    );
+  }
+}
+
+
+// ========================================
+// RUN SELECTED TEST
 // ========================================
 
 async function runContentionTests() {
@@ -1574,6 +1891,11 @@ async function runContentionTests() {
   ) {
     return;
   }
+
+  const mode = selectedMode();
+
+  const rejection =
+    mode === "lock_rejection";
 
   let secret = takeSecret();
 
@@ -1589,10 +1911,20 @@ async function runContentionTests() {
   }
 
   const confirmed = window.confirm(
-    "Run all 8 synthetic contention tests?\n\n" +
-    "Both automation switches must remain false.\n" +
-    "No other test session may be running.\n\n" +
-    "Independent database verification is required afterward."
+
+    rejection
+
+      ? "Test expected lock rejection?\n\n" +
+        "A controlled existing lock must be present.\n" +
+        "Both automation switches must remain false.\n\n" +
+        "This sends a real test request. If the lock is absent, the synthetic suite may execute.\n\n" +
+        "Independent database verification is required afterward."
+
+      : "Run all 8 synthetic contention tests?\n\n" +
+        "Both automation switches must remain false.\n" +
+        "The lock table must be empty.\n" +
+        "No other test session may be running.\n\n" +
+        "Independent database verification is required afterward."
   );
 
   if (!confirmed) {
@@ -1602,32 +1934,48 @@ async function runContentionTests() {
 
   running = true;
 
-  // This browser lock does not survive
-  // a page refresh.
+  // The browser lock is supplementary.
+  // It does not survive page refresh.
 
   suiteLocked = true;
 
   updateControls();
   resetMetrics();
   resetTestStates(CONTENTION_TESTS);
+  resetTestStates(LOCK_TESTS);
 
   for (const test of CONTENTION_TESTS) {
-    setTestState(test.name, "running");
+
+    setTestState(
+      test.name,
+      rejection ? "skipped" : "running"
+    );
+  }
+
+  for (const test of LOCK_TESTS) {
+    setTestState(test.name,"running");
   }
 
   report.contention = {
-    startedAt: new Date().toISOString(),
-    completedAt: null,
-    httpStatus: null,
-    clientVerificationPassed: false,
-    manualReviewRequired: true,
-    response: null,
-    error: null
+    mode,
+    startedAt:new Date().toISOString(),
+    completedAt:null,
+    httpStatus:null,
+    clientVerificationPassed:false,
+    fullSuiteVerified:false,
+    expectedLockRejectionVerified:false,
+    manualReviewRequired:true,
+    independentDatabaseReviewRequired:true,
+    lockChecks:null,
+    response:null,
+    error:null
   };
 
   setStatus(
     "contentionStatus",
-    "Running 8 contention tests. Please keep this page open.",
+    rejection
+      ? "Testing expected database lock rejection..."
+      : "Running 8 contention tests and verifying distributed locking. Keep this page open.",
     "running"
   );
 
@@ -1641,22 +1989,47 @@ async function runContentionTests() {
       response.data
     );
 
-    const verified = verifyCompleteSuite(
-      response.httpStatus,
-      data
-    );
+    const fullSuiteVerified =
+      verifyCompleteSuite(
+        response.httpStatus,
+        data
+      );
+
+    const expectedLockRejectionVerified =
+      verifyLockRejection(
+        response.httpStatus,
+        data
+      );
+
+    const verified = rejection
+      ? expectedLockRejectionVerified
+      : fullSuiteVerified;
+
+    const lockChecks =
+      buildLockChecks(data,mode);
 
     report.contention.httpStatus =
       response.httpStatus;
 
     report.contention.response = data;
 
+    report.contention.lockChecks =
+      lockChecks;
+
     report.contention.clientVerificationPassed =
       verified;
+
+    report.contention.fullSuiteVerified =
+      fullSuiteVerified;
+
+    report.contention.expectedLockRejectionVerified =
+      expectedLockRejectionVerified;
 
     report.contention.manualReviewRequired =
       !verified ||
       data.manualReviewRequired !== false;
+
+    renderLockChecks(lockChecks);
 
     $("passedCount").textContent =
       data.passedTests ?? "—";
@@ -1680,7 +2053,9 @@ async function runContentionTests() {
 
         setTestState(
           expected.name,
-          "pending"
+          data.contentionTestExecuted === false
+            ? "skipped"
+            : "pending"
         );
 
       } else {
@@ -1700,19 +2075,38 @@ async function runContentionTests() {
       }
     }
 
-    if (verified) {
+    if (verified && rejection) {
 
       setStatus(
         "contentionStatus",
-        "PASS — All 8 contention tests passed. Exactly 1 simulated attempt and 0 real emails reported. Independent database verification is still required.",
+        "PASS — Expected lock rejection verified. HTTP 409 INTERNAL_TEST_LOCK_HELD. The suite did not execute. No provider requests or real emails were reported. Verify the original lock remains unchanged in D1.",
         "pass"
+      );
+
+    } else if (verified) {
+
+      setStatus(
+        "contentionStatus",
+        "PASS — All 8 contention tests passed. Shared lock acquired, ownership verified and release confirmed. All 15 fixture categories are clear. Exactly 1 simulated attempt and 0 real emails reported. Independent database verification is still required.",
+        "pass"
+      );
+
+    } else if (
+      rejection &&
+      data.contentionTestExecuted === true
+    ) {
+
+      setStatus(
+        "contentionStatus",
+        "FAIL — The suite executed during an expected rejection test. Do not rerun. Review the database and copied report.",
+        "fail"
       );
 
     } else {
 
       setStatus(
         "contentionStatus",
-        "FAIL — Suite verification failed. Do not rerun. Copy the results for manual review.",
+        "FAIL — The selected expected outcome was not verified. Do not rerun. Copy the results for manual review.",
         "fail"
       );
     }
@@ -1727,6 +2121,7 @@ async function runContentionTests() {
       true;
 
     resetTestStates(CONTENTION_TESTS);
+    resetTestStates(LOCK_TESTS);
 
     $("passedCount").textContent = "—";
     $("failedCount").textContent = "—";
@@ -1796,7 +2191,7 @@ function clearResults() {
   if (
     suiteLocked &&
     !window.confirm(
-      "Clear the displayed report? Copy it first if database review is still required. Clearing does not unlock testing."
+      "Clear the displayed report? Copy it first. Clearing does not unlock testing or remove any database lock."
     )
   ) {
     return;
@@ -1813,6 +2208,7 @@ function clearResults() {
   resetMetrics();
   resetTestStates(SECURITY_TESTS);
   resetTestStates(CONTENTION_TESTS);
+  resetTestStates(LOCK_TESTS);
 
   setStatus(
     "securityStatus",
@@ -1847,6 +2243,11 @@ renderTestList(
   CONTENTION_TESTS
 );
 
+renderTestList(
+  "lockList",
+  LOCK_TESTS
+);
+
 $("securityButton").addEventListener(
   "click",
   runSecurityTests
@@ -1855,6 +2256,11 @@ $("securityButton").addEventListener(
 $("contentionButton").addEventListener(
   "click",
   runContentionTests
+);
+
+$("testMode").addEventListener(
+  "change",
+  updateMode
 );
 
 $("safetyConfirmation").addEventListener(
@@ -1882,6 +2288,7 @@ window.addEventListener(
   }
 );
 
+updateMode();
 renderReport();
 updateControls();
 
